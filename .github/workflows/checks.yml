@@ -84,3 +84,18 @@ jobs:
       - name: Remove the CI defense installation
         if: always()
         run: docker compose -f compose.defense.yaml down --volumes
+
+  windows-defense:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, fileinfo
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - name: Prepare the portable Windows ZIP contents
+        run: ./deploy/package-windows.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'B-SCAN Connect')
+      - name: Verify double-click launcher and local restart
+        run: python tests/portable_workflow.py (Join-Path $env:RUNNER_TEMP 'B-SCAN Connect')

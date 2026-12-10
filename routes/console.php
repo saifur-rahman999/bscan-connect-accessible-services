@@ -29,13 +29,19 @@ Artisan::command('demo:seed', function () {
 });
 
 Artisan::command('defense:prepare', function () {
-    if (!app()->environment('local') || !config('bscan.defense_mode')
-        || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'bscan_defense') {
+    $connection = Illuminate\Support\Facades\DB::connection();
+    $dataDirectory = storage_path('app/portable-defense');
+    $database = $connection->getDatabaseName();
+    $portable = $connection->getDriverName() === 'sqlite' && is_string($database)
+        && realpath($dataDirectory.'/defense.sqlite') !== false
+        && realpath($database) === realpath($dataDirectory.'/defense.sqlite');
+    $container = in_array($connection->getDriverName(), ['mysql', 'mariadb'], true) && $database === 'bscan_defense';
+    if (!app()->environment('local') || !config('bscan.defense_mode') || (!$portable && !$container)) {
         $this->error('Defense initialization requires the dedicated local defense database.');
         return 1;
     }
 
-    $passwordPath = '/defense/reviewer-password';
+    $passwordPath = ($portable ? $dataDirectory : '/defense').'/reviewer-password';
     $newPassword = !is_file($passwordPath);
     if ($newPassword) {
         $password = bin2hex(random_bytes(16));

@@ -35,6 +35,19 @@ The first image build needs connectivity. Once the images are cached, start
 the existing installation with `docker compose -f compose.defense.yaml up -d --wait`.
 The defense services are bound to the local computer and use fictional records.
 
+## Portable Windows defense ZIP
+
+Extract the entire Windows defense ZIP and open `Start-BSCAN.cmd`. The window
+prints the local website address and reviewer sign-in. Keep it open while
+using the website, and press Ctrl+C when finished. The included runtime and
+dependencies allow startup offline, using a separate local SQLite database.
+The database and credentials stay in the extracted folder across restarts.
+
+The bundle uses PHP's Windows x64 build. If Windows reports a missing Visual C++
+runtime DLL, install the Microsoft Visual C++ x64 Redistributable linked from the
+[PHP Windows downloads page](https://www.php.net/downloads.php?os=windows&version=8.4).
+The Docker defense setup above uses MariaDB.
+
 ## Local installation
 
 Use PHP 8.4, Composer and MariaDB 10.11. Copy `.env.example` to `.env`, set the
