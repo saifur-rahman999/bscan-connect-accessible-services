@@ -9,7 +9,11 @@
 @section('body')
 <div class="guided-page">
     <a class="back-link" href="/{{ $locale }}">@include('components.icon', ['name' => 'back']) {{ $bn ? 'সেবার তালিকায় ফিরুন' : 'Back to the directory' }}</a>
-    <div class="results-intro">
+    <div class="results-intro guided-intro">
+        <ol class="guide-steps" role="list" aria-label="{{ $bn ? 'অনুসন্ধানের ধাপ' : 'Search steps' }}">
+            <li @if(!$proposal) aria-current="step" @endif>@include('components.icon', ['name' => $proposal ? 'check' : 'conversation']) {{ $bn ? 'সেবার কথা বলুন' : 'Describe your needs' }}</li>
+            <li @if($proposal) aria-current="step" @endif>{{ $bn ? 'তথ্য মিলিয়ে নিন' : 'Review your choices' }}</li>
+        </ol>
         <h1>{{ $proposal ? ($bn ? 'অনুসন্ধানের তথ্য মিলিয়ে নিন' : 'Review your search') : ($bn ? 'কী সেবা খুঁজছেন?' : 'What service are you looking for?') }}</h1>
         @if($proposal)
         <p>{{ $bn ? 'সেবার ধরন, এলাকা ও আবশ্যক সুবিধা দেখে প্রয়োজনে বদলে নিন।' : 'Check the service category and area, then choose any access features you must have.' }}</p>
@@ -53,22 +57,26 @@
         @if($errors->any())
         <div class="errors" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
-        <label for="guided-category">{{ $proposal['category'] ? ($bn ? 'সেবার ধরন' : 'Service category') : ($bn ? 'কোন ধরনের সেবা খুঁজছেন?' : 'What kind of service do you need?') }}</label>
-        <select id="guided-category" name="category" required>
-            <option value="">{{ $bn ? 'সেবার ধরন বেছে নিন' : 'Choose a service category' }}</option>
-            @foreach($terms['categories'] as $key => $labels)
-            <option value="{{ $key }}" @selected($key === $proposal['category'])>{{ $labels[$index] }}</option>
-            @endforeach
-        </select>
-
-        <label for="guided-area">{{ $proposal['area'] ? ($bn ? 'এলাকা' : 'Area') : ($bn ? 'কোন এলাকায় সেবা খুঁজছেন?' : 'Which area are you looking in?') }}</label>
-        <select id="guided-area" name="area">
-            <option value="">{{ $bn ? 'সব এলাকা' : 'All areas' }}</option>
-            @foreach($areas as $area)
-            <option value="{{ $area }}" @selected($area === $proposal['area'])>{{ $area }}</option>
-            @endforeach
-        </select>
-
+        <div class="guide-fields">
+            <div>
+                <label for="guided-category">{{ $proposal['category'] ? ($bn ? 'সেবার ধরন' : 'Service category') : ($bn ? 'কোন ধরনের সেবা খুঁজছেন?' : 'What kind of service do you need?') }}</label>
+                <select id="guided-category" name="category" required>
+                    <option value="">{{ $bn ? 'সেবার ধরন বেছে নিন' : 'Choose a service category' }}</option>
+                    @foreach($terms['categories'] as $key => $labels)
+                    <option value="{{ $key }}" @selected($key === $proposal['category'])>{{ $labels[$index] }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="guided-area">{{ $proposal['area'] ? ($bn ? 'এলাকা' : 'Area') : ($bn ? 'কোন এলাকায় সেবা খুঁজছেন?' : 'Which area are you looking in?') }}</label>
+                <select id="guided-area" name="area">
+                    <option value="">{{ $bn ? 'সব এলাকা' : 'All areas' }}</option>
+                    @foreach($areas as $area)
+                    <option value="{{ $area }}" @selected($area === $proposal['area'])>{{ $area }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
         <label for="guided-age">{{ $bn ? 'যিনি সেবা নেবেন তাঁর বয়স (ঐচ্ছিক)' : 'Age of the person using the service (optional)' }}</label>
         <input id="guided-age" name="age" inputmode="numeric" pattern="[0-9০-৯]{1,3}" maxlength="3" value="{{ $proposal['age'] }}" aria-describedby="guided-age-hint" @if($errors->has('age')) aria-invalid="true" @endif>
         <p class="field-hint age-note" id="guided-age-hint">{{ $bn ? 'পূর্ণ বছরে লিখুন, ০ থেকে ১২০।' : 'Enter whole years, from 0 to 120.' }}</p>
@@ -87,14 +95,16 @@
         <fieldset class="choice-group guided-choices">
             <legend>{{ $bn ? 'কোন সুবিধাগুলো অবশ্যই থাকতে হবে?' : 'Which access features are essential?' }}</legend>
             <p class="field-hint">{{ $bn ? 'যেগুলো বেছে নেবেন, শুধু সেগুলো নিশ্চিত করা সেবা দেখানো হবে। চাইলে কিছু না বেছেও এগোতে পারেন।' : 'Select any features you must have. You can leave every box unchecked.' }}</p>
-            @foreach(array_unique([...$proposal['features'], ...array_keys($terms['features'])]) as $key)
-            <label class="choice">
-                <input type="checkbox" name="required[]" value="{{ $key }}" @checked(in_array($key, $selectedFeatures, true))>
-                <span>{{ $terms['features'][$key][$index] }}
-                    @if(in_array($key, $proposal['features'], true))<small class="suggested">{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>@endif
-                </span>
-            </label>
-            @endforeach
+            <div class="guide-feature-grid">
+                @foreach(array_unique([...$proposal['features'], ...array_keys($terms['features'])]) as $key)
+                <label class="choice">
+                    <input type="checkbox" name="required[]" value="{{ $key }}" @checked(in_array($key, $selectedFeatures, true))>
+                    <span>{{ $terms['features'][$key][$index] }}
+                        @if(in_array($key, $proposal['features'], true))<small class="suggested">{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>@endif
+                    </span>
+                </label>
+                @endforeach
+            </div>
         </fieldset>
 
         <div class="guided-actions">

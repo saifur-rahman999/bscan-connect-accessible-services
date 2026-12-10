@@ -17,7 +17,7 @@ $states = [
 
 <section class="service-hero" aria-labelledby="service-title">
     <div>
-        <p class="category-label">@include('components.icon', ['name' => $item->category]) {{ $terms['categories'][$item->category][$bn ? 1 : 0] }}</p>
+        <p class="category-label category-tag" data-category="{{ $item->category }}">@include('components.icon', ['name' => $item->category]) {{ $terms['categories'][$item->category][$bn ? 1 : 0] }}</p>
         <h1 id="service-title">{{ $serviceTitle }}</h1>
         <div class="service-links">
             <a href="/{{ $locale }}/directory/organization/{{ $item->organization_id }}">@include('components.icon', ['name' => 'building']) {{ $bn ? ($item->provider_bn ?? $item->provider) : $item->provider }}</a>
@@ -25,14 +25,40 @@ $states = [
         </div>
     </div>
     <div class="service-assessment">
-        <h2>{{ $bn ? 'সেবাস্থলের প্রবেশগম্যতা' : 'Location accessibility' }}</h2>
+        <h2>@include('components.icon', ['name' => 'shield']) {{ $bn ? 'সেবাস্থলের প্রবেশগম্যতা' : 'Location accessibility' }}</h2>
         @include('rating')
     </div>
 </section>
 
+<nav class="service-nav" aria-label="{{ $bn ? 'এই পাতার অংশ' : 'On this page' }}">
+    <a href="#access-features">{{ $bn ? 'প্রবেশগম্যতার সুবিধা' : 'Access features' }}</a>
+    <a href="#service-overview">{{ $bn ? 'সেবার বিবরণ' : 'Service details' }}</a>
+    <a href="#visit">{{ $bn ? 'যাওয়ার আগে' : 'Plan your visit' }}</a>
+</nav>
+
 <div class="service-grid">
     <div class="service-content">
-        <section class="content-panel" aria-labelledby="about-service">
+        <section class="content-panel access-panel" id="access-features" tabindex="-1" aria-labelledby="access-heading">
+            <h2 id="access-heading">{{ $bn ? 'এই সেবার প্রবেশগম্যতার তথ্য' : 'Access features for this service' }}</h2>
+            @if(count($features))
+            <ul class="feature-findings" role="list">
+                @foreach($features as $feature)
+                <li>
+                    <div><strong>{{ $terms['features'][$feature->feature][$bn ? 1 : 0] }}</strong>
+                    @if($feature->note)<p>{{ $feature->note }}</p>@endif</div>
+                    <span class="finding-status" data-state="{{ $feature->state }}">
+                        @include('components.icon', ['name' => $feature->state === 'available' ? 'check' : 'info'])
+                        {{ $states[$feature->state][$bn ? 1 : 0] }}
+                    </span>
+                </li>
+                @endforeach
+            </ul>
+            @else
+            <p class="muted">{{ $bn ? 'এই সেবার জন্য নির্দিষ্ট সুবিধার তথ্য এখনো প্রকাশ করা হয়নি।' : 'Feature details for this service have yet to be published.' }}</p>
+            @endif
+        </section>
+
+        <section class="content-panel" id="service-overview" tabindex="-1" aria-labelledby="about-service">
             <h2 id="about-service">{{ $bn ? 'সেবা সম্পর্কে' : 'About this service' }}</h2>
             <p>{{ $bn ? ($item->details_bn ?? $item->details) : $item->details }}</p>
             <dl class="service-facts">
@@ -43,26 +69,6 @@ $states = [
                     <div><dt>{{ $bn ? 'বয়সের সীমা' : 'Age limits' }}</dt><dd>@include('components.age-limits')</dd></div>
                 @endif
             </dl>
-        </section>
-
-        <section class="content-panel" aria-labelledby="access-heading">
-            <h2 id="access-heading">{{ $bn ? 'এই সেবার প্রবেশগম্যতার তথ্য' : 'Access features for this service' }}</h2>
-            @if(count($features))
-            <ul class="feature-findings" role="list">
-                @foreach($features as $feature)
-                <li>
-                    <div><strong>{{ $terms['features'][$feature->feature][$bn ? 1 : 0] }}</strong>
-                    @if($feature->note)<p>{{ $feature->note }}</p>@endif</div>
-                    <span class="finding-status {{ $feature->state === 'available' ? 'available' : '' }}">
-                        @include('components.icon', ['name' => $feature->state === 'available' ? 'check' : 'info'])
-                        {{ $states[$feature->state][$bn ? 1 : 0] }}
-                    </span>
-                </li>
-                @endforeach
-            </ul>
-            @else
-            <p class="muted">{{ $bn ? 'এই সেবার জন্য নির্দিষ্ট সুবিধার তথ্য এখনো প্রকাশ করা হয়নি।' : 'Feature details for this service have yet to be published.' }}</p>
-            @endif
         </section>
 
         @if(session('corrected'))<p class="notice" role="status">{{ $bn ? 'আপনার প্রতিবেদন জমা হয়েছে।' : 'Your report was received.' }}</p>@endif
@@ -80,7 +86,7 @@ $states = [
         </details>
     </div>
 
-    <aside class="visit-panel" aria-labelledby="visit-heading">
+    <aside class="visit-panel" id="visit" tabindex="-1" aria-labelledby="visit-heading">
         <h2 id="visit-heading">{{ $bn ? 'যাওয়ার আগে' : 'Plan your visit' }}</h2>
         <div class="visit-item">@include('components.icon', ['name' => 'pin'])
             <div><strong>{{ $bn ? 'ঠিকানা' : 'Address' }}</strong>

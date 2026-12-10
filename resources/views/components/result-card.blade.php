@@ -5,14 +5,14 @@ $shownFeatures = $required ?: array_slice(array_values(array_intersect(array_key
 @endphp
 <article class="result-card">
     @if(isset($terms['categories'][$item->category]))
-    <p class="category-label">
+    <p class="category-label category-tag" data-category="{{ $item->category }}">
         @include('components.icon', ['name' => $item->category])
         {{ $terms['categories'][$item->category][$bn ? 1 : 0] }}
     </p>
     @endif
     <h3><a class="result-title" href="/{{ $locale }}/services/{{ $item->id }}">
         {{ $bn ? ($item->title_bn ?? $item->title) : $item->title }}
-        @include('components.icon', ['name' => 'arrow'])
+        <span class="card-arrow">@include('components.icon', ['name' => 'arrow'])</span>
     </a></h3>
     <p class="provider-name">{{ $bn ? ($item->provider_bn ?? $item->provider) : $item->provider }}</p>
     <p class="branch-line">@include('components.icon', ['name' => 'pin'])

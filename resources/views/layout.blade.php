@@ -9,7 +9,7 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#fbfaf5">
+    <meta name="theme-color" content="#f7f6ef">
     <title>@yield('title') · B-SCAN connect</title>
     <link rel="stylesheet" href="/directory.css">
     @stack('scripts')

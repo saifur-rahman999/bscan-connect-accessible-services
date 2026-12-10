@@ -3,6 +3,7 @@ $icons = [
     'brand' => '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
     'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     'microphone' => '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/>',
+    'conversation' => '<path d="M21 4H3v13h4v4l5-4h9V4Z"/><path d="M7 8h10M7 12h7"/>',
     'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
     'back' => '<path d="M20 12H5m6-6-6 6 6 6"/>',
     'pin' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
