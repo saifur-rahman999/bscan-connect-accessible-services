@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Catalogue;
+use App\Support\ProviderForm;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -14,10 +17,13 @@ class EvidenceController
         $this->authorizeReviewer($request);
         $response = $request->integer('response');
         $record = $response ? DB::table('evidence')->find($response) : null;
-        $privateAnswers = $record ? json_decode(Crypt::decryptString($record->payload), true, flags: JSON_THROW_ON_ERROR) : [];
+        $payload = $record ? json_decode(Crypt::decryptString($record->payload), true, flags: JSON_THROW_ON_ERROR) : [];
+        $privateAnswers = ProviderForm::rows($payload);
+        $summary = $record ? ProviderForm::summarize($payload) : null;
+        $terms = Catalogue::terms();
         $rows = DB::table('evidence')->select('id', 'place_id', 'publication', 'reviewed_at')->orderByDesc('id')->simplePaginate(25);
         $places = DB::table('places')->whereNull('archived_at')->orderBy('name')->get();
-        return response()->view('staff.evidence', compact('record', 'privateAnswers', 'rows', 'places'))
+        return response()->view('staff.evidence', compact('record', 'privateAnswers', 'rows', 'places', 'summary', 'terms'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -37,9 +43,9 @@ class EvidenceController
                 $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
             }
             if (!$header || in_array('', $header, true) || in_array(null, $header, true)
-                || count($header) > 300 || count(array_unique($header)) !== count($header)
+                || count($header) > 350
                 || !mb_check_encoding($header, 'UTF-8')) {
-                throw ValidationException::withMessages(['csv' => 'Use a UTF-8 CSV with unique, non-empty column headers.']);
+                throw ValidationException::withMessages(['csv' => 'Use a UTF-8 CSV with non-empty column headers.']);
             }
             while (($values = fgetcsv($stream, escape: '')) !== false) {
                 if ($values === [null]) {
@@ -48,7 +54,11 @@ class EvidenceController
                 if (count($values) !== count($header) || !mb_check_encoding($values, 'UTF-8') || count($batch) >= 500) {
                     throw ValidationException::withMessages(['csv' => 'Check encoding and column counts, and upload batches of at most 500 responses.']);
                 }
-                $batch[] = array_combine($header, $values);
+                $batch[] = array_map(
+                    fn ($question, $answer) => ['question' => $question, 'answer' => $answer],
+                    $header,
+                    $values,
+                );
             }
         } finally {
             fclose($stream);
@@ -60,10 +70,18 @@ class EvidenceController
         $created = DB::transaction(function () use ($batch) {
             $created = 0;
             foreach ($batch as $row) {
-                ksort($row, SORT_STRING);
+                $columns = array_column($row, 'question');
+                if (count(array_unique($columns)) === count($columns)) {
+                    $canonical = array_column($row, 'answer', 'question');
+                    ksort($canonical, SORT_STRING);
+                } else {
+                    $canonical = $row;
+                    usort($canonical, fn ($left, $right) => strcmp($left['question'], $right['question']));
+                }
                 $encoded = json_encode($row, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                $fingerprint = json_encode($canonical, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
                 $created += DB::table('evidence')->insertOrIgnore([
-                    'fingerprint' => hash_hmac('sha256', $encoded, config('app.key')),
+                    'fingerprint' => hash_hmac('sha256', $fingerprint, config('app.key')),
                     'payload' => Crypt::encryptString($encoded), 'publication' => 'pending',
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
@@ -80,6 +98,12 @@ class EvidenceController
         DB::transaction(function () use ($request, $id, $data) {
             $record = DB::table('evidence')->find($id);
             abort_unless($record, 404);
+            $payload = json_decode(Crypt::decryptString($record->payload), true, flags: JSON_THROW_ON_ERROR);
+            $summary = ProviderForm::summarize($payload);
+            if ($data['publication'] === 'allowed'
+                && ($summary['publication'] === 'declined' || in_array('publication', $summary['conflicts'], true))) {
+                throw ValidationException::withMessages(['publication' => 'The response declined publication or contains conflicting answers. Record a new response with clear permission.']);
+            }
             $places = array_values(array_unique(array_filter([$record->place_id, $data['place_id']])));
             DB::table('places')->whereIn('id', $places)->orderBy('id')->lockForUpdate()->get();
             $locked = DB::table('evidence')->lockForUpdate()->find($id);

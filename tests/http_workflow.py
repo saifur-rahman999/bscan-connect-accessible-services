@@ -98,6 +98,32 @@ class HttpWorkflowTest(unittest.TestCase):
         source = reviewer.post("/staff/evidence/1", "/staff/evidence?response=1", place_id=1, publication="allowed")[2]
         self.assertIn("Evidence review saved", source)
 
+        form_headers = [
+            "প্রতিষ্ঠান বা স্থানের নাম ও শাখা",
+            "এই প্রতিষ্ঠানটি নিচের কোন সেবা দিয়ে থাকে?",
+            "প্রধান বিনোদন সেবাটি কী ধরনের?",
+            "হুইলচেয়ার ব্যবহারকারী টয়লেটে পৌঁছে তা ব্যবহার করতে পারেন কি?",
+            "হুইলচেয়ার ব্যবহারকারী টয়লেটে পৌঁছে তা ব্যবহার করতে পারেন কি?",
+            "আপনার দেওয়া স্থানের তথ্য ও পর্যবেক্ষণ বি-স্ক্যান কি প্রকাশ করতে পারবে?",
+        ]
+        import csv as csv_module
+        from io import StringIO
+        report = StringIO()
+        writer = csv_module.writer(report)
+        writer.writerow(form_headers)
+        writer.writerow(["নমুনা শাখা", "বিনোদন", "পার্ক বা পর্যটনস্থান", "", "সহায়তা নিয়ে", "না, শুধু অভ্যন্তরীণ পর্যালোচনার জন্য"])
+        source = reviewer.import_csv(report.getvalue())[2]
+        self.assertIn("1 new private responses staged", source)
+        evidence_id = int(re.search(r"\?response=(\d+)", source).group(1))
+        self.assertGreater(evidence_id, 1)
+        self.assertIn("0 new private responses staged", reviewer.import_csv(report.getvalue())[2])
+        source = reviewer.open(f"/staff/evidence?response={evidence_id}")[2]
+        self.assertIn("Park or tourist site", source)
+        self.assertIn("Accessible toilet · Conditional", source)
+        self.assertIn("Reported publication permission</dt><dd>Declined", source)
+        source = reviewer.post(f"/staff/evidence/{evidence_id}", f"/staff/evidence?response={evidence_id}", place_id=1, publication="allowed")[2]
+        self.assertIn("The response declined publication", source)
+
         import datetime
         today = datetime.date.today().isoformat()
         audit_fields = {

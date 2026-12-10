@@ -76,6 +76,7 @@ async function run() {
             await reviewer.getByText(new RegExp(count + ' new private responses staged')).waitFor();
         }
         await reviewer.getByRole('link', { name: 'Response 1' }).click();
+        await reviewer.getByText('View private response and all answered questions', { exact: true }).click();
         await reviewer.getByText('private@example.test', { exact: true }).waitFor();
         await reviewer.getByLabel('Place', { exact: true }).selectOption('1');
         await reviewer.getByLabel('Publication permission').selectOption('allowed');

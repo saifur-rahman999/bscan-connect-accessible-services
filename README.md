@@ -34,10 +34,12 @@ on the date shown. To keep a place out of search, withdraw its publication
 permission or archive it. To remove its current rating and feature matches
 while keeping the public listing, suspend its approved assessment.
 
-The CSV stage preserves generic form columns while B-SCAN confirms the full
-Google Form question mapping and scoring rubric. Reviewers assign ratings from
-the authorized rubric and supporting evidence. The software does not infer a
-rating from form answers.
+The CSV stage supports the published B-SCAN form, including duplicate
+question headers used in different service branches. It keeps the original
+answers private, summarizes the primary service and consent, and suggests
+step-free and toilet findings for staff review. Reviewers assign ratings from
+the authorized rubric and enter only verified findings in public assessments.
+Other questions remain available in the private source for assessment.
 
 ## Container setup
 
