@@ -83,6 +83,14 @@
     "quiet": [
       "Quiet space",
       "শান্ত জায়গা"
+    ],
+    "braille": [
+      "Braille instruction",
+      "ব্রেইল শেখার সুবিধা"
+    ],
+    "learning-materials": [
+      "Accessible learning materials",
+      "প্রবেশগম্য শিক্ষাসামগ্রী"
     ]
   },
   "access_needs": {

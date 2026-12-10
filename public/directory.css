@@ -95,6 +95,19 @@ html[lang="bn"] .hero h1 { max-width: 18ch; }
 .results-intro { padding: 1.35rem 1.6rem 1.55rem; background: var(--hero); border: 1px solid var(--line); border-radius: var(--curve); }
 .results-intro h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
 .results-intro > p:not(.location-tag) { margin-top: .4rem; color: var(--muted); }
+.guided-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: .35rem; font-weight: 650; }
+.guided-page { max-width: 47rem; margin-inline: auto; }
+.guided-form { margin-top: 1rem; padding: clamp(.9rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: var(--curve); background: var(--white); }
+.guided-form [hidden] { display: none; }
+.guided-form textarea { resize: vertical; }
+.guided-form input[type=checkbox] { width: 1.1rem; min-height: 0; margin: 0; padding: 0; }
+.guided-form .advanced-filter { padding-top: .45rem; }
+.guided-choices legend { font-size: 1rem; }
+.guided-choices .suggested { display: inline-block; margin-inline-start: .35em; padding: 0 .45em; color: var(--pine); background: var(--leaf); border-radius: 10px; }
+.guided-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
+.guided-actions a { padding-block: .6rem; }
+.voice-message, .voice-status:not(:empty) { margin-top: .6rem; }
+.age-note { margin-bottom: .65rem; color: var(--muted); font-size: .9rem; }
 .categories-section { margin-top: 2rem; }
 .categories-section h2 { margin-bottom: .85rem; font-size: clamp(1.3rem, 2vw, 1.75rem); }
 .category-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .65rem; }
@@ -118,7 +131,7 @@ html[lang="bn"] .hero h1 { max-width: 18ch; }
 summary { cursor: pointer; min-height: 44px; padding-block: .5rem; font-weight: 720; color: var(--ink); }
 .filters-body { border-top: 1px solid var(--line); padding: .85rem 1rem 1rem; }
 .filters-body label:not(.choice), .staff-form label { display: block; font-size: .91rem; font-weight: 650; }
-.filters-body select, .filters-body input[type=search], .staff-form input, .staff-form textarea, .staff-form select {
+.filters-body select, .filters-body input[type=search], .filters-body input[inputmode=numeric], .staff-form input, .staff-form textarea, .staff-form select {
     display: block; color: var(--ink); width: 100%; min-width: 0; min-height: 44px;
     margin: .25rem 0 .85rem; padding: .45rem .55rem; border: 1px solid var(--input-line); border-radius: 8px; background: var(--white);
 }

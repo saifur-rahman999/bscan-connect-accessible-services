@@ -35,6 +35,14 @@ The first image build needs connectivity. Once the images are cached, start
 the existing installation with `docker compose -f compose.defense.yaml up -d --wait`.
 The defense services are bound to the local computer and use fictional records.
 
+For the guided search, choose **Describe what you need** and try
+`আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই` on the Bangla page.
+Choose an area or search all areas, then optionally require Braille instruction.
+The fictional East Branch lists ages 5–8 and has an approved Braille finding.
+If a browser offers speech recognition, **Speak** fills the same editable text
+field. Voice may need internet access and microphone permission. The browser
+may send audio to its speech provider. Typed guided search runs locally.
+
 ## Portable Windows defense ZIP
 
 Extract the entire Windows defense ZIP and open `Start-BSCAN.cmd`. The window
@@ -83,6 +91,12 @@ answers private, summarizes the primary service and consent, and suggests
 step-free and toilet findings for staff review. Reviewers assign ratings from
 the authorized rubric and enter only verified findings in public assessments.
 Other questions remain available in the private source for assessment.
+
+Enter provider-supplied age limits on the offering record when available.
+Guided search excludes explicitly incompatible ages, ranks matching listed
+limits first, and flags records with unknown limits. Record Braille instruction
+and accessible learning materials as separate findings after review, with a
+note when access requires an arrangement.
 
 ## Container setup
 
