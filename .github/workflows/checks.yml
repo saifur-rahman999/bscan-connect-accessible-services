@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   directory:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       database:
         image: mariadb:10.11
@@ -27,7 +27,7 @@ jobs:
       DB_USERNAME: bscan
       DB_PASSWORD: fixture-password
       SESSION_DRIVER: file
-      CACHE_STORE: file
+      CACHE_STORE: array
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -40,8 +40,8 @@ jobs:
           node-version: '24'
       - run: composer install --no-interaction --prefer-dist
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: python3 tests/schema_test.py
+      - run: npx playwright install --with-deps --only-shell chromium
       - name: Public and staff workflows on MariaDB
         run: |
           cp .env.example .env
@@ -50,7 +50,7 @@ jobs:
             php artisan migrate:fresh --drop-views --force
             php artisan demo:seed
             php tests/fixture-staff.php
-            php artisan serve --host=127.0.0.1 --no-reload &
+            (cd public && exec php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) &
             server=$!
             for attempt in $(seq 1 20); do
               if curl -fsS http://127.0.0.1:8000/up >/dev/null; then break; fi
