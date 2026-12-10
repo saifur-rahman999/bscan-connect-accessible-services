@@ -24,6 +24,15 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $request->session()->put('filters',$filters);
         return redirect('/'.$locale);
     });
+    Route::post('/category', function (Request $request, string $locale) {
+        $data = $request->validate([
+            'category' => ['required', Rule::in(array_keys(Catalogue::terms()['categories']))],
+        ]);
+        $filters = $request->session()->get('filters', []);
+        unset($filters['subcategory']);
+        $request->session()->put('filters', array_replace($filters, $data));
+        return redirect('/'.$locale.'#services');
+    });
     Route::post('/clear', function (Request $request, string $locale) {
         $request->session()->forget('filters');
         return redirect('/'.$locale);
@@ -62,8 +71,19 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 ->where('f.feature',$feature)->where('f.state','available'));
         }
         $areas=DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area');
-        $results=$query->orderByDesc('half_stars')->orderBy('id')->simplePaginate(20);
-        return response()->view('directory',compact('terms','filters','areas','results','locale','suggested'))->header('Cache-Control','private, no-store');
+        $results = $query->orderByDesc('half_stars')->orderBy('id')->paginate(20);
+        $confirmed = DB::table('findings as f')
+            ->join('public_offerings as current', function ($join) {
+                $join->on('current.id', '=', 'f.offering_id')
+                    ->on('current.assessment_id', '=', 'f.assessment_id');
+            })
+            ->whereIn('f.offering_id', $results->getCollection()->pluck('id'))
+            ->where('f.state', 'available')
+            ->get(['f.offering_id', 'f.feature'])
+            ->groupBy('offering_id');
+
+        return response()->view('directory', compact('terms', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed'))
+            ->header('Cache-Control', 'private, no-store');
     });
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
         $item = DB::table('public_offerings as p')->join('offerings as o', 'o.id', '=', 'p.id')
@@ -82,7 +102,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             ? ($locale === 'bn' ? ($entry->branch_bn ?? $entry->branch) : $entry->branch)
             : ($locale === 'bn' ? ($entry->provider_bn ?? $entry->provider) : $entry->provider);
         return response()->view('profile', [
-            'title' => $title, 'list' => $list, 'locale' => $locale, 'languagePath' => '/directory/'.$type.'/'.$id,
+            'title' => $title, 'list' => $list, 'terms' => Catalogue::terms(), 'locale' => $locale, 'languagePath' => '/directory/'.$type.'/'.$id,
         ])->header('Cache-Control', 'private, no-store');
     })->whereIn('type', ['place', 'organization'])->whereNumber('id');
     Route::post('/services/{id}/correction', function (Request $request, string $locale, int $id) {

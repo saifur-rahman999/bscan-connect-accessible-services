@@ -1,17 +1,18 @@
 @extends('layout')
-@php($bn=$locale==='bn')
-@section('title',$title)
+@php($bn = $locale === 'bn')
+@section('title', $title)
 @section('body')
-<a href="/{{ $locale }}">{{ $bn?'সব সেবা':'All services' }}</a>
-<h1>{{ $title }}</h1>
-<h2>{{ $bn?'প্রকাশিত সেবা':'Published services' }}</h2>
-@foreach($list as $item)
-<article>
-<h3><a href="/{{ $locale }}/services/{{ $item->id }}">{{ $bn?($item->title_bn??$item->title):$item->title }}</a></h3>
-<p>{{ $bn?($item->branch_bn??$item->branch):$item->branch }} · {{ $item->area }}</p>
-@include('rating')
-</article>
-@endforeach
-@if($list->previousPageUrl())<a href="{{ $list->previousPageUrl() }}">{{ $bn?'আগের পাতা':'Previous page' }}</a>@endif
-@if($list->nextPageUrl())<a href="{{ $list->nextPageUrl() }}">{{ $bn?'পরের পাতা':'Next page' }}</a>@endif
+<a class="back-link" href="/{{ $locale }}#services">@include('components.icon', ['name' => 'back']) {{ $bn ? 'সব সেবা' : 'Back to services' }}</a>
+<section class="results-intro profile-intro" aria-labelledby="profile-title">
+    <h1 id="profile-title">{{ $title }}</h1>
+</section>
+<section id="services" aria-labelledby="profile-services">
+    <h2 id="profile-services">{{ $bn ? 'প্রকাশিত সেবা' : 'Published services' }}</h2>
+    <div class="results-list profile-results">
+        @foreach($list as $item)
+            @include('components.result-card')
+        @endforeach
+    </div>
+    @include('components.pagination', ['entries' => $list])
+</section>
 @endsection
