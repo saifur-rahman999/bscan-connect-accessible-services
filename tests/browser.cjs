@@ -35,7 +35,18 @@ async function run() {
         await scan(visitor, 'Bangla mobile directory');
         assert(await visitor.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         await visitor.getByRole('link', { name: 'English', exact: true }).click();
-        await visitor.getByLabel('Service category').selectOption('training');
+        assert.equal(await visitor.locator('.category-card').count(), 8);
+        const eastCard = visitor.getByRole('article').filter({ hasText: 'East Branch' }).filter({ hasText: 'Computer skills course' });
+        const westCard = visitor.getByRole('article').filter({ hasText: 'West Branch' }).filter({ hasText: 'Computer skills course' });
+        assert.match(await eastCard.innerText(), /Accessible toilet/);
+        assert.doesNotMatch(await westCard.innerText(), /Accessible toilet/);
+        await visitor.getByRole('button', { name: 'Training', exact: true }).click();
+        await visitor.waitForURL('**/en#services');
+        const filtersToggle = visitor.getByText('Filter services', { exact: true });
+        await filtersToggle.focus();
+        await visitor.keyboard.press('Enter');
+        await scan(visitor, 'English mobile filters expanded');
+        assert.equal(await visitor.getByLabel('Service category', { exact: true }).inputValue(), 'training');
         const required = visitor.getByRole('group', { name: 'Required access features' });
         await required.getByLabel('Step-free route to the service').check();
         await required.getByLabel('Accessible toilet', { exact: true }).check();
@@ -55,6 +66,8 @@ async function run() {
         await visitor.getByRole('button', { name: 'Send report' }).click();
         await visitor.getByText('Your report was received.', { exact: true }).waitFor();
         await scan(visitor, 'service detail');
+        assert.equal(await visitor.getByRole('heading', { name: 'Plan your visit', exact: true }).count(), 1);
+        assert.equal(await visitor.locator('title').textContent(), 'Computer skills course (demo) · B-SCAN connect');
         await visitor.getByRole('link', { name: 'East Branch (demo)', exact: true }).click();
         await visitor.getByRole('heading', {name: 'East Branch (demo)', exact: true}).waitFor();
         await scan(visitor, 'branch profile');
@@ -120,7 +133,7 @@ async function run() {
         await editor.getByRole('button', { name: 'Save record' }).click();
         await editor.getByText('Record saved.', { exact: true }).waitFor();
         assert.equal((await visitor.goto(origin + '/en/services/1')).status(), 404);
-        console.log('Browser checks passed: guest search, keyboard, bilingual pages, 9 axe scans, maps link, corrections, CSV deduplication, role restrictions, rating revisions, suspension and withdrawn consent.');
+        console.log('Browser checks passed: guest search, keyboard, bilingual pages, 10 axe scans, maps link, corrections, CSV deduplication, role restrictions, rating revisions, suspension and withdrawn consent.');
     } finally {
         await browser.close();
     }
