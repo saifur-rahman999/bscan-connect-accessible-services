@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+      MARIADB_DATABASE: bscan
+      MARIADB_USER: bscan
+      MARIADB_PASSWORD: ${BSCAN_DB_PASSWORD:?Set BSCAN_DB_PASSWORD}
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - database:/var/lib/mysql
+  web:
+    build: .
+    ports:
+      - '127.0.0.1:8000:8000'
+    environment:
+      APP_ENV: local
+      APP_KEY: ${BSCAN_APP_KEY:?Set BSCAN_APP_KEY}
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_DATABASE: bscan
+      DB_USERNAME: bscan
+      DB_PASSWORD: ${BSCAN_DB_PASSWORD:?Set BSCAN_DB_PASSWORD}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:

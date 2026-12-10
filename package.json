@@ -1,0 +1,6 @@
+{
+  "name": "bscan-connect-browser-tests",
+  "private": true,
+  "scripts": {"test": "node tests/browser.cjs"},
+  "devDependencies": {"axe-core": "4.11.1", "playwright": "1.57.0"}
+}

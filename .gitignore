@@ -1,0 +1,9 @@
+vendor/
+.env
+storage/**/*.log
+bootstrap/cache/*.php
+*.sqlite
+node_modules/
+playwright-report/
+test-results/
+__pycache__/
