@@ -1,0 +1,128 @@
+{
+  "categories": {
+    "education": [
+      "Education",
+      "শিক্ষা"
+    ],
+    "health": [
+      "Health",
+      "স্বাস্থ্য"
+    ],
+    "employment": [
+      "Employment",
+      "কর্মসংস্থান"
+    ],
+    "training": [
+      "Training",
+      "প্রশিক্ষণ"
+    ],
+    "entertainment": [
+      "Entertainment",
+      "বিনোদন"
+    ],
+    "sports": [
+      "Sports",
+      "খেলাধুলা"
+    ],
+    "legal-aid": [
+      "Legal Aid",
+      "আইনি সহায়তা"
+    ],
+    "accommodation": [
+      "Accommodation",
+      "আবাসন"
+    ]
+  },
+  "entertainment": {
+    "cafe": [
+      "Restaurant or café",
+      "রেস্তোরাঁ বা ক্যাফে"
+    ],
+    "park": [
+      "Park or tourist site",
+      "পার্ক বা পর্যটন স্থান"
+    ],
+    "cinema": [
+      "Cinema hall or theatre",
+      "সিনেমা হল বা থিয়েটার"
+    ],
+    "museum": [
+      "Museum or cultural centre",
+      "জাদুঘর বা সাংস্কৃতিক কেন্দ্র"
+    ],
+    "heritage": [
+      "Historical site",
+      "ঐতিহাসিক স্থান"
+    ],
+    "other": [
+      "Other",
+      "অন্যান্য"
+    ]
+  },
+  "features": {
+    "step-free": [
+      "Step-free route to the service",
+      "সেবা পর্যন্ত ধাপবিহীন পথ"
+    ],
+    "toilet": [
+      "Accessible toilet",
+      "প্রবেশগম্য শৌচাগার"
+    ],
+    "text-contact": [
+      "Text communication",
+      "লিখিত যোগাযোগ"
+    ],
+    "interpretation": [
+      "Sign language interpretation",
+      "ইশারা ভাষায় দোভাষী"
+    ],
+    "tactile": [
+      "Tactile signs",
+      "স্পর্শনির্ভর চিহ্ন"
+    ],
+    "quiet": [
+      "Quiet space",
+      "শান্ত জায়গা"
+    ]
+  },
+  "access_needs": {
+    "mobility": {
+      "label": [
+        "Mobility",
+        "চলাফেরা"
+      ],
+      "features": [
+        "step-free",
+        "toilet"
+      ]
+    },
+    "vision": {
+      "label": [
+        "Vision",
+        "দৃষ্টিশক্তি"
+      ],
+      "features": [
+        "tactile"
+      ]
+    },
+    "hearing": {
+      "label": [
+        "Hearing or communication",
+        "শ্রবণ বা যোগাযোগ"
+      ],
+      "features": [
+        "text-contact",
+        "interpretation"
+      ]
+    },
+    "sensory": {
+      "label": [
+        "Sensory needs",
+        "সংবেদনগত প্রয়োজন"
+      ],
+      "features": [
+        "quiet"
+      ]
+    }
+  }
+}
