@@ -11,7 +11,7 @@
     <div class="hero-content">
         <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ $bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas' }}</p>
         <h1 id="directory-title">{{ $bn ? 'আপনার প্রয়োজনের সেবা খুঁজুন' : 'Find services that meet your needs' }}</h1>
-        <p class="hero-description">{{ $bn ? 'প্রবেশগম্যতার তথ্য দেখে আপনার উপযোগী সেবা ও সেবাস্থল বেছে নিন।' : 'Explore services for people with disabilities and check the accessibility of each location before you visit.' }}</p>
+        <p class="hero-description">{{ $bn ? 'আপনার উপযোগী সেবা খুঁজুন এবং যাওয়ার আগে সেবাস্থলের প্রবেশগম্যতা দেখে নিন।' : 'Find services for people with disabilities and check what’s accessible before you visit.' }}</p>
         <div class="hero-search">
             <label for="query">{{ $bn ? 'সেবা বা প্রতিষ্ঠানের নাম' : 'Service or organization name' }}</label>
             <div class="search-row">
@@ -20,7 +20,11 @@
                 </div>
                 <button type="submit" form="directory-search">{{ $bn ? 'খুঁজুন' : 'Search' }} @include('components.icon', ['name' => 'arrow'])</button>
             </div>
-            <a class="guided-link" href="/{{ $locale }}/guided-search">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
+            <a class="guided-link hero-guide" href="/{{ $locale }}/guided-search">
+                <span class="guide-icon">@include('components.icon', ['name' => 'conversation'])</span>
+                <span>{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</span>
+                @include('components.icon', ['name' => 'arrow'])
+            </a>
         </div>
     </div>
     <figure class="hero-media">
@@ -28,21 +32,21 @@
     </figure>
 </section>
 @else
-<section class="results-intro" aria-labelledby="directory-title">
-    <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ filled($filters['area'] ?? null) ? $filters['area'] : ($bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas') }}</p>
-    <h1 id="directory-title">{{ $bn ? 'সেবা অনুসন্ধানের ফল' : 'Service search results' }}</h1>
-    @if(filled($filters['query'] ?? null))<p>{{ $bn ? 'খোঁজা হয়েছে' : 'Search term' }} <strong>{{ $filters['query'] }}</strong></p>@endif
-    @if(filled($filters['age'] ?? null))<p>{{ $bn ? 'বয়স অনুযায়ী অনুসন্ধান' : 'Age searched' }} <strong>{{ $filters['age'] }}</strong></p>@endif
-    <a class="guided-link" href="/{{ $locale }}/guided-search">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
+<section class="results-intro results-masthead" aria-labelledby="directory-title">
+    <div>
+        <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ filled($filters['area'] ?? null) ? $filters['area'] : ($bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas') }}</p>
+        <h1 id="directory-title">{{ $bn ? 'সেবা অনুসন্ধানের ফল' : 'Service search results' }}</h1>
+    </div>
+    <a class="button-link secondary" href="/{{ $locale }}/guided-search">@include('components.icon', ['name' => 'conversation']) {{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
 </section>
 @endif
 
-<section class="categories-section" id="categories" aria-labelledby="category-heading">
+<section class="categories-section {{ $hasFilters ? 'categories-compact' : '' }}" id="categories" aria-labelledby="category-heading">
     <h2 id="category-heading">{{ $bn ? 'ধরন অনুযায়ী সেবা দেখুন' : 'Browse by service category' }}</h2>
     <form class="category-grid" action="/{{ $locale }}/category" method="post">
         @csrf
         @foreach($terms['categories'] as $key => $names)
-        <button type="submit" value="{{ $key }}" name="category" class="category-card" @if(($filters['category'] ?? null) === $key) aria-current="true" @endif>
+        <button type="submit" value="{{ $key }}" name="category" data-category="{{ $key }}" class="category-card" @if(($filters['category'] ?? null) === $key) aria-current="true" @endif>
             <span class="category-icon">@include('components.icon', ['name' => $key])</span>
             <span>{{ $names[$bn ? 1 : 0] }}</span>
         </button>
@@ -60,7 +64,7 @@
 <div class="directory-grid" id="services">
     <aside class="filters-panel" aria-label="{{ $bn ? 'অনুসন্ধানের ফিল্টার' : 'Search filters' }}">
         <details id="filters" open>
-            <summary>@include('components.icon', ['name' => 'filter']) {{ $bn ? 'সেবা বাছাই করুন' : 'Filter services' }}</summary>
+            <summary><span class="panel-icon">@include('components.icon', ['name' => 'filter'])</span> {{ $bn ? 'সেবা বাছাই করুন' : 'Filter services' }} <span class="filter-toggle-indicator" aria-hidden="true"></span></summary>
             <div class="filters-body">
                 <form id="directory-search" method="post" action="/{{ $locale }}/search">
                     @csrf
@@ -125,11 +129,6 @@
                     </details>
                     <button class="apply-filters">{{ $bn ? 'সেবা খুঁজুন' : 'Find services' }} @include('components.icon', ['name' => 'arrow'])</button>
                 </form>
-                @if($hasFilters)
-                <form class="clear-form" method="post" action="/{{ $locale }}/clear">@csrf
-                    <button class="text-button">{{ $bn ? 'পছন্দ মুছুন' : 'Clear choices' }}</button>
-                </form>
-                @endif
             </div>
         </details>
     </aside>
@@ -137,10 +136,9 @@
     <section class="results" aria-labelledby="results-heading">
         <div class="results-header">
             <h2 id="results-heading">{{ $bn ? 'সেবাসমূহ' : 'Services' }}</h2>
-            @if($results->isNotEmpty())
-            <p>{{ $bn ? 'মোট '.$results->total().'টি সেবা' : $results->total().' '.($results->total() === 1 ? 'service' : 'services') }}</p>
-            @endif
+            <p class="result-count">{{ $bn ? 'মোট '.$results->total().'টি সেবা' : $results->total().' '.($results->total() === 1 ? 'service' : 'services') }}</p>
         </div>
+        @if($hasFilters)@include('components.applied-filters')@endif
         <div class="results-list">
             @forelse($results as $item)
             @include('components.result-card')

@@ -84,6 +84,10 @@ async function checkGuidedSearch(browser) {
     await noSpeech.getByLabel('What do you need?').fill('I need a job');
     await noSpeech.getByRole('button', { name: 'Continue' }).click();
     assert.equal(await noSpeech.getByRole('combobox', { name: 'Service category' }).inputValue(), 'employment');
+    await noSpeech.getByRole('button', { name: 'Show services' }).click();
+    await noSpeech.getByRole('region', { name: 'Applied filters' }).getByRole('button', { name: 'Clear all' }).click();
+    await noSpeech.getByRole('heading', { name: 'Find services that meet your needs' }).waitFor();
+    assert.equal(await noSpeech.getByRole('region', { name: 'Applied filters' }).count(), 0);
     await noSpeech.close();
 }
 
@@ -122,11 +126,18 @@ async function run() {
         await visitor.getByText('Confirmed required features', { exact: true }).waitFor();
         assert.equal(await visitor.getByRole('article').count(), 1);
         assert.match(await visitor.getByRole('article').innerText(), /East Branch/);
+        const applied = visitor.getByRole('region', { name: 'Applied filters' });
+        assert.match(await applied.innerText(), /Training/);
+        assert.match(await applied.innerText(), /Required · Accessible toilet/);
+        assert.equal(await applied.getByRole('button', { name: 'Clear all' }).count(), 1);
         assert(!visitor.url().includes('toilet'));
         await scan(visitor, 'English results');
         await visitor.getByRole('link', { name: 'Computer skills course (demo)' }).click();
         await visitor.getByText('Verified by B-SCAN', { exact: true }).waitFor();
         assert.match(await visitor.getByRole('main').innerText(), /4.5 \/ 5/);
+        await visitor.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Plan your visit' }).click();
+        await visitor.waitForURL('**/services/1#visit');
+        assert.equal(await visitor.locator(':focus').getAttribute('id'), 'visit');
         assert.match(await visitor.getByRole('link', { name: 'Find this address on Google Maps' }).getAttribute('href'), /^https:\/\/www.google.com\/maps\/search/);
         await visitor.getByText('Report a change', { exact: true }).click();
         await visitor.getByLabel('What changed?').fill('Fixture report about the entrance.');
