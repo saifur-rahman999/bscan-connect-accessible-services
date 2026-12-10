@@ -63,3 +63,24 @@ jobs:
             kill "$server" 2>/dev/null || true
             wait "$server" || true
           done
+
+  defense:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the defense installation
+        run: docker compose -f compose.defense.yaml up -d --build --wait
+      - name: Check the local defense
+        run: python3 tests/defense_workflow.py initial
+      - name: Stop and restart the installation
+        run: |
+          docker compose -f compose.defense.yaml down
+          docker compose -f compose.defense.yaml up -d --wait
+      - name: Check preserved defense data and staff sign-in
+        run: python3 tests/defense_workflow.py restarted
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose -f compose.defense.yaml logs --no-color
+      - name: Remove the CI defense installation
+        if: always()
+        run: docker compose -f compose.defense.yaml down --volumes

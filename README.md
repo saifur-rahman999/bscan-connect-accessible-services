@@ -5,6 +5,36 @@ database connects organizations, places, services, offerings, and approved
 assessment revisions. Public search uses only consented, active offerings
 and current findings for the same service and place.
 
+## Internship defense
+
+With Docker and the Compose plugin installed, start the defense environment:
+
+```sh
+docker compose -f compose.defense.yaml up -d --build --wait
+```
+
+Open http://127.0.0.1:8000/ for the visitor directory or
+http://127.0.0.1:8000/staff for the staff workspace. The setup creates a separate
+MariaDB database, fictional listings and a reviewer account. The username is
+`reviewer@example.test`. Read its generated password locally when rehearsing
+the staff portion:
+
+```sh
+docker compose -f compose.defense.yaml exec -T web cat /defense/reviewer-password
+```
+
+For the visitor portion, select Training, then require both a step-free route
+and an accessible toilet. The East Branch qualifies. Open its detail page to
+read the 4.5-star rating, the audit method and the written arrival details. For
+the staff portion, review the same branch, record a new assessment that requires
+prior arrangement for the toilet, and check how the public search changes.
+
+Stop the environment with `docker compose -f compose.defense.yaml down`.
+The database and local credentials persist. Start it again with the same command.
+The first image build needs connectivity. Once the images are cached, start
+the existing installation with `docker compose -f compose.defense.yaml up -d --wait`.
+The defense services are bound to the local computer and use fictional records.
+
 ## Local installation
 
 Use PHP 8.4, Composer and MariaDB 10.11. Copy `.env.example` to `.env`, set the

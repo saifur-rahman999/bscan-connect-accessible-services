@@ -1,0 +1,45 @@
+import subprocess
+import sys
+
+from http_workflow import Client
+
+PROJECT = ["docker", "compose", "-f", "compose.defense.yaml"]
+
+
+def reviewer_password():
+    return subprocess.check_output(
+        [*PROJECT, "exec", "-T", "web", "cat", "/defense/reviewer-password"],
+        text=True,
+    ).strip()
+
+
+def verify(stage):
+    visitor = Client()
+    assert "Internship defense demonstration" in visitor.open("/en")[2]
+    status, _, source = visitor.post(
+        "/en/search", "/en", category="training",
+        **{"required[]": ["step-free", "toilet"]},
+    )
+    assert status == 200 and "East Branch (demo)" in source and "West Branch (demo)" not in source
+    assert "4.5 / 5" in visitor.open("/en/services/1")[2]
+
+    if stage == "initial":
+        status, _, source = visitor.post(
+            "/en/services/1/correction", "/en/services/1",
+            report="Defense restart fixture", reply_contact="defense-local@example.test",
+        )
+        assert status == 200 and "Your report was received" in source
+
+    staff = Client()
+    status, location, source = staff.post(
+        "/staff/login", "/staff/login",
+        email="reviewer@example.test", password=reviewer_password(),
+    )
+    assert (status, location) == (200, "/staff")
+    assert "Defense restart fixture" in source and "defense-local@example.test" in source
+    print(f"Defense {stage} check passed: bilingual directory, exact access match, half-star rating, reviewer login and stored correction.")
+
+
+if __name__ == "__main__":
+    assert len(sys.argv) == 2 and sys.argv[1] in {"initial", "restarted"}
+    verify(sys.argv[1])
