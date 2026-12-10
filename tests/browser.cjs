@@ -63,10 +63,12 @@ async function run() {
 
         const reviewer = await browser.newPage({ viewport: { width: 1150, height: 900 } });
         await signIn(reviewer, 'reviewer');
+        await scan(reviewer, 'staff dashboard');
         await reviewer.getByText('Fixture report about the entrance.', { exact: true }).waitFor();
         await reviewer.getByRole('button', { name: 'Close correction 1' }).click();
         await reviewer.getByText('Correction closed.', { exact: true }).waitFor();
         await reviewer.getByRole('link', { name: 'Provider form intake' }).click();
+        await scan(reviewer, 'staff form upload');
         for (const count of [1, 0]) {
             await reviewer.locator('#csv').setInputFiles({
                 name: 'fictional-form.csv', mimeType: 'text/csv',
@@ -76,13 +78,16 @@ async function run() {
             await reviewer.getByText(new RegExp(count + ' new private responses staged')).waitFor();
         }
         await reviewer.getByRole('link', { name: 'Response 1' }).click();
+        await reviewer.getByText('View private response and all answered questions', { exact: true }).click();
         await reviewer.getByText('private@example.test', { exact: true }).waitFor();
+        await scan(reviewer, 'staff form evidence and consent review');
         await reviewer.getByLabel('Place', { exact: true }).selectOption('1');
         await reviewer.getByLabel('Publication permission').selectOption('allowed');
         await reviewer.getByRole('button', { name: 'Save review' }).click();
         await reviewer.getByText('Evidence review saved.', { exact: true }).waitFor();
 
         await reviewer.goto(origin + '/staff/audit?place=1');
+        await scan(reviewer, 'staff assessment form');
         const today = new Date().toISOString().slice(0, 10);
         await reviewer.getByLabel('Assessment date').fill(today);
         await reviewer.getByLabel('Valid through').fill(today);
@@ -115,7 +120,7 @@ async function run() {
         await editor.getByRole('button', { name: 'Save record' }).click();
         await editor.getByText('Record saved.', { exact: true }).waitFor();
         assert.equal((await visitor.goto(origin + '/en/services/1')).status(), 404);
-        console.log('Browser checks passed: guest search, keyboard, bilingual pages, 5 axe scans, maps link, corrections, CSV deduplication, role restrictions, rating revisions, suspension and withdrawn consent.');
+        console.log('Browser checks passed: guest search, keyboard, bilingual pages, 9 axe scans, maps link, corrections, CSV deduplication, role restrictions, rating revisions, suspension and withdrawn consent.');
     } finally {
         await browser.close();
     }
