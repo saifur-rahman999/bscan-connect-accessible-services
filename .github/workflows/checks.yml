@@ -97,5 +97,21 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - name: Prepare the portable Windows ZIP contents
         run: ./deploy/package-windows.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'B-SCAN Connect')
-      - name: Verify double-click launcher and local restart
-        run: python tests/portable_workflow.py (Join-Path $env:RUNNER_TEMP 'B-SCAN Connect')
+      - name: Create the downloadable Windows ZIP
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'B-SCAN Connect'
+          $zip = Join-Path $env:RUNNER_TEMP 'B-SCAN-connect-Windows-x64.zip'
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, 'Optimal', $true)
+      - name: Verify the downloaded ZIP and local restart
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'B-SCAN-connect-Windows-x64.zip'
+          $testFolder = Join-Path $env:RUNNER_TEMP 'Extracted defense download'
+          Expand-Archive -LiteralPath $zip -DestinationPath $testFolder
+          python tests/portable_workflow.py (Join-Path $testFolder 'B-SCAN Connect')
+      - name: Upload the tested Windows ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/B-SCAN-connect-Windows-x64.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
