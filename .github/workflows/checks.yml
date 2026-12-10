@@ -1,0 +1,65 @@
+name: Directory checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  directory:
+    runs-on: ubuntu-24.04
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-root
+          MARIADB_DATABASE: bscan
+          MARIADB_USER: bscan
+          MARIADB_PASSWORD: fixture-password
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=15
+    env:
+      APP_ENV: testing
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: bscan
+      DB_USERNAME: bscan
+      DB_PASSWORD: fixture-password
+      SESSION_DRIVER: file
+      CACHE_STORE: array
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: python3 tests/schema_test.py
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Public and staff workflows on MariaDB
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          for suite in 'python3 tests/http_workflow.py' 'npm test'; do
+            php artisan migrate:fresh --drop-views --force
+            php artisan demo:seed
+            php tests/fixture-staff.php
+            (cd public && exec php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) &
+            server=$!
+            for attempt in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:8000/up >/dev/null; then break; fi
+              sleep 1
+            done
+            if ! $suite; then
+              kill "$server" 2>/dev/null || true
+              exit 1
+            fi
+            kill "$server" 2>/dev/null || true
+            wait "$server" || true
+          done

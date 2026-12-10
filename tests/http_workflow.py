@@ -1,0 +1,131 @@
+import os
+import re
+import unittest
+from urllib import parse, request
+from urllib.error import HTTPError
+from http.cookiejar import CookieJar
+
+BASE = os.environ.get("BSCAN_TEST_URL", "http://127.0.0.1:8000")
+
+
+class Client:
+    def __init__(self):
+        self.client = request.build_opener(request.ProxyHandler({}), request.HTTPCookieProcessor(CookieJar()))
+
+    def open(self, path, payload=None, content_type=None, referred_from=None):
+        headers = {"Referer": BASE + (referred_from or path)}
+        if isinstance(payload, dict):
+            payload = parse.urlencode(payload, doseq=True).encode()
+        if content_type:
+            headers["Content-Type"] = content_type
+        req = request.Request(BASE + path, data=payload, headers=headers)
+        try:
+            response = self.client.open(req)
+        except HTTPError as error:
+            response = error
+        with response:
+            return response.status, response.url[len(BASE):], response.read().decode()
+
+    def post(self, path, initial, **fields):
+        status, _, source = self.open(initial)
+        if status != 200:
+            raise AssertionError((status, initial))
+        fields["_token"] = self.token(source)
+        return self.open(path, fields, referred_from=initial)
+
+    @staticmethod
+    def token(source):
+        return re.search(r'name="_token" value="([^"]+)"', source).group(1)
+
+    def login(self, role):
+        return self.post("/staff/login", "/staff/login", email=role + "@example.test", password="local-test-only-passphrase")
+
+    def import_csv(self, content):
+        source = self.open("/staff/evidence")[2]
+        marker = "fixture-form-boundary"
+        body = (
+            f'--{marker}\r\nContent-Disposition: form-data; name="_token"\r\n\r\n{self.token(source)}\r\n'
+            f'--{marker}\r\nContent-Disposition: form-data; name="csv"; filename="fixture.csv"\r\n'
+            f'Content-Type: text/csv\r\n\r\n{content}\r\n--{marker}--\r\n'
+        ).encode()
+        return self.open("/staff/evidence", body, f"multipart/form-data; boundary={marker}")
+
+
+class HttpWorkflowTest(unittest.TestCase):
+    def test_visitor_and_staff(self):
+        visitor = Client()
+        status, location, source = visitor.open("/")
+        self.assertEqual((status, location), (200, "/bn"))
+        self.assertIn('lang="bn"', source)
+        status, location, source = visitor.post(
+            "/en/search", "/en",
+            category="training", **{"required[]": ["step-free", "toilet"]},
+        )
+        self.assertEqual((status, location), (200, "/en"))
+        self.assertIn("East Branch", source)
+        self.assertNotIn("West Branch", source)
+        self.assertIn("Confirmed required features", source)
+        status, _, source = visitor.open("/en/services/1")
+        self.assertEqual(status, 200)
+        self.assertIn("4.5 / 5", source)
+        self.assertIn("Verified by B-SCAN", source)
+        self.assertIn("www.google.com/maps/search", source)
+        self.assertEqual(visitor.open("/en/directory/organization/1")[0], 200)
+        self.assertNotIn("West Branch", visitor.open("/en/directory/place/1")[2])
+        status, _, source = visitor.post(
+            "/en/services/1/correction", "/en/services/1",
+            report="Fixture issue", reply_contact="private-reply@example.test",
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("Your report was received", source)
+        self.assertNotIn("private-reply@example.test", source)
+        self.assertEqual(visitor.open("/staff/audit")[1], "/staff/login")
+
+        editor = Client()
+        self.assertEqual(editor.login("editor")[1], "/staff")
+        self.assertEqual(editor.open("/staff/audit?place=1")[0], 403)
+        self.assertEqual(editor.open("/staff/evidence")[0], 403)
+
+        reviewer = Client()
+        self.assertEqual(reviewer.login("reviewer")[1], "/staff")
+        self.assertIn("Fixture issue", reviewer.open("/staff")[2])
+        self.assertIn("Correction closed", reviewer.post("/staff/corrections/1/close", "/staff")[2])
+
+        csv = "স্থান,প্রকাশের অনুমতি,যোগাযোগ\nনমুনা,হ্যাঁ,private-form@example.test"
+        self.assertIn("1 new private responses staged", reviewer.import_csv(csv)[2])
+        self.assertIn("0 new private responses staged", reviewer.import_csv(csv)[2])
+        self.assertIn("private-form@example.test", reviewer.open("/staff/evidence?response=1")[2])
+        source = reviewer.post("/staff/evidence/1", "/staff/evidence?response=1", place_id=1, publication="allowed")[2]
+        self.assertIn("Evidence review saved", source)
+
+        import datetime
+        today = datetime.date.today().isoformat()
+        audit_fields = {
+            "place": 1, "previous": 1, "method": "form", "assessed": today, "expires": today,
+            "half_stars": 7, "evidence_id": 1, "rubric_version": "demo", "rationale": "Fixture revision",
+            "findings[1][step-free][state]": "available", "findings[1][toilet][state]": "conditional",
+            "findings[1][toilet][note]": "Request access in advance.",
+        }
+        source = reviewer.post("/staff/audit", "/staff/audit?place=1", **audit_fields)[2]
+        self.assertIn("Assessment approved", source)
+        source = visitor.open("/en/services/1")[2]
+        self.assertIn("3.5 / 5", source)
+        self.assertIn("Initial rating from form review", source)
+        self.assertNotIn("private-form@example.test", source)
+        self.assertIn("No published services match", visitor.open("/en")[2])
+        self.assertIn("newer assessment", reviewer.post("/staff/audit", "/staff/audit?place=1", **audit_fields)[2])
+        self.assertIn("Evidence review saved", reviewer.post("/staff/evidence/1", "/staff/evidence?response=1", place_id=1, publication="declined")[2])
+        self.assertIn("No current rating", visitor.open("/en/services/1")[2])
+        self.assertIn("Current assessment suspended", reviewer.post("/staff/audit/1/suspend", "/staff/audit?place=1")[2])
+        self.assertIn("No current rating", visitor.open("/en/services/1")[2])
+
+        result = editor.post(
+            "/staff/catalogue/places", "/staff/catalogue/places?edit=1", id=1, organization_id=1,
+            name="East Branch", area="মিরপুর", address="Fictional address in Mirpur", consent=0,
+        )
+        self.assertIn("Record saved", result[2])
+        self.assertEqual(visitor.open("/en/services/1")[0], 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

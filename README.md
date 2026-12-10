@@ -1,1 +1,65 @@
-# bscan-connect-accessible-services
+# B-SCAN connect
+
+A bilingual directory for discovering services at individual locations. The
+database connects organizations, places, services, offerings, and approved
+assessment revisions. Public search uses only consented, active offerings
+and current findings for the same service and place.
+
+## Local installation
+
+Use PHP 8.4, Composer and MariaDB 10.11. Copy `.env.example` to `.env`, set the
+database connection and run the following commands from the project directory.
+
+```sh
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan staff:add reviewer@example.test "Local reviewer" reviewer
+php artisan serve --host=127.0.0.1
+```
+
+Open the directory at http://127.0.0.1:8000/ and the staff workspace at
+http://127.0.0.1:8000/staff. Run `php artisan demo:seed` only against an
+empty local database intended for fictional defense data.
+
+## Review and publishing
+
+Create an organization, a place, a service and an offering. Place consent and
+an active offering control directory visibility. Verify the public contact,
+address, map destination and evidence before publication. Reviewers stage
+provider response CSVs privately, select the relevant place and review
+publication permission. They then record a place assessment with the approved
+rubric version and enter applicable findings for each offering. A review expires
+on the date shown. To keep a place out of search, withdraw its publication
+permission or archive it. To remove its current rating and feature matches
+while keeping the public listing, suspend its approved assessment.
+
+The CSV stage preserves generic form columns while B-SCAN confirms the full
+Google Form question mapping and scoring rubric. Reviewers assign ratings from
+the authorized rubric and supporting evidence. The software does not infer a
+rating from form answers.
+
+## Container setup
+
+Set `BSCAN_DB_PASSWORD` and a Laravel-format `BSCAN_APP_KEY` in the environment.
+Run `docker compose up -d --build`, then `docker compose exec web php artisan migrate --force`.
+Create the first staff account with `docker compose exec web php artisan staff:add`
+using the arguments in the native setup. The Compose port is bound to localhost.
+
+## Checks
+
+The workflow in `.github/workflows/checks.yml` runs the HTTP and browser suites
+against MariaDB. The same suites accept `BSCAN_TEST_URL` for a running isolated
+installation with fixture data. Create a fresh test database for each suite
+and use `APP_ENV=testing` with `php artisan demo:seed` and
+`php tests/fixture-staff.php`. The suites modify their fixtures.
+
+## Deployment
+
+Serve only `public/` and set `APP_ENV=production`, `APP_DEBUG=false`,
+`SESSION_SECURE_COOKIE=true` and `APP_URL` to the HTTPS origin. Keep the
+environment file and backups outside the web document root. Set a separate
+application key for each environment and retain the production key securely
+for recovery of encrypted evidence and correction contacts. The optional
+fictional dataset belongs in a separate local database. Run schema migrations
+and the browser checks on a staging copy before switching a live release.
