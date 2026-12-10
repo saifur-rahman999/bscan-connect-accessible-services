@@ -25,7 +25,9 @@ return static function (): void {
         $records = [['training', null, 'Computer skills course', 'কম্পিউটার প্রশিক্ষণ']];
         foreach ($courses as $category) {
             $names = $terms['categories'][$category];
-            $records[] = [$category, null, $names[0].' programme', $names[1].' কর্মসূচি'];
+            $records[] = $category === 'education'
+                ? [$category, null, 'Primary school admission', 'প্রাথমিক বিদ্যালয়ে ভর্তি']
+                : [$category, null, $names[0].' programme', $names[1].' কর্মসূচি'];
         }
         foreach ($terms['entertainment'] as $subcategory => $names) {
             $records[] = ['entertainment', $subcategory, $names[0], $names[1]];
@@ -36,11 +38,21 @@ return static function (): void {
                 'category' => $category, 'subcategory' => $subcategory,
                 'details' => 'Fictional listing for the defense.', 'details_bn' => 'উপস্থাপনার জন্য কাল্পনিক তথ্য।',
             ]);
-            foreach ($category === 'training' ? $branches : ['East' => $branches['East']] as $branch => $place) {
+            $locations = in_array($category, ['education', 'training'], true) ? $branches : ['East' => $branches['East']];
+            foreach ($locations as $branch => $place) {
+                $school = $category === 'education' && $branch === 'East';
                 $offering = DB::table('offerings')->insertGetId([
                     'organization_id' => $organization, 'place_id' => $place, 'service_id' => $service,
                     'hours' => '10:00–15:00', 'contact' => 'training@example.test', 'fee' => 'Free', 'active' => 1,
+                    'min_age' => $school ? 5 : null, 'max_age' => $school ? 8 : null,
                 ]);
+                if ($school) {
+                    $assessment = DB::table('approved_assessments')->where('place_id', $place)->value('assessment_id');
+                    DB::table('findings')->insert([
+                        'assessment_id' => $assessment, 'place_id' => $place, 'offering_id' => $offering,
+                        'feature' => 'braille', 'state' => 'available', 'note' => '',
+                    ]);
+                }
                 if ($category !== 'training') {
                     continue;
                 }

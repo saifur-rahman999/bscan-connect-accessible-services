@@ -14,6 +14,9 @@
 <select id="{{ $field }}" name="{{ $field }}"><option value="">Choose an option</option>@foreach($terms[$field==='category'?'categories':'entertainment'] as $key=>$label)<option value="{{ $key }}" @selected($value===$key)>{{ $label[0] }}</option>@endforeach</select>
 @elseif(in_array($field,['details','details_bn','eligibility','booking'],true))
 <textarea id="{{ $field }}" name="{{ $field }}">{{ $value }}</textarea>
+@elseif(in_array($field,['min_age','max_age'],true))
+@if($field==='min_age')<p id="age-hint">Enter the provider's published age limits in years. Leave a limit blank if it is unspecified.</p>@endif
+<input id="{{ $field }}" name="{{ $field }}" type="number" min="0" max="120" value="{{ $value }}" aria-describedby="age-hint">
 @else
 <input @if($field==='map_embed') aria-describedby="map-hint" @endif id="{{ $field }}" name="{{ $field }}" value="{{ $value }}" type="{{ str_ends_with($field,'_id')?'number':'text' }}">
 @endif

@@ -18,6 +18,7 @@ $shownFeatures = $required ?: array_slice(array_values(array_intersect(array_key
     <p class="branch-line">@include('components.icon', ['name' => 'pin'])
         <span>{{ $bn ? ($item->branch_bn ?? $item->branch) : $item->branch }} · {{ $item->area }}</span>
     </p>
+    @if(filled($filters['age'] ?? null))<p class="age-note">@include('components.age-limits')</p>@endif
     @if($shownFeatures)
     <p class="feature-caption">{{ $required
         ? ($bn ? 'নিশ্চিত আবশ্যক সুবিধা' : 'Confirmed required features')

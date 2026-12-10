@@ -15,7 +15,7 @@ class StaffController
         'organizations' => ['name', 'name_bn'],
         'places' => ['organization_id', 'name', 'name_bn', 'area', 'address', 'landmark', 'entrance', 'map_query', 'map_embed', 'consent'],
         'services' => ['organization_id', 'title', 'title_bn', 'category', 'subcategory', 'details', 'details_bn'],
-        'offerings' => ['place_id', 'service_id', 'hours', 'contact', 'fee', 'booking', 'eligibility', 'active'],
+        'offerings' => ['place_id', 'service_id', 'hours', 'contact', 'fee', 'booking', 'eligibility', 'min_age', 'max_age', 'active'],
     ];
 
     public function login(Request $request)
@@ -79,6 +79,7 @@ class StaffController
             'hours' => 'required|string|max:200', 'contact' => 'required|string|max:200',
             'fee' => 'nullable|string|max:160', 'booking' => 'nullable|string|max:3000',
             'eligibility' => 'nullable|string|max:3000', 'active' => 'required|boolean',
+            'min_age' => 'nullable|integer|between:0,120', 'max_age' => 'nullable|integer|between:0,120',
         ];
         $data = $request->validate(array_intersect_key($rules, array_flip([...self::FORMS[$table], 'id'])));
         $id = $data['id'] ?? null;
@@ -90,6 +91,10 @@ class StaffController
                 DB::table('approved_assessments')->where('place_id', $id)->delete();
             }
             if ($table === 'offerings') {
+                $ages = array_replace(['min_age' => $current?->min_age, 'max_age' => $current?->max_age], $data);
+                if ($ages['min_age'] !== null && $ages['max_age'] !== null && $ages['min_age'] > $ages['max_age']) {
+                    throw ValidationException::withMessages(['max_age' => 'Maximum age must be at least the minimum age.']);
+                }
                 $place = DB::table('places')->find($data['place_id']);
                 $service = DB::table('services')->find($data['service_id']);
                 if (!$place || !$service || $place->organization_id !== $service->organization_id) {

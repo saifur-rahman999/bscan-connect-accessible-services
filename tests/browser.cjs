@@ -20,12 +20,80 @@ async function signIn(page, role) {
     await page.waitForURL('**/staff');
 }
 
+async function checkGuidedSearch(browser) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 880 } });
+    await page.addInitScript(() => {
+        window.SpeechRecognition = class {
+            start() {
+                window.recognitionLanguage = this.lang;
+                this.onstartTimer = setTimeout(() => this.onstart(), 0);
+                if (sessionStorage.getItem('denySpeech')) {
+                    setTimeout(() => {
+                        this.onerror({ error: 'not-allowed' });
+                        this.onend();
+                    }, 10);
+                }
+            }
+            stop() {
+                setTimeout(() => {
+                    this.onresult({ resultIndex: 0, results: [[{ transcript: 'আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই' }]] });
+                    this.onend();
+                }, 0);
+            }
+            abort() { clearTimeout(this.onstartTimer); }
+        };
+    });
+    await page.goto(origin + '/bn');
+    await page.getByRole('link', { name: 'কী সেবা চান, নিজের ভাষায় বলুন' }).click();
+    await scan(page, 'Bangla guided search with voice controls');
+    await page.getByRole('button', { name: 'কথা বলুন', exact: true }).click();
+    await page.getByText('শোনা হচ্ছে…', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.recognitionLanguage), 'bn-BD');
+    await page.getByRole('button', { name: 'মাইক্রোফোন বন্ধ করুন' }).click();
+    await page.getByText('লেখাটি দেখে প্রয়োজনে সম্পাদনা করুন।').waitFor();
+    assert.equal(await page.locator('#description').inputValue(), 'আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই');
+    await page.getByRole('button', { name: 'এগিয়ে যান' }).click();
+    assert.equal(await page.getByRole('combobox', { name: 'কোন এলাকায় সেবা খুঁজছেন?' }).inputValue(), '');
+    assert.equal(await page.getByRole('combobox', { name: 'সেবার ধরন', exact: true }).inputValue(), 'education');
+    assert.equal(await page.locator('#guided-age').inputValue(), '6');
+    await scan(page, 'Bangla guided follow-up form');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.getByLabel('কোন এলাকায় সেবা খুঁজছেন?').selectOption('মিরপুর');
+    await page.getByRole('checkbox', { name: /ব্রেইল শেখার সুবিধা/ }).check();
+    await page.getByRole('button', { name: 'সেবা দেখুন' }).click();
+    assert.equal(await page.getByRole('article').count(), 1);
+    assert.match(await page.getByRole('article').innerText(), /ব্রেইল শেখার সুবিধা/);
+
+    await page.evaluate(() => sessionStorage.setItem('denySpeech', '1'));
+    await page.goto(origin + '/en/guided-search');
+    await page.getByRole('button', { name: 'Speak' }).click();
+    await page.getByText('Microphone access was denied. You can continue by typing.').waitFor();
+    await page.getByLabel('What do you need?').fill('I need a clinic in Mirpur');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    assert.equal(await page.getByRole('combobox', { name: 'Service category' }).inputValue(), 'health');
+    assert.equal(await page.getByRole('combobox', { name: 'Area' }).inputValue(), 'মিরপুর');
+    await page.close();
+
+    const noSpeech = await browser.newPage();
+    await noSpeech.addInitScript(() => {
+        window.SpeechRecognition = undefined;
+        window.webkitSpeechRecognition = undefined;
+    });
+    await noSpeech.goto(origin + '/en/guided-search');
+    assert.equal(await noSpeech.getByRole('button', { name: 'Speak' }).count(), 0);
+    await noSpeech.getByLabel('What do you need?').fill('I need a job');
+    await noSpeech.getByRole('button', { name: 'Continue' }).click();
+    assert.equal(await noSpeech.getByRole('combobox', { name: 'Service category' }).inputValue(), 'employment');
+    await noSpeech.close();
+}
+
 async function run() {
     const browser = await chromium.launch({
         executablePath: process.env.BSCAN_CHROMIUM || undefined,
         args: ['--no-sandbox'],
     });
     try {
+        await checkGuidedSearch(browser);
         const visitor = await browser.newPage({ viewport: { width: 320, height: 880 } });
         const home = await visitor.goto(origin + '/');
         assert.equal(home.status(), 200);
@@ -133,7 +201,7 @@ async function run() {
         await editor.getByRole('button', { name: 'Save record' }).click();
         await editor.getByText('Record saved.', { exact: true }).waitFor();
         assert.equal((await visitor.goto(origin + '/en/services/1')).status(), 404);
-        console.log('Browser checks passed: guest search, keyboard, bilingual pages, 10 axe scans, maps link, corrections, CSV deduplication, role restrictions, rating revisions, suspension and withdrawn consent.');
+        console.log('Browser checks passed: guided search, simulated voice input and fallback, 12 axe scans, regular search, keyboard, bilingual pages, maps, corrections, CSV intake, and staff workflows.');
     } finally {
         await browser.close();
     }

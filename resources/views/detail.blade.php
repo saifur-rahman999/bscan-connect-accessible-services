@@ -39,6 +39,9 @@ $states = [
                 <div><dt>{{ $bn ? 'ফি' : 'Fee' }}</dt><dd>{{ $item->fee ?? ($bn ? 'অজানা' : 'Unknown') }}</dd></div>
                 @if($item->booking)<div><dt>{{ $bn ? 'কীভাবে সেবা নেবেন' : 'Booking' }}</dt><dd>{{ $item->booking }}</dd></div>@endif
                 @if($item->eligibility)<div><dt>{{ $bn ? 'যোগ্যতা' : 'Eligibility' }}</dt><dd>{{ $item->eligibility }}</dd></div>@endif
+                @if($item->min_age !== null || $item->max_age !== null)
+                    <div><dt>{{ $bn ? 'বয়সের সীমা' : 'Age limits' }}</dt><dd>@include('components.age-limits')</dd></div>
+                @endif
             </dl>
         </section>
 

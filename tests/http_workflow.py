@@ -52,6 +52,60 @@ class Client:
 
 
 class HttpWorkflowTest(unittest.TestCase):
+    def test_guided_search_and_age_eligibility(self):
+        visitor = Client()
+        description = "আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই। Private child name."
+        status, _, source = visitor.post("/bn/guided-search", "/bn/guided-search", description=description)
+        self.assertEqual(status, 200)
+        self.assertIn("কোন এলাকায় সেবা খুঁজছেন?", source)
+        self.assertIn('value="education" selected', source)
+        self.assertIn('maxlength="3" value="6"', source)
+        self.assertIn("ব্রেইল শেখার সুবিধা", source)
+        self.assertNotIn("Private child name", source)
+        self.assertEqual(visitor.post("/bn/guided-search", "/bn/guided-search", description="অ" * 401)[0], 422)
+
+        status, _, source = visitor.post("/en/guided-search", "/en/guided-search",
+                                         description="A school in Mirpur for a blind six-year-old")
+        self.assertEqual(status, 200)
+        self.assertIn('value="মিরপুর" selected', source)
+        self.assertIn('maxlength="3" value="6"', source)
+        self.assertIn("Braille instruction", source)
+        source = visitor.post("/en/guided-search", "/en/guided-search",
+                              description="মিরপুরে জাদুঘরে যেতে চাই")[2]
+        self.assertIn('value="মিরপুর" selected', source)
+        self.assertIn('value="entertainment" selected', source)
+        self.assertIn('value="museum" selected', source)
+        source = visitor.post("/en/guided-search", "/en/guided-search",
+                              description="I am looking for a school or a clinic")[2]
+        self.assertIn("What kind of service do you need?", source)
+        self.assertNotRegex(source, r'value="(?:education|health)" selected')
+
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age="০৬")[2]
+        self.assertIn("Ages 5 to 8", source)
+        self.assertIn("Age limits are unknown. Check with the provider.", source)
+        self.assertLess(source.index("East Branch"), source.index("West Branch"))
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age=10)[2]
+        self.assertNotIn("East Branch", source)
+        self.assertIn("West Branch", source)
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age=6,
+                              **{"required[]": "braille"})[2]
+        self.assertIn("East Branch", source)
+        self.assertNotIn("West Branch", source)
+        self.assertIn("Braille instruction", source)
+        self.assertIn("Ages 5 to 8", visitor.open("/en/services/3")[2])
+
+        status, location, source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age=121)
+        self.assertEqual((status, location), (200, "/en/guided-search"))
+        self.assertIn("Enter an age from 0 to 120", source)
+        self.assertIn('value="education" selected', source)
+
+        editor = Client()
+        editor.login("editor")
+        fields = dict(id=3, place_id=1, service_id=2, hours="10:00–15:00", contact="fixture@example.test", active=1)
+        source = editor.post("/staff/catalogue/offerings", "/staff/catalogue/offerings?edit=3", min_age=9, **fields)[2]
+        self.assertIn("Maximum age must be at least the minimum age", source)
+        self.assertIn("Ages 5 to 8", visitor.open("/en/services/3")[2])
+
     def test_visitor_and_staff(self):
         visitor = Client()
         status, location, source = visitor.open("/")

@@ -20,6 +20,7 @@
                 </div>
                 <button type="submit" form="directory-search">{{ $bn ? 'খুঁজুন' : 'Search' }} @include('components.icon', ['name' => 'arrow'])</button>
             </div>
+            <a class="guided-link" href="/{{ $locale }}/guided-search">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
         </div>
     </div>
     <figure class="hero-media">
@@ -31,6 +32,8 @@
     <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ filled($filters['area'] ?? null) ? $filters['area'] : ($bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas') }}</p>
     <h1 id="directory-title">{{ $bn ? 'সেবা অনুসন্ধানের ফল' : 'Service search results' }}</h1>
     @if(filled($filters['query'] ?? null))<p>{{ $bn ? 'খোঁজা হয়েছে' : 'Search term' }} <strong>{{ $filters['query'] }}</strong></p>@endif
+    @if(filled($filters['age'] ?? null))<p>{{ $bn ? 'বয়স অনুযায়ী অনুসন্ধান' : 'Age searched' }} <strong>{{ $filters['age'] }}</strong></p>@endif
+    <a class="guided-link" href="/{{ $locale }}/guided-search">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
 </section>
 @endif
 
@@ -83,8 +86,11 @@
                         <label class="choice"><input name="required[]" type="checkbox" value="{{ $key }}" @checked(in_array($key, $filters['required'] ?? [], true))>{{ $names[$bn ? 1 : 0] }}</label>
                         @endforeach
                     </fieldset>
-                    <details class="advanced-filter" @if(!empty($filters['needs']) || !empty($filters['preferred']) || !empty($filters['min_score']) || !empty($filters['subcategory']) || ($filters['category'] ?? null) === 'entertainment') open @endif>
+                    <details class="advanced-filter" @if(!empty($filters['needs']) || !empty($filters['preferred']) || !empty($filters['min_score']) || !empty($filters['subcategory']) || filled($filters['age'] ?? null) || ($filters['category'] ?? null) === 'entertainment') open @endif>
                         <summary>{{ $bn ? 'আরও ফিল্টার' : 'More filters' }}</summary>
+                        <label for="directory-age">{{ $bn ? 'যিনি সেবা নেবেন তাঁর বয়স (ঐচ্ছিক)' : 'Age of the person using the service (optional)' }}</label>
+                        @php($ageInput = old('age', $filters['age'] ?? ''))
+                        <input id="directory-age" name="age" inputmode="numeric" pattern="[0-9০-৯]{1,3}" maxlength="3" value="{{ is_scalar($ageInput) ? $ageInput : '' }}">
                         <label for="subcategory">{{ $bn ? 'বিনোদনের ধরন' : 'Entertainment subcategory' }}</label>
                         <select id="subcategory" name="subcategory">
                             <option value="">{{ $bn ? 'সব' : 'All' }}</option>

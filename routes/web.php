@@ -1,6 +1,7 @@
 <?php
 use Illuminate\Http\Request;
 use App\Support\Catalogue;
+use App\Support\GuidedSearch;
 use App\Http\Middleware\PrivateResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -8,19 +9,54 @@ use Illuminate\Validation\Rule;
 
 Route::redirect('/', '/bn');
 Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
+    Route::match(['get', 'post'], '/guided-search', function (Request $request, string $locale) {
+        $terms = Catalogue::terms();
+        $areas = DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area');
+        $proposal = null;
+        $invalidDescription = false;
+        if ($request->isMethod('post')) {
+            // The sentence may contain a child's personal details. Keep it out of session and error flashes.
+            $description = $request->input('description');
+            $invalidDescription = !is_string($description) || trim($description) === '' || mb_strlen($description) > 400;
+            if (!$invalidDescription) {
+                $proposal = GuidedSearch::interpret($description, $areas, $terms);
+            }
+        } elseif ($request->old('guided') === '1') {
+            $age = $request->old('age');
+            $proposal = [
+                'category' => $request->old('category'), 'subcategory' => $request->old('subcategory'),
+                'area' => $request->old('area'), 'age' => is_scalar($age) ? $age : null, 'features' => [],
+            ];
+        }
+        return response()->view('guided-search', compact('locale', 'terms', 'areas', 'proposal', 'invalidDescription'), $invalidDescription ? 422 : 200)
+            ->header('Cache-Control', 'private, no-store');
+    });
+
     Route::post('/search', function (Request $request, string $locale) {
         $terms = Catalogue::terms();
+        $age = $request->input('age');
+        if (is_string($age)) {
+            $age = GuidedSearch::westernDigits($age);
+            $request->merge(['age' => ctype_digit($age) && strlen($age) <= 3 ? (int) $age : $age]);
+        }
+        $guided = $request->input('guided') === '1';
+        $ageMessage = $locale === 'bn' ? 'বয়স পূর্ণ বছরে লিখুন, ০ থেকে ১২০।' : 'Enter an age from 0 to 120 in whole years.';
         $filters = $request->validate([
-            'category'=>['nullable', Rule::in(array_keys($terms['categories']))],
+            'category'=>[$guided ? 'required' : 'nullable', Rule::in(array_keys($terms['categories']))],
             'subcategory'=>['nullable', Rule::in(array_keys($terms['entertainment']))],
             'area'=>'nullable|string|max:160', 'query'=>'nullable|string|max:160',
             'required'=>'array|max:20', 'preferred'=>'array|max:20',
             'needs' => 'array|max:10',
             'needs.*' => ['string', 'distinct', Rule::in(array_keys($terms['access_needs']))],
             'min_score' => 'nullable|integer|between:6,10',
+            'age' => 'nullable|integer|between:0,120',
             'preferred.*'=>['string','distinct', Rule::in(array_keys($terms['features']))],
             'required.*'=>['string','distinct', Rule::in(array_keys($terms['features']))]
-        ]);
+        ], ['age.integer' => $ageMessage, 'age.between' => $ageMessage,
+            'category.required' => $locale === 'bn' ? 'সেবার ধরন বেছে নিন।' : 'Choose a service category.']);
+        if (filled($filters['category'] ?? null) && $filters['category'] !== 'entertainment') {
+            unset($filters['subcategory']);
+        }
         $request->session()->put('filters',$filters);
         return redirect('/'.$locale);
     });
@@ -41,8 +77,15 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $terms=Catalogue::terms();
         $filters=$request->session()->get('filters',[]);
         $query = DB::table('public_offerings as p')->select('p.*');
+        if (filled($filters['age'] ?? null)) {
+            $age = (int) $filters['age'];
+            $query->join('offerings as o', 'o.id', '=', 'p.id')->addSelect('o.min_age', 'o.max_age')
+                ->where(fn ($bounds) => $bounds->whereNull('o.min_age')->orWhere('o.min_age', '<=', $age))
+                ->where(fn ($bounds) => $bounds->whereNull('o.max_age')->orWhere('o.max_age', '>=', $age))
+                ->orderByRaw('CASE WHEN o.min_age IS NULL AND o.max_age IS NULL THEN 1 ELSE 0 END');
+        }
         if (!empty($filters['min_score'])) {
-            $query->where('half_stars', '>=', $filters['min_score']);
+            $query->where('p.half_stars', '>=', $filters['min_score']);
         }
         $suggested = [];
         foreach ($filters['needs'] ?? [] as $need) {
@@ -71,7 +114,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 ->where('f.feature',$feature)->where('f.state','available'));
         }
         $areas=DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area');
-        $results = $query->orderByDesc('half_stars')->orderBy('id')->paginate(20);
+        $results = $query->orderByDesc('p.half_stars')->orderBy('p.id')->paginate(20);
         $confirmed = DB::table('findings as f')
             ->join('public_offerings as current', function ($join) {
                 $join->on('current.id', '=', 'f.offering_id')
@@ -87,7 +130,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
     });
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
         $item = DB::table('public_offerings as p')->join('offerings as o', 'o.id', '=', 'p.id')
-            ->where('p.id', $id)->select('p.*', 'o.place_id', 'o.organization_id')->first();
+            ->where('p.id', $id)->select('p.*', 'o.place_id', 'o.organization_id', 'o.min_age', 'o.max_age')->first();
         abort_unless($item, 404);
         $features=$item->assessment_id ? DB::table('findings')->where('assessment_id',$item->assessment_id)->where('offering_id',$id)->get() : [];
         return response()->view('detail',['terms'=>Catalogue::terms(),'item'=>$item,'detailId'=>$id,'showMap'=>$request->boolean('map'),'features'=>$features,'locale'=>$locale])->header('Cache-Control','private, no-store');
