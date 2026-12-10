@@ -1,0 +1,49 @@
+name: bscan-connect-defense
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+      MARIADB_DATABASE: bscan_defense
+      MARIADB_USER: bscan_defense
+      MARIADB_PASSWORD: local-defense-database
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - database:/var/lib/mysql
+
+  web:
+    build: .
+    entrypoint: [sh, /app/deploy/defense-start.sh]
+    ports:
+      - '127.0.0.1:8000:8000'
+    environment:
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      BSCAN_DEFENSE_MODE: 'true'
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_DATABASE: bscan_defense
+      DB_USERNAME: bscan_defense
+      DB_PASSWORD: local-defense-database
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - local_credentials:/defense
+
+volumes:
+  database:
+  local_credentials:

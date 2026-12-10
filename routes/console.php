@@ -27,3 +27,38 @@ Artisan::command('demo:seed', function () {
     $this->info('Fictional catalogue created.');
     return 0;
 });
+
+Artisan::command('defense:prepare', function () {
+    if (!app()->environment('local') || !config('bscan.defense_mode')
+        || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'bscan_defense') {
+        $this->error('Defense initialization requires the dedicated local defense database.');
+        return 1;
+    }
+
+    $passwordPath = '/defense/reviewer-password';
+    $newPassword = !is_file($passwordPath);
+    if ($newPassword) {
+        $password = bin2hex(random_bytes(16));
+        if (file_put_contents($passwordPath.'.new', $password.PHP_EOL, LOCK_EX) === false
+            || !chmod($passwordPath.'.new', 0600) || !rename($passwordPath.'.new', $passwordPath)) {
+            $this->error('The defense password could not be saved.');
+            return 1;
+        }
+    } else {
+        $password = trim(file_get_contents($passwordPath));
+        if ($password === '') {
+            $this->error('The defense password file is empty.');
+            return 1;
+        }
+    }
+
+    $staff = User::firstOrNew(['email' => 'reviewer@example.test']);
+    if (!$staff->exists || $newPassword) {
+        $staff->fill(['name' => 'B-SCAN defense reviewer', 'role' => 'reviewer', 'password' => $password])->save();
+    }
+    if (!Illuminate\Support\Facades\DB::table('organizations')->exists()) {
+        (require database_path('demo.php'))();
+    }
+    $this->info('Fictional defense catalogue and reviewer ready.');
+    return 0;
+});
