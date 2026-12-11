@@ -15,7 +15,8 @@ def reviewer_password():
 
 def verify(stage):
     visitor = Client()
-    assert "Internship defense demonstration" in visitor.open("/en")[2]
+    assert "Internship defense demonstration" not in visitor.open("/en")[2]
+    assert "ইন্টার্নশিপ প্রদর্শন" not in visitor.open("/bn")[2]
     status, _, source = visitor.post(
         "/en/search", "/en", category="training",
         **{"required[]": ["step-free", "toilet"]},

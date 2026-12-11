@@ -1,13 +1,18 @@
 const category = document.getElementById('guided-category');
 const subcategories = document.getElementById('guided-subcategories');
+const topicField = document.getElementById('guided-topic-field');
 if (category && subcategories) {
-    const updateSubcategories = () => {
+    const updateCategoryFields = () => {
         subcategories.hidden = category.value !== 'entertainment';
         subcategories.querySelector('select').disabled = subcategories.hidden;
         subcategories.open = !subcategories.hidden;
+        if (topicField) {
+            topicField.hidden = category.value !== 'training';
+            topicField.querySelector('select').disabled = topicField.hidden;
+        }
     };
-    category.addEventListener('change', updateSubcategories);
-    updateSubcategories();
+    category.addEventListener('change', updateCategoryFields);
+    updateCategoryFields();
 }
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

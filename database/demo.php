@@ -15,7 +15,7 @@ return static function (): void {
             $branches[$key] = DB::table('places')->insertGetId([
                 'organization_id' => $organization, 'name' => $key.' Branch (demo)', 'name_bn' => $branch.' (নমুনা)',
                 'area' => $area, 'address' => 'Fictional address in Mirpur', 'consent' => 1,
-                'entrance' => 'East-side entrance described for demonstration.',
+                'entrance' => 'East-side entrance.',
             ]);
         }
         $terms = App\Support\Catalogue::terms();
@@ -36,7 +36,7 @@ return static function (): void {
             $service = DB::table('services')->insertGetId([
                 'organization_id' => $organization, 'title' => $en.' (demo)', 'title_bn' => $bn.' (নমুনা)',
                 'category' => $category, 'subcategory' => $subcategory,
-                'details' => 'Fictional listing for the defense.', 'details_bn' => 'উপস্থাপনার জন্য কাল্পনিক তথ্য।',
+                'details' => 'This is a sample service listing.', 'details_bn' => 'এটি একটি নমুনা সেবার তথ্য।',
             ]);
             $locations = in_array($category, ['education', 'training'], true) ? $branches : ['East' => $branches['East']];
             foreach ($locations as $branch => $place) {

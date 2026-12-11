@@ -5,14 +5,14 @@ namespace App\Support;
 final class GuidedSearch
 {
     private const CATEGORIES = [
-        'education' => ['school', 'admission', 'enrol', 'enroll', 'kindergarten', 'college', 'স্কুল', 'স্কুলে', 'ভর্তি', 'বিদ্যালয়', 'বিদ্যালয়ে', 'কলেজ'],
-        'health' => ['doctor', 'hospital', 'clinic', 'physiotherapy', 'rehabilitation', 'ডাক্তার', 'হাসপাতাল', 'হাসপাতালে', 'ক্লিনিক', 'চিকিৎসা', 'ফিজিওথেরাপি', 'পুনর্বাসন'],
-        'employment' => ['job', 'jobs', 'work placement', 'চাকরি', 'চাকরির', 'নিয়োগ'],
+        'education' => ['school', 'schooling', 'admission', 'enrol', 'enroll', 'kindergarten', 'college', 'স্কুল', 'ভর্তি', 'বিদ্যালয়', 'কলেজ', 'পড়াশোনা'],
+        'health' => ['doctor', 'hospital', 'clinic', 'physiotherapy', 'rehabilitation', 'medical care', 'ডাক্তার', 'হাসপাতাল', 'ক্লিনিক', 'চিকিৎসা', 'ফিজিওথেরাপি', 'পুনর্বাসন', 'থেরাপি'],
+        'employment' => ['job', 'jobs', 'work placement', 'looking for work', 'find work', 'চাকরি', 'নিয়োগ', 'কাজ খুঁজছি', 'কাজ করতে চাই'],
         'training' => ['course', 'courses', 'skills', 'workshop', 'কোর্স', 'প্রশিক্ষণের', 'ট্রেনিং', 'কর্মশালা'],
-        'entertainment' => ['recreation', 'বিনোদনের', 'ঘুরতে'],
+        'entertainment' => ['recreation', 'things to do', 'ঘুরতে', 'বেড়াতে'],
         'sports' => ['sport', 'swimming', 'football', 'cricket', 'সাঁতার', 'ফুটবল', 'ক্রিকেট', 'খেলার'],
-        'legal-aid' => ['lawyer', 'legal help', 'আইনজীবী', 'আইনি সাহায্য', 'আইনগত সহায়তা'],
-        'accommodation' => ['housing', 'hostel', 'hotel', 'lodging', 'হোস্টেল', 'হোটেল', 'থাকার জায়গা', 'বাসস্থান'],
+        'legal-aid' => ['lawyer', 'legal help', 'legal advice', 'আইনজীবী', 'আইনি সাহায্য', 'আইনি পরামর্শ', 'আইনগত সহায়তা'],
+        'accommodation' => ['housing', 'hostel', 'hotel', 'lodging', 'place to stay', 'somewhere to stay', 'হোস্টেল', 'হোটেল', 'থাকার জায়গা', 'বাসস্থান'],
     ];
 
     private const ENTERTAINMENT = [
@@ -56,10 +56,36 @@ final class GuidedSearch
         ['শূন্য', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 'এগারো', 'বারো'],
     ];
 
+    private const TOPICS = [
+        'driving' => [
+            'labels' => ['Driving lessons', 'গাড়ি চালানো শেখা'],
+            'phrases' => ['learn to drive', 'driving lesson', 'driving course', 'driving courses', 'driving school', 'driver training',
+                'ড্রাইভিং', 'গাড়ি চালানো', 'গাড়ি চালাতে', 'গাড়ি চালানোর', 'মোটরযান চালনা'],
+            'search' => ['driving', 'driver training', 'learn to drive', 'ড্রাইভিং', 'গাড়ি চালা', 'গাড়ি চালা', 'মোটরযান চালনা'],
+        ],
+        'computer-skills' => [
+            'labels' => ['Computer skills', 'কম্পিউটার প্রশিক্ষণ'],
+            'phrases' => ['learn computers', 'computer course', 'computer training', 'কম্পিউটার শিখতে', 'কম্পিউটার শেখার'],
+            'search' => ['computer skills', 'computer course', 'computer training', 'কম্পিউটার প্রশিক্ষণ', 'কম্পিউটার কোর্স'],
+        ],
+    ];
+
+    public static function topics(): array
+    {
+        return self::TOPICS;
+    }
+
     public static function interpret(string $description, iterable $areas, array $terms): array
     {
         $text = self::normalize($description);
         $categories = self::matches($text, $terms['categories'], self::CATEGORIES);
+        $topics = self::matches($text, array_map(fn ($topic) => $topic['labels'], self::TOPICS),
+            array_map(fn ($topic) => $topic['phrases'], self::TOPICS));
+        if ($topics && !array_diff($categories, ['education', 'training'])) {
+            $categories = ['training'];
+        } elseif (!$categories && preg_match('/(?:^| )(?:শিখতে|শেখার|শিখব|শিখবো|শেখা|learn how to|want to learn)(?: |$)/u', $text)) {
+            $categories = ['training'];
+        }
         $subcategories = self::matches($text, $terms['entertainment'], self::ENTERTAINMENT);
         if ($subcategories && !in_array('entertainment', $categories, true)) {
             $categories[] = 'entertainment';
@@ -76,6 +102,7 @@ final class GuidedSearch
 
         return [
             'category' => $category,
+            'topic' => $category === 'training' && count($topics) === 1 ? $topics[0] : null,
             'subcategory' => $category === 'entertainment' && count($subcategories) === 1 ? $subcategories[0] : null,
             'area' => self::area($text, $areas),
             'age' => self::age($text),
@@ -100,7 +127,9 @@ final class GuidedSearch
         $keys = [];
         foreach ($labels as $key => $label) {
             foreach ([...$label, ...($aliases[$key] ?? [])] as $name) {
-                if (self::contains($text, self::normalize($name))) {
+                $term = self::normalize($name);
+                $suffix = preg_match('/\p{Bengali}$/u', $term) ? '(?:ে|তে|য়|ের|য়ের|র|দের|গুলো|গুলি)?' : '';
+                if (self::contains($text, $term, $suffix)) {
                     $keys[] = $key;
                     break;
                 }

@@ -1,26 +1,36 @@
 @php
 $required = $filters['required'] ?? [];
 $available = isset($confirmed[$item->id]) ? $confirmed[$item->id]->pluck('feature')->all() : [];
-$shownFeatures = $required ?: array_slice(array_values(array_intersect(array_keys($terms['features']), $available)), 0, 3);
+$matchedPreferences = array_values(array_diff(array_intersect($filters['preferred'] ?? [], $available), $required));
+$shownFeatures = array_values(array_unique([
+    ...$required, ...$matchedPreferences,
+    ...(!$required ? array_slice(array_values(array_intersect(array_keys($terms['features']), $available)), 0, 3) : []),
+]));
 @endphp
-<article class="result-card">
+<article class="result-card" data-category="{{ $item->category }}">
+    <div class="result-card-body">
     @if(isset($terms['categories'][$item->category]))
-    <p class="category-label category-tag" data-category="{{ $item->category }}">
-        @include('components.icon', ['name' => $item->category])
-        {{ $terms['categories'][$item->category][$bn ? 1 : 0] }}
-    </p>
+    <div class="card-category-row">
+        <p class="category-label category-tag">
+            @include('components.icon', ['name' => $item->category]) {{ $terms['categories'][$item->category][$bn ? 1 : 0] }}
+        </p>
+        @if($item->subcategory && isset($terms['entertainment'][$item->subcategory]))
+        <p class="card-subcategory">{{ $terms['entertainment'][$item->subcategory][$bn ? 1 : 0] }}</p>
+        @endif
+    </div>
     @endif
-    <h3><a class="result-title" href="/{{ $locale }}/services/{{ $item->id }}">
+    <h3><a class="result-title" href="/{{ $locale }}/services/{{ $item->id }}" aria-describedby="result-branch-{{ $item->id }}">
         {{ $bn ? ($item->title_bn ?? $item->title) : $item->title }}
         <span class="card-arrow">@include('components.icon', ['name' => 'arrow'])</span>
     </a></h3>
     <p class="provider-name">{{ $bn ? ($item->provider_bn ?? $item->provider) : $item->provider }}</p>
-    <p class="branch-line">@include('components.icon', ['name' => 'pin'])
+    <p class="branch-line" id="result-branch-{{ $item->id }}">@include('components.icon', ['name' => 'pin'])
         <span>{{ $bn ? ($item->branch_bn ?? $item->branch) : $item->branch }} · {{ $item->area }}</span>
     </p>
     @if(filled($filters['age'] ?? null))<p class="age-note">@include('components.age-limits')</p>@endif
     @if($shownFeatures)
-    <p class="feature-caption">{{ $required
+    <div class="card-access">
+    <p class="feature-caption">{{ $required && !$matchedPreferences
         ? ($bn ? 'নিশ্চিত আবশ্যক সুবিধা' : 'Confirmed required features')
         : ($bn ? 'নিশ্চিত প্রবেশগম্যতার সুবিধা' : 'Confirmed access features') }}</p>
     <ul class="feature-pills" role="list">
@@ -28,6 +38,10 @@ $shownFeatures = $required ?: array_slice(array_values(array_intersect(array_key
         <li>@include('components.icon', ['name' => 'check']) {{ $terms['features'][$feature][$bn ? 1 : 0] }}</li>
         @endforeach
     </ul>
+    </div>
+    @elseif(isset($confirmed))
+    <p class="card-access-empty">{{ $bn ? 'নিশ্চিত সুবিধার তথ্য প্রকাশিত হয়নি' : 'Confirmed access features have yet to be published' }}</p>
     @endif
-    @include('rating')
+    </div>
+    <div class="card-assessment">@include('rating')</div>
 </article>

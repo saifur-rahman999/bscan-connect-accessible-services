@@ -59,7 +59,7 @@ async function checkGuidedSearch(browser) {
     await scan(page, 'Bangla guided follow-up form');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.getByLabel('কোন এলাকায় সেবা খুঁজছেন?').selectOption('মিরপুর');
-    await page.getByRole('checkbox', { name: /ব্রেইল শেখার সুবিধা/ }).check();
+    await page.getByRole('combobox', { name: 'ব্রেইল শেখার সুবিধা', exact: true }).selectOption('required');
     await page.getByRole('button', { name: 'সেবা দেখুন' }).click();
     assert.equal(await page.getByRole('article').count(), 1);
     assert.match(await page.getByRole('article').innerText(), /ব্রেইল শেখার সুবিধা/);
@@ -119,9 +119,9 @@ async function run() {
         await visitor.keyboard.press('Enter');
         await scan(visitor, 'English mobile filters expanded');
         assert.equal(await visitor.getByLabel('Service category', { exact: true }).inputValue(), 'training');
-        const required = visitor.getByRole('group', { name: 'Required access features' });
-        await required.getByLabel('Step-free route to the service').check();
-        await required.getByLabel('Accessible toilet', { exact: true }).check();
+        const priorities = visitor.getByRole('group', { name: 'Access priorities' });
+        await priorities.getByLabel('Step-free route to the service').selectOption('required');
+        await priorities.getByLabel('Accessible toilet', { exact: true }).selectOption('required');
         await visitor.getByRole('button', { name: 'Find services' }).click();
         await visitor.getByText('Confirmed required features', { exact: true }).waitFor();
         assert.equal(await visitor.getByRole('article').count(), 1);
