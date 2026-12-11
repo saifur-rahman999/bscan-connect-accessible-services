@@ -4,6 +4,7 @@
 @section('title', $bn ? 'সেবা খুঁজুন' : 'Find services')
 @push('scripts')
 <script src="/directory.js" defer></script>
+@if(!$hasFilters)<script src="/guided-search.js" defer></script>@endif
 <script src="/area-select.js" defer></script>
 @endpush
 @section('body')
@@ -13,20 +14,19 @@
         <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ $bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas' }}</p>
         <h1 id="directory-title">{{ $bn ? 'আপনার প্রয়োজনের সেবা খুঁজুন' : 'Find services that meet your needs' }}</h1>
         <p class="hero-description">{{ $bn ? 'আপনার উপযোগী সেবা খুঁজুন এবং যাওয়ার আগে সেবাস্থলের প্রবেশগম্যতা দেখে নিন।' : 'Find services for people with disabilities and check what’s accessible before you visit.' }}</p>
-        <div class="hero-search">
-            <label for="query">{{ $bn ? 'সেবা বা প্রতিষ্ঠানের নাম' : 'Service or organization name' }}</label>
+        <form class="hero-search" method="post" action="/{{ $locale }}/guided-search">
+            @csrf
+            <label for="description">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe the service you need' }}</label>
             <div class="search-row">
                 <div class="search-control">@include('components.icon', ['name' => 'search'])
-                    <input id="query" type="search" form="directory-search" name="query" maxlength="160" value="{{ old('query', '') }}" placeholder="{{ $bn ? 'যেমন, প্রশিক্ষণ বা কোনো প্রতিষ্ঠানের নাম' : 'Try a course, clinic or organization' }}">
+                    <input id="description" type="search" name="description" maxlength="400" required
+                        placeholder="{{ $bn ? 'যেমন, আমি গাড়ি চালানো শিখতে চাই' : 'For example, I want to learn to drive' }}">
+                    @include('components.voice-control', ['compactVoice' => true])
                 </div>
-                <button type="submit" form="directory-search">{{ $bn ? 'খুঁজুন' : 'Search' }} @include('components.icon', ['name' => 'arrow'])</button>
+                <button type="submit">{{ $bn ? 'খুঁজুন' : 'Search' }} @include('components.icon', ['name' => 'arrow'])</button>
             </div>
-            <a class="guided-link hero-guide" href="/{{ $locale }}/guided-search">
-                <span class="guide-icon">@include('components.icon', ['name' => 'conversation'])</span>
-                <span>{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</span>
-                @include('components.icon', ['name' => 'arrow'])
-            </a>
-        </div>
+            @include('components.voice-feedback')
+        </form>
     </div>
     <figure class="hero-media">
         <img src="/images/dhaka-community.webp" alt="" width="1200" height="800" fetchpriority="high">
@@ -79,10 +79,8 @@
             <div class="filters-body">
                 <form id="directory-search" method="post" action="/{{ $locale }}/search">
                     @csrf
-                    @if($hasFilters)
                     <label for="query">{{ $bn ? 'সেবা বা প্রতিষ্ঠানের নাম' : 'Service or organization name' }}</label>
                     <input id="query" type="search" name="query" maxlength="160" value="{{ old('query', $filters['query'] ?? '') }}">
-                    @endif
                     <label for="service-category">{{ $bn ? 'সেবার ধরন' : 'Service category' }}</label>
                     <select id="service-category" name="category">
                         <option value="">{{ $bn ? 'সব ধরনের সেবা' : 'All categories' }}</option>

@@ -9,7 +9,9 @@ $states = [
     'unknown' => ['Unknown', 'অজানা'],
     'conditional' => ['By arrangement', 'শর্তসাপেক্ষ'],
     'na' => ['Not applicable', 'প্রযোজ্য নয়'],
+    'unrecorded' => ['Not recorded', 'তথ্য নথিভুক্ত নেই'],
 ];
+$recordedFeatures = collect($features)->keyBy('feature');
 @endphp
 @section('title', $serviceTitle)
 @section('body')
@@ -31,33 +33,13 @@ $states = [
 </section>
 
 <nav class="service-nav" aria-label="{{ $bn ? 'এই পাতার অংশ' : 'On this page' }}">
-    <a href="#access-features">{{ $bn ? 'প্রবেশগম্যতার সুবিধা' : 'Access features' }}</a>
     <a href="#service-overview">{{ $bn ? 'সেবার বিবরণ' : 'Service details' }}</a>
+    <a href="#access-features">{{ $bn ? 'প্রবেশগম্যতার সুবিধা' : 'Access features' }}</a>
     <a href="#visit">{{ $bn ? 'যাওয়ার আগে' : 'Plan your visit' }}</a>
 </nav>
 
 <div class="service-grid">
     <div class="service-content">
-        <section class="content-panel access-panel" id="access-features" tabindex="-1" aria-labelledby="access-heading">
-            <h2 id="access-heading">{{ $bn ? 'এই সেবার প্রবেশগম্যতার তথ্য' : 'Access features for this service' }}</h2>
-            @if(count($features))
-            <ul class="feature-findings" role="list">
-                @foreach($features as $feature)
-                <li>
-                    <div><strong>{{ $terms['features'][$feature->feature][$bn ? 1 : 0] }}</strong>
-                    @if($feature->note)<p>{{ $feature->note }}</p>@endif</div>
-                    <span class="finding-status" data-state="{{ $feature->state }}">
-                        @include('components.icon', ['name' => $feature->state === 'available' ? 'check' : 'info'])
-                        {{ $states[$feature->state][$bn ? 1 : 0] }}
-                    </span>
-                </li>
-                @endforeach
-            </ul>
-            @else
-            <p class="muted">{{ $bn ? 'এই সেবার জন্য নির্দিষ্ট সুবিধার তথ্য এখনো প্রকাশ করা হয়নি।' : 'Feature details for this service have yet to be published.' }}</p>
-            @endif
-        </section>
-
         <section class="content-panel" id="service-overview" tabindex="-1" aria-labelledby="about-service">
             <h2 id="about-service">{{ $bn ? 'সেবা সম্পর্কে' : 'About this service' }}</h2>
             <p>{{ $bn ? ($item->details_bn ?? $item->details) : $item->details }}</p>
@@ -69,6 +51,26 @@ $states = [
                     <div><dt>{{ $bn ? 'বয়সের সীমা' : 'Age limits' }}</dt><dd>@include('components.age-limits')</dd></div>
                 @endif
             </dl>
+        </section>
+
+        <section class="content-panel access-panel" id="access-features" tabindex="-1" aria-labelledby="access-heading">
+            <h2 id="access-heading">{{ $bn ? 'এই সেবার প্রবেশগম্যতার তথ্য' : 'Access features for this service' }}</h2>
+            <ul class="feature-findings" role="list">
+                @foreach($terms['features'] as $key => $labels)
+                @php
+                $finding = $recordedFeatures->get($key);
+                $state = $finding?->state ?? 'unrecorded';
+                @endphp
+                <li>
+                    <div><strong>{{ $labels[$bn ? 1 : 0] }}</strong>
+                    @if($finding?->note)<p>{{ $finding->note }}</p>@endif</div>
+                    <span class="finding-status" data-state="{{ $state }}">
+                        @include('components.icon', ['name' => $state === 'available' ? 'check' : 'info'])
+                        {{ $states[$state][$bn ? 1 : 0] }}
+                    </span>
+                </li>
+                @endforeach
+            </ul>
         </section>
 
         @if(session('corrected'))<p class="notice" role="status">{{ $bn ? 'আপনার প্রতিবেদন জমা হয়েছে।' : 'Your report was received.' }}</p>@endif

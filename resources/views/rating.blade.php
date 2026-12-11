@@ -7,7 +7,8 @@
         </span>
         @if($item->is_example)
         <span class="example-label">{{ $bn ? 'উদাহরণ তালিকা' : 'Example listing' }}</span>
-        @else
+        @endif
+        @if(!$item->is_example || (config('bscan.defense_mode') && $item->method === 'visit'))
         <span class="verified" lang="en">@include('components.icon', ['name' => 'shield']) Verified by B-SCAN</span>
         @endif
     </div>
