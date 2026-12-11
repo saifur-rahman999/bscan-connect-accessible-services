@@ -58,8 +58,15 @@ return static function (): void {
                 DB::table('findings')->insert([
                     ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'step-free', 'state' => 'available', 'note' => ''],
                     ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'toilet', 'state' => $branch === 'East' ? 'available' : 'unknown', 'note' => ''],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'text-contact', 'state' => 'available', 'note' => ''],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'interpretation', 'state' => $branch === 'East' ? 'conditional' : 'unknown', 'note' => $branch === 'East' ? 'Request an interpreter before booking.' : ''],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'tactile', 'state' => 'unknown', 'note' => ''],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'quiet', 'state' => $branch === 'East' ? 'available' : 'unavailable', 'note' => ''],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'braille', 'state' => 'na', 'note' => 'This course teaches digital tasks. Ask about Braille instruction in the primary education programme.'],
+                    ['assessment_id' => $audit, 'place_id' => $place, 'offering_id' => $offering, 'feature' => 'learning-materials', 'state' => $branch === 'East' ? 'available' : 'unknown', 'note' => ''],
                 ]);
             }
         }
+        (require database_path('additional-examples.php'))();
     });
 };

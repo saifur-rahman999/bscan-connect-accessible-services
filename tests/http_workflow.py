@@ -69,10 +69,12 @@ class HttpWorkflowTest(unittest.TestCase):
                 source = visitor.post("/bn/guided-search", "/bn/guided-search", description=description)[2]
                 self.assertIn('value="training" selected', source)
                 self.assertIn('value="driving" selected', source)
-        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="driving")[2]
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="driving", area="Mirpur")[2]
         self.assertIn("Driving lessons", source)
         self.assertIn("No published services match these choices.", source)
         self.assertNotIn("Computer skills course", source)
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="driving", area="Uttara")[2]
+        self.assertIn("Introductory driving lessons", source)
 
         source = visitor.post("/en/guided-search", "/en/guided-search", description="আমি কম্পিউটার শিখতে চাই")[2]
         self.assertIn('value="computer-skills" selected', source)
@@ -95,7 +97,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("What kind of service do you need?", source)
         self.assertNotRegex(source, r'value="(?:education|health)" selected')
 
-        source = visitor.post("/en/search", "/en", category="entertainment:museum")[2]
+        source = visitor.post("/en/search", "/en", category="entertainment:museum", area="Mirpur")[2]
         self.assertIn('value="entertainment:museum" selected', source)
         cards = re.findall(r'<article class="result-card"[^>]*>(.*?)</article>', source, re.S)
         self.assertEqual(len(cards), 1)
@@ -133,6 +135,8 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertEqual((status, location), (200, "/en"))
         self.assertIn("Find services that meet your needs", source)
         self.assertNotIn("Applied filters", source)
+        self.assertIn("39 services", source)
+        self.assertIn('rel="next"', source)
 
         source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age="০৬")[2]
         self.assertIn("Ages 5 to 8", source)
@@ -167,7 +171,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn('lang="bn"', source)
         status, location, source = visitor.post(
             "/en/search", "/en",
-            category="training", **{"required[]": ["step-free", "toilet"]},
+            category="training", area="Mirpur", **{"required[]": ["step-free", "toilet"]},
         )
         self.assertEqual((status, location), (200, "/en"))
         self.assertIn("East Branch", source)

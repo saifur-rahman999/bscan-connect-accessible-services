@@ -34,21 +34,9 @@
         <textarea id="description" name="description" rows="3" maxlength="400" required aria-describedby="description-hint" @if($invalidDescription) aria-invalid="true" @endif></textarea>
         <div class="guided-actions">
             <button>{{ $bn ? 'এগিয়ে যান' : 'Continue' }} @include('components.icon', ['name' => 'arrow'])</button>
-            <button type="button" class="secondary" id="speak" hidden aria-describedby="speech-privacy"
-                data-language="{{ $bn ? 'bn-BD' : 'en-US' }}"
-                data-start="{{ $bn ? 'কথা বলুন' : 'Speak' }}"
-                data-stop="{{ $bn ? 'মাইক্রোফোন বন্ধ করুন' : 'Stop listening' }}"
-                data-wait="{{ $bn ? 'মাইক্রোফোন চালু হচ্ছে…' : 'Starting the microphone…' }}"
-                data-listening="{{ $bn ? 'শোনা হচ্ছে…' : 'Listening…' }}"
-                data-processing="{{ $bn ? 'কথা লেখায় রূপান্তর হচ্ছে…' : 'Transcribing…' }}"
-                data-complete="{{ $bn ? 'লেখাটি দেখে প্রয়োজনে সম্পাদনা করুন।' : 'Review or edit the transcript before continuing.' }}"
-                data-denied="{{ $bn ? 'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। লিখে অনুসন্ধান চালাতে পারেন।' : 'Microphone access was denied. You can continue by typing.' }}"
-                data-failed="{{ $bn ? 'কথা থেকে লেখা পাওয়া যায়নি। আবার চেষ্টা করুন বা লিখুন।' : 'Speech could not be transcribed. Try again or type your request.' }}">
-                @include('components.icon', ['name' => 'microphone']) <span>{{ $bn ? 'কথা বলুন' : 'Speak' }}</span>
-            </button>
+            @include('components.voice-control', ['compactVoice' => false])
         </div>
-        <p id="speech-privacy" class="field-hint voice-message" hidden>{{ $bn ? 'কথা থেকে লেখা তৈরির জন্য ব্রাউজার তার সেবা প্রদানকারীর কাছে অডিও পাঠাতে পারে।' : 'Your browser may send audio to its speech recognition provider.' }}</p>
-        <p class="field-hint voice-status" id="speech-status" role="status"></p>
+        @include('components.voice-feedback')
     </form>
     @else
     <form class="guided-form staff-form" method="post" action="/{{ $locale }}/search">
