@@ -7,43 +7,35 @@ return static function (): void {
             throw new RuntimeException('Demo data requires an empty catalogue.');
         }
         $organization = DB::table('organizations')->insertGetId([
-            'name' => 'Fictional Dhaka Learning Centre (demo)',
-            'name_bn' => 'কাল্পনিক ঢাকা শিক্ষা কেন্দ্র (নমুনা)',
+            'name' => 'Mirpur Community Resource Centre',
+            'is_example' => true,
+            'name_bn' => 'মিরপুর কমিউনিটি রিসোর্স সেন্টার',
         ]);
         $branches = [];
         foreach (['East' => ['মিরপুর','পূর্ব শাখা'], 'West' => ['মিরপুর','পশ্চিম শাখা']] as $key => [$area, $branch]) {
             $branches[$key] = DB::table('places')->insertGetId([
-                'organization_id' => $organization, 'name' => $key.' Branch (demo)', 'name_bn' => $branch.' (নমুনা)',
-                'area' => $area, 'address' => 'Fictional address in Mirpur', 'consent' => 1,
-                'entrance' => 'East-side entrance.',
+                'organization_id' => $organization, 'name' => $key.' Branch', 'name_bn' => $branch,
+                'area' => $area, 'address' => 'Mirpur, Dhaka', 'consent' => 1,
+                'entrance' => $key === 'East' ? 'East-side entrance.' : null,
             ]);
         }
         $terms = App\Support\Catalogue::terms();
-        $courses = [
-            ...array_keys(array_diff_key($terms['categories'], ['training' => true, 'entertainment' => true])),
-        ];
-        $records = [['training', null, 'Computer skills course', 'কম্পিউটার প্রশিক্ষণ']];
-        foreach ($courses as $category) {
-            $names = $terms['categories'][$category];
-            $records[] = $category === 'education'
-                ? [$category, null, 'Primary school admission', 'প্রাথমিক বিদ্যালয়ে ভর্তি']
-                : [$category, null, $names[0].' programme', $names[1].' কর্মসূচি'];
-        }
-        foreach ($terms['entertainment'] as $subcategory => $names) {
-            $records[] = ['entertainment', $subcategory, $names[0], $names[1]];
-        }
-        foreach ($records as [$category, $subcategory, $en, $bn]) {
+        $records = require database_path('example-services.php');
+        foreach ($records as $key => [$titles, $description, $descriptionBn, $booking]) {
+            $subcategory = isset($terms['entertainment'][$key]) ? $key : null;
+            $category = $subcategory ? 'entertainment' : $key;
             $service = DB::table('services')->insertGetId([
-                'organization_id' => $organization, 'title' => $en.' (demo)', 'title_bn' => $bn.' (নমুনা)',
+                'organization_id' => $organization, 'title' => $titles[0], 'title_bn' => $titles[1],
                 'category' => $category, 'subcategory' => $subcategory,
-                'details' => 'This is a sample service listing.', 'details_bn' => 'এটি একটি নমুনা সেবার তথ্য।',
+                'details' => $description, 'details_bn' => $descriptionBn,
             ]);
             $locations = in_array($category, ['education', 'training'], true) ? $branches : ['East' => $branches['East']];
             foreach ($locations as $branch => $place) {
                 $school = $category === 'education' && $branch === 'East';
                 $offering = DB::table('offerings')->insertGetId([
                     'organization_id' => $organization, 'place_id' => $place, 'service_id' => $service,
-                    'hours' => '10:00–15:00', 'contact' => 'training@example.test', 'fee' => 'Free', 'active' => 1,
+                    'hours' => '10:00–15:00', 'contact' => 'enquiries@example.test', 'fee' => 'Ask about fees',
+                    'booking' => $booking, 'active' => 1,
                     'min_age' => $school ? 5 : null, 'max_age' => $school ? 8 : null,
                 ]);
                 if ($school) {
@@ -59,8 +51,8 @@ return static function (): void {
                 $audit = DB::table('assessments')->insertGetId([
                     'place_id' => $place, 'method' => $branch === 'East' ? 'visit' : 'form',
                     'assessed' => today()->toDateString(), 'expires' => today()->addMonth()->toDateString(),
-                    'half_stars' => $branch === 'East' ? 9 : 10, 'reviewer' => 'Fictional reviewer',
-                    'rationale' => 'Fictional assessment', 'rubric_version' => 'demo',
+                    'half_stars' => $branch === 'East' ? 9 : 10, 'reviewer' => 'Local example reviewer',
+                    'rationale' => 'Example assessment record', 'rubric_version' => 'demo',
                 ]);
                 DB::table('approved_assessments')->insert(['place_id' => $place, 'assessment_id' => $audit]);
                 DB::table('findings')->insert([

@@ -15,7 +15,7 @@ if (!is_dir($data) && !mkdir($data, 0700, true) && !is_dir($data)) {
 
 $lock = fopen($data.'/running.lock', 'c');
 if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-    fwrite(STDERR, "B-SCAN connect is already running from this folder. Open http://127.0.0.1:8000.\n");
+    fwrite(STDERR, "B-SCAN Connect is already running from this folder. Open http://127.0.0.1:8000.\n");
     exit(1);
 }
 
@@ -74,7 +74,7 @@ try {
         throw new RuntimeException(trim($server->getErrorOutput()) ?: 'The local server could not start.');
     }
 
-    echo "\nB-SCAN connect is ready.\n";
+    echo "\nB-SCAN Connect is ready.\n";
     echo "Website: http://127.0.0.1:8000\n";
     echo "Staff:   http://127.0.0.1:8000/staff\n";
     echo "Email:   reviewer@example.test\n";

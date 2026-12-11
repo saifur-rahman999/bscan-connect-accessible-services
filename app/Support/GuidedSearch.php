@@ -41,15 +41,6 @@ final class GuidedSearch
         'learning-materials' => ['accessible learning materials', 'accessible books', 'audio books', 'প্রবেশগম্য শিক্ষাসামগ্রী', 'অডিও বই'],
     ];
 
-    private const AREA_NAMES = [
-        ['মিরপুর', 'Mirpur'], ['উত্তরা', 'Uttara'], ['মোহাম্মদপুর', 'Mohammadpur', 'Mohammedpur'],
-        ['ধানমন্ডি', 'Dhanmondi'], ['গুলশান', 'Gulshan'], ['বনানী', 'Banani'],
-        ['বাড্ডা', 'Badda'], ['তেজগাঁও', 'Tejgaon'], ['রমনা', 'Ramna'], ['শাহবাগ', 'Shahbag', 'Shahbagh'],
-        ['পুরান ঢাকা', 'Old Dhaka'], ['সাভার', 'Savar'], ['আশুলিয়া', 'Ashulia'],
-        ['গাজীপুর', 'Gazipur'], ['টঙ্গী', 'Tongi'], ['নারায়ণগঞ্জ', 'Narayanganj'], ['কেরানীগঞ্জ', 'Keraniganj'],
-        ['ঢাকা', 'Dhaka'],
-    ];
-
     private const AGE_WORDS = [
         ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
             'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'],
@@ -75,9 +66,9 @@ final class GuidedSearch
         return self::TOPICS;
     }
 
-    public static function interpret(string $description, iterable $areas, array $terms): array
+    public static function interpret(string $description, AreaDirectory $areas, array $terms): array
     {
-        $text = self::normalize($description);
+        $text = SearchText::normalize($description);
         $categories = self::matches($text, $terms['categories'], self::CATEGORIES);
         $topics = self::matches($text, array_map(fn ($topic) => $topic['labels'], self::TOPICS),
             array_map(fn ($topic) => $topic['phrases'], self::TOPICS));
@@ -104,22 +95,10 @@ final class GuidedSearch
             'category' => $category,
             'topic' => $category === 'training' && count($topics) === 1 ? $topics[0] : null,
             'subcategory' => $category === 'entertainment' && count($subcategories) === 1 ? $subcategories[0] : null,
-            'area' => self::area($text, $areas),
+            'area' => $areas->infer($text),
             'age' => self::age($text),
             'features' => array_unique($features),
         ];
-    }
-
-    public static function westernDigits(string $text): string
-    {
-        return strtr($text, array_combine(mb_str_split('০১২৩৪৫৬৭৮৯'), range(0, 9)));
-    }
-
-    private static function normalize(string $text): string
-    {
-        $text = str_replace(["\u{200C}", "\u{200D}", 'য়', 'ড়', 'ঢ়'], ['', '', 'য়', 'ড়', 'ঢ়'], $text);
-        $text = mb_strtolower(self::westernDigits($text));
-        return trim(preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $text));
     }
 
     private static function matches(string $text, array $labels, array $aliases): array
@@ -127,7 +106,7 @@ final class GuidedSearch
         $keys = [];
         foreach ($labels as $key => $label) {
             foreach ([...$label, ...($aliases[$key] ?? [])] as $name) {
-                $term = self::normalize($name);
+                $term = SearchText::normalize($name);
                 $suffix = preg_match('/\p{Bengali}$/u', $term) ? '(?:ে|তে|য়|ের|য়ের|র|দের|গুলো|গুলি)?' : '';
                 if (self::contains($text, $term, $suffix)) {
                     $keys[] = $key;
@@ -141,29 +120,6 @@ final class GuidedSearch
     private static function contains(string $text, string $term, string $suffix = ''): bool
     {
         return $term !== '' && preg_match('/(?:^| )'.preg_quote($term, '/').$suffix.'(?: |$)/u', $text) === 1;
-    }
-
-    private static function area(string $text, iterable $areas): ?string
-    {
-        $matched = [];
-        foreach ($areas as $area) {
-            $name = self::normalize($area);
-            $aliases = [$name];
-            foreach (self::AREA_NAMES as $names) {
-                $names = array_map(self::normalize(...), $names);
-                if (in_array($name, $names, true)) {
-                    $aliases = $names;
-                    break;
-                }
-            }
-            foreach ($aliases as $alias) {
-                if (self::contains($text, $alias, '(?:ে|ের|য়|য়ের|তে|র)?')) {
-                    $matched[] = $area;
-                    break;
-                }
-            }
-        }
-        return count($matched) === 1 ? $matched[0] : null;
     }
 
     private static function age(string $text): ?int

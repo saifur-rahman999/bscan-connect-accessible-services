@@ -21,7 +21,7 @@ def verify(stage):
         "/en/search", "/en", category="training",
         **{"required[]": ["step-free", "toilet"]},
     )
-    assert status == 200 and "East Branch (demo)" in source and "West Branch (demo)" not in source
+    assert status == 200 and "East Branch" in source and "West Branch" not in source
     assert "4.5 / 5" in visitor.open("/en/services/1")[2]
 
     if stage == "initial":

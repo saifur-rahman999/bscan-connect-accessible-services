@@ -9,7 +9,7 @@ if not exist ".\runtime\php.exe" (
 ".\runtime\php.exe" -c ".\php.ini" -d "extension_dir=%CD%\runtime\ext" ".\deploy\portable-defense.php"
 if errorlevel 1 (
     echo.
-    echo B-SCAN connect did not open. See the error above.
+    echo B-SCAN Connect did not open. See the error above.
     pause
     exit /b 1
 )

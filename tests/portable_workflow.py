@@ -44,7 +44,7 @@ def run(package, linux_php=None):
                 assert 'Internship defense demonstration' not in browse.open('/en')[2]
                 assert 'ইন্টার্নশিপ প্রদর্শন' not in browse.open('/bn')[2]
                 status, _, source = browse.post('/en/search', '/en', category='training', **{'required[]': ['step-free', 'toilet']})
-                assert status == 200 and 'East Branch (demo)' in source and 'West Branch (demo)' not in source
+                assert status == 200 and 'East Branch' in source and 'West Branch' not in source
                 if attempt == 0:
                     _, _, source = browse.post('/en/services/1/correction', '/en/services/1',
                                                report='Portable demo restart fixture', reply_contact='portable@example.test')

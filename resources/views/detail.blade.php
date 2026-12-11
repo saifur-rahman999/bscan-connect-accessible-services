@@ -25,7 +25,7 @@ $states = [
         </div>
     </div>
     <div class="service-assessment">
-        <h2>@include('components.icon', ['name' => 'shield']) {{ $bn ? 'সেবাস্থলের প্রবেশগম্যতা' : 'Location accessibility' }}</h2>
+        <h2>@include('components.icon', ['name' => 'shield']) {{ $bn ? 'সেবাস্থলের প্রবেশগম্যতা রেটিং' : 'Location Accessibility Rating' }}</h2>
         @include('rating')
     </div>
 </section>

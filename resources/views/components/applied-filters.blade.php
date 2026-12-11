@@ -10,7 +10,7 @@ foreach (['category' => 'categories', 'subcategory' => 'entertainment'] as $filt
     }
 }
 if (filled($filters['area'] ?? null)) {
-    $choices[] = ($bn ? 'এলাকা ' : 'Area ').$filters['area'];
+    $choices[] = ($bn ? 'এলাকা ' : 'Area ').$areas->label($filters['area'], $locale);
 }
 if (isset($topics[$filters['topic'] ?? ''])) {
     $choices[] = $topics[$filters['topic']]['labels'][$language];
@@ -19,7 +19,7 @@ if (filled($filters['age'] ?? null)) {
     $choices[] = ($bn ? 'বয়স ' : 'Age ').$filters['age'];
 }
 if (filled($filters['min_score'] ?? null)) {
-    $choices[] = ($bn ? 'সর্বনিম্ন রেটিং ' : 'Minimum rating ').($filters['min_score'] / 2).' / 5';
+    $choices[] = ($bn ? 'সর্বনিম্ন প্রবেশগম্যতা রেটিং ' : 'Minimum accessibility rating ').($filters['min_score'] / 2).' / 5';
 }
 $accessChoices = [
     'required' => $bn ? 'আবশ্যক · ' : 'Required · ',

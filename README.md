@@ -1,4 +1,4 @@
-# B-SCAN connect
+# B-SCAN Connect
 
 A bilingual directory for discovering services at individual locations. The
 database connects organizations, places, services, offerings, and approved
@@ -34,6 +34,12 @@ The database and local credentials persist. Start it again with the same command
 The first image build needs connectivity. Once the images are cached, start
 the existing installation with `docker compose -f compose.defense.yaml up -d --wait`.
 The defense services are bound to the local computer and use fictional records.
+
+The public area picker lists Dhaka North and South neighbourhoods and both city
+corporations' numbered wards. It also covers upazilas and selected localities
+in Dhaka district, Gazipur and Narayanganj. Site editors can use the English
+or Bangla area name. The list also includes any additional areas with published
+services. The location filter uses the area recorded for each place.
 
 For the guided search, choose **Describe what you need** and try
 `আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই` on the Bangla page.

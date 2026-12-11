@@ -5,6 +5,7 @@
 @section('title', $bn ? 'সহায়তা নিয়ে সেবা খুঁজুন' : 'Guided search')
 @push('scripts')
 <script src="/guided-search.js" defer></script>
+<script src="/area-select.js" defer></script>
 @endpush
 @section('body')
 <div class="guided-page">
@@ -67,13 +68,7 @@
                 </select>
             </div>
             <div>
-                <label for="guided-area">{{ $proposal['area'] ? ($bn ? 'এলাকা' : 'Area') : ($bn ? 'কোন এলাকায় সেবা খুঁজছেন?' : 'Which area are you looking in?') }}</label>
-                <select id="guided-area" name="area">
-                    <option value="">{{ $bn ? 'সব এলাকা' : 'All areas' }}</option>
-                    @foreach($areas as $area)
-                    <option value="{{ $area }}" @selected($area === $proposal['area'])>{{ $area }}</option>
-                    @endforeach
-                </select>
+                @include('components.area-select', ['areaId' => 'guided-area', 'areaLabel' => $proposal['area'] ? ($bn ? 'এলাকা' : 'Area') : ($bn ? 'কোন এলাকায় সেবা খুঁজছেন?' : 'Which area are you looking in?'), 'selectedArea' => $proposal['area'] ?? ''])
             </div>
         </div>
         @if($proposal['topic'])
@@ -102,7 +97,7 @@
             </select>
         </details>
 
-        @include('components.access-priorities', ['idPrefix' => 'guided', 'currentFilters' => [], 'recommendations' => $proposal['features']])
+        @include('components.access-checklist', ['idPrefix' => 'guided', 'currentFilters' => [], 'recommendations' => $proposal['features']])
 
         <div class="guided-actions">
             <button>{{ $bn ? 'সেবা দেখুন' : 'Show services' }} @include('components.icon', ['name' => 'arrow'])</button>
