@@ -1,0 +1,77 @@
+[
+  {
+    "labels": ["Dhaka North neighbourhoods", "ঢাকা উত্তরের এলাকা"],
+    "areas": [
+      ["Adabar", "আদাবর"], ["Agargaon", "আগারগাঁও"], ["Airport", "বিমানবন্দর"],
+      ["Azampur", "আজমপুর"], ["Badda", "বাড্ডা"], ["Banani", "বনানী"], ["Banani DOHS", "বনানী ডিওএইচএস"],
+      ["Bashundhara Residential Area", "বসুন্ধরা আবাসিক এলাকা", "Bashundhara R/A", "বসুন্ধরা"],
+      ["Bawnia", "বাউনিয়া"], ["Bhatara", "ভাটারা", "Vatara"], ["Cantonment", "ক্যান্টনমেন্ট"],
+      ["Dakshinkhan", "দক্ষিণখান", "Dakshin Khan", "দক্ষিণ খান"], ["Darus Salam", "দারুস সালাম"],
+      ["Diabari", "দিয়াবাড়ি", "Diyabari"], ["Gulshan", "গুলশান"], ["Hatirjheel", "হাতিরঝিল"],
+      ["Ibrahimpur", "ইব্রাহিমপুর"], ["Kafrul", "কাফরুল"], ["Kallyanpur", "কল্যাণপুর", "Kalyanpur"],
+      ["Karwan Bazar", "কারওয়ান বাজার", "Kawran Bazar", "কারওয়ানবাজার"],
+      ["Khilkhet", "খিলক্ষেত"], ["Mirpur", "মিরপুর"], ["Mirpur DOHS", "মিরপুর ডিওএইচএস"],
+      ["Mohakhali", "মহাখালী"], ["Mohammadpur", "মোহাম্মদপুর", "Mohammedpur"],
+      ["Niketan", "নিকেতন"], ["Nikunja", "নিকুঞ্জ"], ["Pallabi", "পল্লবী", "Pallobi"],
+      ["Pirerbag", "পীরেরবাগ", "পীরের বাগ"], ["Rampura", "রামপুরা"], ["Rupnagar", "রূপনগর"],
+      ["Shah Ali", "শাহ আলী"], ["Sher-e-Bangla Nagar", "শেরেবাংলা নগর", "শেরেবাংলানগর"],
+      ["Shewrapara", "শেওড়াপাড়া", "Sheorapara"], ["Shyamoli", "শ্যামলী"], ["Tejgaon", "তেজগাঁও"],
+      ["Tejgaon Industrial Area", "তেজগাঁও শিল্প এলাকা"], ["Turag", "তুরাগ"],
+      ["Uttara", "উত্তরা"], ["Uttara East", "উত্তরা পূর্ব"], ["Uttara West", "উত্তরা পশ্চিম"],
+      ["Uttarkhan", "উত্তরখান", "Uttar Khan", "উত্তর খান"]
+    ]
+  },
+  {
+    "labels": ["Dhaka South neighbourhoods", "ঢাকা দক্ষিণের এলাকা"],
+    "areas": [
+      ["Arambagh", "আরামবাগ"], ["Azimpur", "আজিমপুর"], ["Bakshibazar", "বকশীবাজার", "বকশি বাজার"],
+      ["Bangshal", "বংশাল", "Bangsal"], ["Basabo", "বাসাবো"], ["Chawkbazar", "চকবাজার", "Chawk Bazar"],
+      ["Dania", "দনিয়া", "Daniya"], ["Dayaganj", "দয়াগঞ্জ"], ["Demra", "ডেমরা"],
+      ["Dhanmondi", "ধানমন্ডি", "ধানমণ্ডি", "Dhanmandi"], ["Dholaikhal", "ধোলাইখাল"],
+      ["Dholpur", "ধলপুর"], ["Elephant Road", "এলিফ্যান্ট রোড"], ["Fakirapool", "ফকিরাপুল"],
+      ["Fulbaria", "ফুলবাড়িয়া"], ["Gendaria", "গেন্ডারিয়া", "Gandaria"], ["Gopibagh", "গোপীবাগ"],
+      ["Hatirpool", "হাতিরপুল"], ["Hazaribagh", "হাজারীবাগ", "Hajaribagh"], ["Islampur", "ইসলামপুর"],
+      ["Jatrabari", "যাত্রাবাড়ী", "যাত্রাবাড়ি"], ["Jurain", "জুরাইন"], ["Kalabagan", "কলাবাগান"],
+      ["Kamalapur", "কমলাপুর", "Kamlapur"], ["Kamrangirchar", "কামরাঙ্গীরচর", "কামরাঙ্গীর চর"],
+      ["Kathalbagan", "কাঁঠালবাগান", "কাঠালবাগান"], ["Khilgaon", "খিলগাঁও"], ["Kotwali", "কোতোয়ালি", "কোতয়ালী"],
+      ["Lalbagh", "লালবাগ"], ["Luxmibazar", "লক্ষ্মীবাজার", "Laxmibazar"],
+      ["Malibagh", "মালিবাগ"], ["Manda", "মান্ডা", "মাণ্ডা"], ["Matuail", "মাতুয়াইল"],
+      ["Moghbazar", "মগবাজার", "Maghbazar"], ["Motijheel", "মতিঝিল", "Matijheel"],
+      ["Mugda", "মুগদা"], ["Nasirabad", "নাসিরাবাদ"], ["New Market", "নিউ মার্কেট", "Newmarket"],
+      ["Old Dhaka", "পুরান ঢাকা", "পুরনো ঢাকা", "Puran Dhaka"], ["Palashi", "পলাশী"],
+      ["Paltan", "পল্টন"], ["Postogola", "পোস্তগোলা", "Postogolla"], ["Rajarbagh", "রাজারবাগ"],
+      ["Ramna", "রমনা"], ["Rayerbag", "রায়েরবাগ"], ["Sabujbagh", "সবুজবাগ", "Shabujbagh"],
+      ["Sadarghat", "সদরঘাট"], ["Segunbagicha", "সেগুনবাগিচা"], ["Shahbagh", "শাহবাগ", "Shahbag"],
+      ["Shampur", "শ্যামপুর", "Shaympur"], ["Shantinagar", "শান্তিনগর"], ["Siddheswari", "সিদ্ধেশ্বরী"],
+      ["Sutrapur", "সূত্রাপুর", "Shutrapur"], ["Swamibagh", "স্বামীবাগ"], ["Tikatuli", "টিকাটুলী", "টিকাটুলি"],
+      ["Wari", "ওয়ারী", "ওয়ারি"], ["Zigatola", "জিগাতলা", "Jhigatola"]
+    ]
+  },
+  {
+    "labels": ["Dhaka district outside the city", "শহরের বাইরের ঢাকা জেলা"],
+    "areas": [
+      ["Savar", "সাভার"], ["Dhamrai", "ধামরাই"], ["Keraniganj", "কেরানীগঞ্জ", "কেরাণীগঞ্জ"],
+      ["Nawabganj", "নবাবগঞ্জ"], ["Dohar", "দোহার"], ["Ashulia", "আশুলিয়া"],
+      ["Amin Bazar", "আমিনবাজার", "আমিন বাজার"], ["Hemayetpur", "হেমায়েতপুর"],
+      ["Zinzira", "জিঞ্জিরা", "Jinjira"]
+    ]
+  },
+  {
+    "labels": ["Gazipur", "গাজীপুর"],
+    "areas": [
+      ["Gazipur Sadar", "গাজীপুর সদর", "Gazipur", "গাজীপুর"], ["Kaliakair", "কালিয়াকৈর"],
+      ["Kaliganj", "কালীগঞ্জ"], ["Kapasia", "কাপাসিয়া"], ["Sreepur", "শ্রীপুর", "Sripur"],
+      ["Tongi", "টঙ্গী", "টঙ্গি"], ["Joydebpur", "জয়দেবপুর"], ["Konabari", "কোনাবাড়ী", "কোনাবাড়ি"],
+      ["Board Bazar", "বোর্ড বাজার"]
+    ]
+  },
+  {
+    "labels": ["Narayanganj", "নারায়ণগঞ্জ"],
+    "areas": [
+      ["Narayanganj Sadar", "নারায়ণগঞ্জ সদর", "Narayanganj", "নারায়ণগঞ্জ", "নারায়নগঞ্জ"],
+      ["Araihazar", "আড়াইহাজার"], ["Bandar", "বন্দর"], ["Rupganj", "রূপগঞ্জ"],
+      ["Sonargaon", "সোনারগাঁ", "সোনারগাঁও"], ["Fatullah", "ফতুল্লা"], ["Siddhirganj", "সিদ্ধিরগঞ্জ"],
+      ["Kanchpur", "কাঁচপুর"], ["Purbachal", "পূর্বাচল"], ["Bhulta", "ভুলতা"]
+    ]
+  }
+]

@@ -77,7 +77,7 @@ class HttpWorkflowTest(unittest.TestCase):
         source = visitor.post("/en/guided-search", "/en/guided-search", description="আমি কম্পিউটার শিখতে চাই")[2]
         self.assertIn('value="computer-skills" selected', source)
         source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="computer-skills")[2]
-        self.assertIn("Computer skills course (demo)", source)
+        self.assertIn("Computer skills course", source)
 
         status, _, source = visitor.post("/en/guided-search", "/en/guided-search",
                                          description="A school in Mirpur for a blind six-year-old")
@@ -97,12 +97,16 @@ class HttpWorkflowTest(unittest.TestCase):
 
         source = visitor.post("/en/search", "/en", category="entertainment:museum")[2]
         self.assertIn('value="entertainment:museum" selected', source)
-        self.assertIn("Museum or cultural centre (demo)", source)
-        self.assertNotIn("Restaurant or café (demo)", source)
+        cards = re.findall(r'<article class="result-card"[^>]*>(.*?)</article>', source, re.S)
+        self.assertEqual(len(cards), 1)
+        self.assertIn("Museum or cultural centre", cards[0])
+        self.assertNotIn("Restaurant or café", cards[0])
         source = visitor.post("/en/category", "/en", category="entertainment", subcategory="cafe")[2]
         self.assertIn('value="entertainment:cafe" selected', source)
-        self.assertIn("Restaurant or café (demo)", source)
-        self.assertNotIn("Museum or cultural centre (demo)", source)
+        cards = re.findall(r'<article class="result-card"[^>]*>(.*?)</article>', source, re.S)
+        self.assertEqual(len(cards), 1)
+        self.assertIn("Restaurant or café", cards[0])
+        self.assertNotIn("Museum or cultural centre", cards[0])
 
         source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "preferred"})[2]
         self.assertLess(source.index("East Branch"), source.index("West Branch"))
@@ -112,6 +116,23 @@ class HttpWorkflowTest(unittest.TestCase):
         source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "any"})[2]
         self.assertIn("West Branch", source)
         self.assertIn("East Branch", source)
+
+        checklist = {"use_access_checklist": 1, "access_features[]": "toilet"}
+        source = visitor.post("/en/search", "/en", category="training", **checklist)[2]
+        self.assertLess(source.index("East Branch"), source.index("West Branch"))
+        source = visitor.post("/en/search", "/en", category="training", require_all_access=1, **checklist)[2]
+        self.assertIn("East Branch", source)
+        self.assertNotIn("West Branch", source)
+        source = visitor.post("/en/search", "/en", category="training", area="Mirpur")[2]
+        self.assertIn('value="মিরপুর" selected', source)
+        self.assertIn("East Branch", source)
+        source = visitor.post("/en/search", "/en", area="Dhaka North Ward 54")[2]
+        self.assertIn('value="ঢাকা উত্তর ওয়ার্ড ৫৪" selected', source)
+        self.assertIn("No published services match these choices.", source)
+        status, location, source = visitor.open("/en/home")
+        self.assertEqual((status, location), (200, "/en"))
+        self.assertIn("Find services that meet your needs", source)
+        self.assertNotIn("Applied filters", source)
 
         source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age="০৬")[2]
         self.assertIn("Ages 5 to 8", source)
@@ -155,7 +176,11 @@ class HttpWorkflowTest(unittest.TestCase):
         status, _, source = visitor.open("/en/services/1")
         self.assertEqual(status, 200)
         self.assertIn("4.5 / 5", source)
-        self.assertIn("Verified by B-SCAN", source)
+        self.assertIn("Example listing", source)
+        self.assertNotIn("Verified by B-SCAN", source)
+        self.assertIn("Location Accessibility Rating", source)
+        self.assertIn("document editing and online forms", source)
+        self.assertNotIn("(demo)", source)
         self.assertIn("www.google.com/maps/search", source)
         self.assertEqual(visitor.open("/en/directory/organization/1")[0], 200)
         self.assertNotIn("West Branch", visitor.open("/en/directory/place/1")[2])

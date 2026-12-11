@@ -4,6 +4,7 @@
 @section('title', $bn ? 'সেবা খুঁজুন' : 'Find services')
 @push('scripts')
 <script src="/directory.js" defer></script>
+<script src="/area-select.js" defer></script>
 @endpush
 @section('body')
 @if(!$hasFilters)
@@ -34,7 +35,7 @@
 @else
 <section class="results-intro results-masthead" aria-labelledby="directory-title">
     <div>
-        <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ filled($filters['area'] ?? null) ? $filters['area'] : ($bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas') }}</p>
+        <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ filled($filters['area'] ?? null) ? $areas->label($filters['area'], $locale) : ($bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas') }}</p>
         <h1 id="directory-title">{{ $bn ? 'সেবা অনুসন্ধানের ফল' : 'Service search results' }}</h1>
     </div>
     <a class="button-link secondary" href="/{{ $locale }}/guided-search">@include('components.icon', ['name' => 'conversation']) {{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe what you need' }}</a>
@@ -98,11 +99,7 @@
                             @endif
                         @endforeach
                     </select>
-                    <label for="service-area">{{ $bn ? 'এলাকা' : 'Area' }}</label>
-                    <select id="service-area" name="area">
-                        <option value="">{{ $bn ? 'সব এলাকা' : 'All areas' }}</option>
-                        @foreach($areas as $area)<option @selected(($filters['area'] ?? '') === $area)>{{ $area }}</option>@endforeach
-                    </select>
+                    @include('components.area-select', ['areaId' => 'service-area', 'areaLabel' => $bn ? 'এলাকা' : 'Area', 'selectedArea' => $filters['area'] ?? ''])
                     @if(filled($filters['topic'] ?? null))
                     <label for="directory-topic">{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</label>
                     <select id="directory-topic" name="topic">
@@ -112,13 +109,13 @@
                         @endforeach
                     </select>
                     @endif
-                    @include('components.access-priorities', ['idPrefix' => 'directory', 'currentFilters' => $filters, 'recommendations' => $suggested])
+                    @include('components.access-checklist', ['idPrefix' => 'directory', 'currentFilters' => $filters, 'recommendations' => $suggested])
                     <details class="advanced-filter" @if(!empty($filters['needs']) || !empty($filters['min_score']) || filled($filters['age'] ?? null)) open @endif>
                         <summary>{{ $bn ? 'আরও ফিল্টার' : 'More filters' }}</summary>
                         <label for="directory-age">{{ $bn ? 'যিনি সেবা নেবেন তাঁর বয়স (ঐচ্ছিক)' : 'Age of the person using the service (optional)' }}</label>
                         @php($ageInput = old('age', $filters['age'] ?? ''))
                         <input id="directory-age" name="age" inputmode="numeric" pattern="[0-9০-৯]{1,3}" maxlength="3" value="{{ is_scalar($ageInput) ? $ageInput : '' }}">
-                        <label for="min-score">{{ $bn ? 'সর্বনিম্ন রেটিং' : 'Minimum rating' }}</label>
+                        <label for="min-score">{{ $bn ? 'সর্বনিম্ন প্রবেশগম্যতা রেটিং' : 'Minimum accessibility rating' }}</label>
                         <select name="min_score" id="min-score">
                             <option value="">{{ $bn ? 'যেকোনো' : 'Any' }}</option>
                             @foreach(range(6, 10) as $score)

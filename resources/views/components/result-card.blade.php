@@ -43,5 +43,8 @@ $shownFeatures = array_values(array_unique([
     <p class="card-access-empty">{{ $bn ? 'নিশ্চিত সুবিধার তথ্য প্রকাশিত হয়নি' : 'Confirmed access features have yet to be published' }}</p>
     @endif
     </div>
-    <div class="card-assessment">@include('rating')</div>
+    <div class="card-assessment">
+        <p class="rating-label">{{ $bn ? 'প্রবেশগম্যতা রেটিং' : 'Accessibility Rating' }}</p>
+        @include('rating')
+    </div>
 </article>

@@ -1,18 +1,25 @@
 <?php
 use Illuminate\Http\Request;
+use App\Support\AreaDirectory;
 use App\Support\Catalogue;
 use App\Support\GuidedSearch;
+use App\Support\SearchText;
 use App\Http\Middleware\PrivateResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
-Route::redirect('/', '/bn');
+Route::redirect('/', '/bn/home');
 Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
+    Route::get('/home', function (Request $request, string $locale) {
+        $request->session()->forget('filters');
+        return redirect('/'.$locale)->header('Cache-Control', 'private, no-store');
+    });
+
     Route::match(['get', 'post'], '/guided-search', function (Request $request, string $locale) {
         $terms = Catalogue::terms();
         $topics = GuidedSearch::topics();
-        $areas = DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area');
+        $areas = new AreaDirectory(DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area'));
         $proposal = null;
         $invalidDescription = false;
         if ($request->isMethod('post')) {
@@ -37,7 +44,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $terms = Catalogue::terms();
         $age = $request->input('age');
         if (is_string($age)) {
-            $age = GuidedSearch::westernDigits($age);
+            $age = SearchText::westernDigits($age);
             $request->merge(['age' => ctype_digit($age) && strlen($age) <= 3 ? (int) $age : $age]);
         }
         $guided = $request->input('guided') === '1';
@@ -54,6 +61,10 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'required'=>'array|max:20', 'preferred'=>'array|max:20',
             'priority' => 'array:'.implode(',', array_keys($terms['features'])),
             'priority.*' => ['required', Rule::in(['any', 'preferred', 'required'])],
+            'use_access_checklist' => 'sometimes|accepted',
+            'access_features' => 'array|max:20',
+            'access_features.*' => ['string', 'distinct', Rule::in(array_keys($terms['features']))],
+            'require_all_access' => 'sometimes|accepted',
             'needs' => 'array|max:10',
             'needs.*' => ['string', 'distinct', Rule::in(array_keys($terms['access_needs']))],
             'min_score' => 'nullable|integer|between:6,10',
@@ -62,11 +73,16 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'required.*'=>['string','distinct', Rule::in(array_keys($terms['features']))]
         ], ['age.integer' => $ageMessage, 'age.between' => $ageMessage,
             'category.required' => $locale === 'bn' ? 'সেবার ধরন বেছে নিন।' : 'Choose a service category.']);
-        if (isset($filters['priority'])) {
+        if (isset($filters['use_access_checklist'])) {
+            $required = isset($filters['require_all_access']);
+            $features = $filters['access_features'] ?? [];
+            $filters['required'] = $required ? $features : [];
+            $filters['preferred'] = $required ? [] : $features;
+        } elseif (isset($filters['priority'])) {
             $filters['required'] = array_keys($filters['priority'], 'required', true);
             $filters['preferred'] = array_keys($filters['priority'], 'preferred', true);
-            unset($filters['priority']);
         }
+        unset($filters['priority'], $filters['use_access_checklist'], $filters['require_all_access'], $filters['access_features']);
         if (isset($filters['preferred'])) {
             $filters['preferred'] = array_values(array_diff($filters['preferred'], $filters['required'] ?? []));
         }
@@ -97,6 +113,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $terms=Catalogue::terms();
         $topics = GuidedSearch::topics();
         $filters=$request->session()->get('filters',[]);
+        $areas = new AreaDirectory(DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area'));
         $query = DB::table('public_offerings as p')->select('p.*');
         if (filled($filters['age'] ?? null)) {
             $age = (int) $filters['age'];
@@ -136,7 +153,11 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 ->whereIn('f.feature', $filters['preferred'])->where('f.state', 'available'), 'preferences_matched')
                 ->orderByDesc('preferences_matched');
         }
-        foreach (['area','category','subcategory'] as $key) {
+        if (filled($filters['area'] ?? null)) {
+            $filters['area'] = $areas->canonical($filters['area']);
+            $query->whereIn('p.area', $areas->publishedNames($filters['area']));
+        }
+        foreach (['category','subcategory'] as $key) {
             if (!empty($filters[$key])) $query->where($key,$filters[$key]);
         }
         foreach ($filters['required'] ?? [] as $feature) {
@@ -144,7 +165,6 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 ->whereColumn('f.assessment_id','p.assessment_id')->whereColumn('f.offering_id','p.id')
                 ->where('f.feature',$feature)->where('f.state','available'));
         }
-        $areas=DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area');
         $results = $query->orderByDesc('p.half_stars')->orderBy('p.id')->paginate(20);
         $confirmed = DB::table('findings as f')
             ->join('public_offerings as current', function ($join) {
