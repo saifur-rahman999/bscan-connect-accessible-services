@@ -64,6 +64,21 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertNotIn("Private child name", source)
         self.assertEqual(visitor.post("/bn/guided-search", "/bn/guided-search", description="অ" * 401)[0], 422)
 
+        for description in ["আমি গাড়ি চালানো শিখতে চাই", "মিরপুরে ড্রাইভিং শেখার কোর্স চাই", "I'd like to learn to drive", "Is there a driving school in Mirpur?"]:
+            with self.subTest(description=description):
+                source = visitor.post("/bn/guided-search", "/bn/guided-search", description=description)[2]
+                self.assertIn('value="training" selected', source)
+                self.assertIn('value="driving" selected', source)
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="driving")[2]
+        self.assertIn("Driving lessons", source)
+        self.assertIn("No published services match these choices.", source)
+        self.assertNotIn("Computer skills course", source)
+
+        source = visitor.post("/en/guided-search", "/en/guided-search", description="আমি কম্পিউটার শিখতে চাই")[2]
+        self.assertIn('value="computer-skills" selected', source)
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", category="training", topic="computer-skills")[2]
+        self.assertIn("Computer skills course (demo)", source)
+
         status, _, source = visitor.post("/en/guided-search", "/en/guided-search",
                                          description="A school in Mirpur for a blind six-year-old")
         self.assertEqual(status, 200)
@@ -79,6 +94,24 @@ class HttpWorkflowTest(unittest.TestCase):
                               description="I am looking for a school or a clinic")[2]
         self.assertIn("What kind of service do you need?", source)
         self.assertNotRegex(source, r'value="(?:education|health)" selected')
+
+        source = visitor.post("/en/search", "/en", category="entertainment:museum")[2]
+        self.assertIn('value="entertainment:museum" selected', source)
+        self.assertIn("Museum or cultural centre (demo)", source)
+        self.assertNotIn("Restaurant or café (demo)", source)
+        source = visitor.post("/en/category", "/en", category="entertainment", subcategory="cafe")[2]
+        self.assertIn('value="entertainment:cafe" selected', source)
+        self.assertIn("Restaurant or café (demo)", source)
+        self.assertNotIn("Museum or cultural centre (demo)", source)
+
+        source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "preferred"})[2]
+        self.assertLess(source.index("East Branch"), source.index("West Branch"))
+        source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "required"})[2]
+        self.assertIn("East Branch", source)
+        self.assertNotIn("West Branch", source)
+        source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "any"})[2]
+        self.assertIn("West Branch", source)
+        self.assertIn("East Branch", source)
 
         source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age="০৬")[2]
         self.assertIn("Ages 5 to 8", source)

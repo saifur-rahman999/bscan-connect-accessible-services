@@ -52,6 +52,16 @@
         </button>
         @endforeach
     </form>
+    @if(($filters['category'] ?? null) === 'entertainment' || filled($filters['subcategory'] ?? null))
+        <form class="entertainment-nav" method="post" action="/{{ $locale }}/category" aria-label="{{ $bn ? 'বিনোদনের ধরন' : 'Entertainment subcategories' }}">
+            @csrf
+            <input type="hidden" name="category" value="entertainment">
+            <button name="subcategory" value="" @if(blank($filters['subcategory'] ?? null)) aria-current="true" @endif>{{ $bn ? 'সব ধরনের বিনোদন' : 'All entertainment' }}</button>
+            @foreach($terms['entertainment'] as $key => $labels)
+            <button name="subcategory" value="{{ $key }}" @if(($filters['subcategory'] ?? null) === $key) aria-current="true" @endif>{{ $labels[$bn ? 1 : 0] }}</button>
+            @endforeach
+        </form>
+    @endif
 </section>
 
 @if($errors->any())
@@ -76,7 +86,16 @@
                     <select id="service-category" name="category">
                         <option value="">{{ $bn ? 'সব ধরনের সেবা' : 'All categories' }}</option>
                         @foreach($terms['categories'] as $key => $names)
-                        <option value="{{ $key }}" @selected(($filters['category'] ?? '') === $key)>{{ $names[$bn ? 1 : 0] }}</option>
+                            @if($key === 'entertainment')
+                            <optgroup label="{{ $names[$bn ? 1 : 0] }}">
+                                <option value="entertainment" @selected(($filters['category'] ?? '') === 'entertainment' && blank($filters['subcategory'] ?? null))>{{ $bn ? 'সব ধরনের বিনোদন' : 'All entertainment' }}</option>
+                                @foreach($terms['entertainment'] as $subcategory => $labels)
+                                <option value="entertainment:{{ $subcategory }}" @selected(($filters['subcategory'] ?? '') === $subcategory)>{{ $labels[$bn ? 1 : 0] }}</option>
+                                @endforeach
+                            </optgroup>
+                            @else
+                            <option value="{{ $key }}" @selected(($filters['category'] ?? '') === $key)>{{ $names[$bn ? 1 : 0] }}</option>
+                            @endif
                         @endforeach
                     </select>
                     <label for="service-area">{{ $bn ? 'এলাকা' : 'Area' }}</label>
@@ -84,24 +103,21 @@
                         <option value="">{{ $bn ? 'সব এলাকা' : 'All areas' }}</option>
                         @foreach($areas as $area)<option @selected(($filters['area'] ?? '') === $area)>{{ $area }}</option>@endforeach
                     </select>
-                    <fieldset class="choice-group">
-                        <legend>{{ $bn ? 'আবশ্যক সুবিধা' : 'Required access features' }}</legend>
-                        @foreach($terms['features'] as $key => $names)
-                        <label class="choice"><input name="required[]" type="checkbox" value="{{ $key }}" @checked(in_array($key, $filters['required'] ?? [], true))>{{ $names[$bn ? 1 : 0] }}</label>
+                    @if(filled($filters['topic'] ?? null))
+                    <label for="directory-topic">{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</label>
+                    <select id="directory-topic" name="topic">
+                        <option value="">{{ $bn ? 'সব প্রশিক্ষণ' : 'All training topics' }}</option>
+                        @foreach($topics as $key => $topic)
+                        <option value="{{ $key }}" @selected($key === $filters['topic'])>{{ $topic['labels'][$bn ? 1 : 0] }}</option>
                         @endforeach
-                    </fieldset>
-                    <details class="advanced-filter" @if(!empty($filters['needs']) || !empty($filters['preferred']) || !empty($filters['min_score']) || !empty($filters['subcategory']) || filled($filters['age'] ?? null) || ($filters['category'] ?? null) === 'entertainment') open @endif>
+                    </select>
+                    @endif
+                    @include('components.access-priorities', ['idPrefix' => 'directory', 'currentFilters' => $filters, 'recommendations' => $suggested])
+                    <details class="advanced-filter" @if(!empty($filters['needs']) || !empty($filters['min_score']) || filled($filters['age'] ?? null)) open @endif>
                         <summary>{{ $bn ? 'আরও ফিল্টার' : 'More filters' }}</summary>
                         <label for="directory-age">{{ $bn ? 'যিনি সেবা নেবেন তাঁর বয়স (ঐচ্ছিক)' : 'Age of the person using the service (optional)' }}</label>
                         @php($ageInput = old('age', $filters['age'] ?? ''))
                         <input id="directory-age" name="age" inputmode="numeric" pattern="[0-9০-৯]{1,3}" maxlength="3" value="{{ is_scalar($ageInput) ? $ageInput : '' }}">
-                        <label for="subcategory">{{ $bn ? 'বিনোদনের ধরন' : 'Entertainment subcategory' }}</label>
-                        <select id="subcategory" name="subcategory">
-                            <option value="">{{ $bn ? 'সব' : 'All' }}</option>
-                            @foreach($terms['entertainment'] as $key => $names)
-                            <option value="{{ $key }}" @selected(($filters['subcategory'] ?? '') === $key)>{{ $names[$bn ? 1 : 0] }}</option>
-                            @endforeach
-                        </select>
                         <label for="min-score">{{ $bn ? 'সর্বনিম্ন রেটিং' : 'Minimum rating' }}</label>
                         <select name="min_score" id="min-score">
                             <option value="">{{ $bn ? 'যেকোনো' : 'Any' }}</option>
@@ -115,16 +131,6 @@
                             <label class="choice"><input type="checkbox" name="needs[]" value="{{ $need }}" @checked(in_array($need, $filters['needs'] ?? [], true))>{{ $itemNeed['label'][$bn ? 1 : 0] }}</label>
                             @endforeach
                             <p class="field-hint">{{ $bn ? 'অনুসন্ধান করলে সম্ভাব্য সুবিধার পরামর্শ দেখাবে।' : 'Search to see feature suggestions, then choose what you need.' }}</p>
-                        </fieldset>
-                        @if($suggested)
-                        <p class="feature-caption">{{ $bn ? 'আপনার জন্য প্রস্তাবিত সুবিধা' : 'Suggested features' }}</p>
-                        <ul>@foreach($suggested as $name)<li>{{ $terms['features'][$name][$bn ? 1 : 0] }}</li>@endforeach</ul>
-                        @endif
-                        <fieldset class="choice-group">
-                            <legend>{{ $bn ? 'পছন্দের সুবিধা' : 'Preferred access features' }}</legend>
-                            @foreach($terms['features'] as $key => $names)
-                            <label class="choice"><input name="preferred[]" type="checkbox" value="{{ $key }}" @checked(in_array($key, $filters['preferred'] ?? [], true))>{{ $names[$bn ? 1 : 0] }}</label>
-                            @endforeach
                         </fieldset>
                     </details>
                     <button class="apply-filters">{{ $bn ? 'সেবা খুঁজুন' : 'Find services' }} @include('components.icon', ['name' => 'arrow'])</button>
@@ -146,7 +152,9 @@
             <div class="empty-state">
                 <span class="category-icon">@include('components.icon', ['name' => 'search'])</span>
                 <p>{{ $bn ? 'এই পছন্দ অনুযায়ী কোনো প্রকাশিত সেবা পাওয়া যায়নি।' : 'No published services match these choices.' }}</p>
-                @if($hasFilters)<p>{{ $bn ? 'আবশ্যক সুবিধা রেখে এলাকা বা সেবার ধরন বদলে আবার খুঁজুন।' : 'Try changing the area or category while keeping the access features you need.' }}</p>@endif
+                @if(filled($filters['topic'] ?? null))
+                <p>{{ $bn ? 'অন্য এলাকায় খুঁজুন অথবা ফিল্টার থেকে সব প্রশিক্ষণ বেছে নিন।' : 'Try another area or choose All training topics in the filters.' }}</p>
+                @elseif($hasFilters)<p>{{ $bn ? 'আবশ্যক সুবিধা রেখে এলাকা বা সেবার ধরন বদলে আবার খুঁজুন।' : 'Try changing the area or category while keeping the access features you need.' }}</p>@endif
             </div>
             @endforelse
         </div>

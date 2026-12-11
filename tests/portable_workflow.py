@@ -41,7 +41,8 @@ def run(package, linux_php=None):
             try:
                 wait_for_site('/up', process)
                 browse = Client()
-                assert 'Internship defense demonstration' in browse.open('/en')[2]
+                assert 'Internship defense demonstration' not in browse.open('/en')[2]
+                assert 'ইন্টার্নশিপ প্রদর্শন' not in browse.open('/bn')[2]
                 status, _, source = browse.post('/en/search', '/en', category='training', **{'required[]': ['step-free', 'toilet']})
                 assert status == 200 and 'East Branch (demo)' in source and 'West Branch (demo)' not in source
                 if attempt == 0:

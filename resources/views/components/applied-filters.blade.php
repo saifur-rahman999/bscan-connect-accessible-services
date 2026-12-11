@@ -12,6 +12,9 @@ foreach (['category' => 'categories', 'subcategory' => 'entertainment'] as $filt
 if (filled($filters['area'] ?? null)) {
     $choices[] = ($bn ? 'এলাকা ' : 'Area ').$filters['area'];
 }
+if (isset($topics[$filters['topic'] ?? ''])) {
+    $choices[] = $topics[$filters['topic']]['labels'][$language];
+}
 if (filled($filters['age'] ?? null)) {
     $choices[] = ($bn ? 'বয়স ' : 'Age ').$filters['age'];
 }
@@ -24,6 +27,9 @@ $accessChoices = [
 ];
 foreach ($accessChoices as $filter => $label) {
     foreach ($filters[$filter] ?? [] as $feature) {
+        if ($filter === 'preferred' && in_array($feature, $filters['required'] ?? [], true)) {
+            continue;
+        }
         $choices[] = $label.$terms['features'][$feature][$language];
     }
 }

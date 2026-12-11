@@ -9,7 +9,7 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#f7f6ef">
+    <meta name="theme-color" content="#2381c1">
     <title>@yield('title') · B-SCAN connect</title>
     <link rel="stylesheet" href="/directory.css">
     @stack('scripts')
@@ -19,7 +19,7 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="/{{ $locale }}" lang="en">
-            <span class="brand-symbol">@include('components.icon', ['name' => 'brand'])</span>
+            <img class="brand-symbol" src="/images/bscan-logo.webp" width="168" height="217" alt="">
             <span>B-SCAN<span class="brand-connect"> connect</span></span>
         </a>
         @if($public)
@@ -33,9 +33,6 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
         </a>
     </div>
 </header>
-@if(config('bscan.defense_mode'))
-<div class="demo-notice"><p class="container">@include('components.icon', ['name' => 'info']) {{ $bn ? 'ইন্টার্নশিপ প্রদর্শন। এখানে কেবল কাল্পনিক রেকর্ড আছে।' : 'Internship defense demonstration. All listings and assessments are fictional.' }}</p></div>
-@endif
 <main id="main" tabindex="-1" class="container main-content">@yield('body')</main>
 <footer class="site-footer">
     <div class="container footer-inner">

@@ -50,7 +50,6 @@
         <p class="field-hint voice-status" id="speech-status" role="status"></p>
     </form>
     @else
-    @php($selectedFeatures = is_array(old('required')) ? old('required') : [])
     <form class="guided-form staff-form" method="post" action="/{{ $locale }}/search">
         @csrf
         <input type="hidden" name="guided" value="1">
@@ -77,6 +76,17 @@
                 </select>
             </div>
         </div>
+        @if($proposal['topic'])
+        <div id="guided-topic-field">
+            <label for="guided-topic">{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</label>
+            <select id="guided-topic" name="topic">
+                <option value="">{{ $bn ? 'সব প্রশিক্ষণ' : 'All training topics' }}</option>
+                @foreach($topics as $key => $topic)
+                <option value="{{ $key }}" @selected($key === $proposal['topic'])>{{ $topic['labels'][$index] }}</option>
+                @endforeach
+            </select>
+        </div>
+        @endif
         <label for="guided-age">{{ $bn ? 'যিনি সেবা নেবেন তাঁর বয়স (ঐচ্ছিক)' : 'Age of the person using the service (optional)' }}</label>
         <input id="guided-age" name="age" inputmode="numeric" pattern="[0-9০-৯]{1,3}" maxlength="3" value="{{ $proposal['age'] }}" aria-describedby="guided-age-hint" @if($errors->has('age')) aria-invalid="true" @endif>
         <p class="field-hint age-note" id="guided-age-hint">{{ $bn ? 'পূর্ণ বছরে লিখুন, ০ থেকে ১২০।' : 'Enter whole years, from 0 to 120.' }}</p>
@@ -92,20 +102,7 @@
             </select>
         </details>
 
-        <fieldset class="choice-group guided-choices">
-            <legend>{{ $bn ? 'কোন সুবিধাগুলো অবশ্যই থাকতে হবে?' : 'Which access features are essential?' }}</legend>
-            <p class="field-hint">{{ $bn ? 'যেগুলো বেছে নেবেন, শুধু সেগুলো নিশ্চিত করা সেবা দেখানো হবে। চাইলে কিছু না বেছেও এগোতে পারেন।' : 'Select any features you must have. You can leave every box unchecked.' }}</p>
-            <div class="guide-feature-grid">
-                @foreach(array_unique([...$proposal['features'], ...array_keys($terms['features'])]) as $key)
-                <label class="choice">
-                    <input type="checkbox" name="required[]" value="{{ $key }}" @checked(in_array($key, $selectedFeatures, true))>
-                    <span>{{ $terms['features'][$key][$index] }}
-                        @if(in_array($key, $proposal['features'], true))<small class="suggested">{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>@endif
-                    </span>
-                </label>
-                @endforeach
-            </div>
-        </fieldset>
+        @include('components.access-priorities', ['idPrefix' => 'guided', 'currentFilters' => [], 'recommendations' => $proposal['features']])
 
         <div class="guided-actions">
             <button>{{ $bn ? 'সেবা দেখুন' : 'Show services' }} @include('components.icon', ['name' => 'arrow'])</button>
