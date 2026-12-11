@@ -97,12 +97,16 @@ class HttpWorkflowTest(unittest.TestCase):
 
         source = visitor.post("/en/search", "/en", category="entertainment:museum")[2]
         self.assertIn('value="entertainment:museum" selected', source)
-        self.assertIn("Museum or cultural centre", source)
-        self.assertNotIn("Restaurant or café", source)
+        cards = re.findall(r'<article class="result-card"[^>]*>(.*?)</article>', source, re.S)
+        self.assertEqual(len(cards), 1)
+        self.assertIn("Museum or cultural centre", cards[0])
+        self.assertNotIn("Restaurant or café", cards[0])
         source = visitor.post("/en/category", "/en", category="entertainment", subcategory="cafe")[2]
         self.assertIn('value="entertainment:cafe" selected', source)
-        self.assertIn("Restaurant or café", source)
-        self.assertNotIn("Museum or cultural centre", source)
+        cards = re.findall(r'<article class="result-card"[^>]*>(.*?)</article>', source, re.S)
+        self.assertEqual(len(cards), 1)
+        self.assertIn("Restaurant or café", cards[0])
+        self.assertNotIn("Museum or cultural centre", cards[0])
 
         source = visitor.post("/en/search", "/en", category="training", **{"priority[toilet]": "preferred"})[2]
         self.assertLess(source.index("East Branch"), source.index("West Branch"))
