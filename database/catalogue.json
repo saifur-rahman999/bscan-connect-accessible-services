@@ -132,5 +132,13 @@
         "quiet"
       ]
     }
+  },
+  "report_types": {
+    "accessibility": ["Incorrect accessibility information", "প্রবেশগম্যতার তথ্য ভুল"],
+    "address": ["Incorrect address or directions", "ঠিকানা বা দিকনির্দেশ ভুল"],
+    "hours": ["Incorrect opening hours", "খোলার সময় ভুল"],
+    "contact": ["Incorrect contact information", "যোগাযোগের তথ্য ভুল"],
+    "availability": ["Service no longer available", "সেবা এখন আর পাওয়া যায় না"],
+    "other": ["Other", "অন্যান্য"]
   }
 }

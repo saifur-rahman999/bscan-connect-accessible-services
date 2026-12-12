@@ -4,27 +4,45 @@ $selectedFeatures = [...($currentFilters['required'] ?? []), ...($currentFilters
 $requireAll = !empty($currentFilters['required']) || empty($currentFilters['preferred']);
 if (old('use_access_checklist')) {
     $selectedFeatures = is_array(old('access_features')) ? old('access_features') : [];
-    $requireAll = (bool) old('require_all_access');
+    $requireAll = old('access_mode', old('require_all_access') ? 'required' : 'preferred') === 'required';
 }
+$explicit = $explicit ?? [];
 @endphp
-<fieldset class="access-checklist" aria-describedby="{{ $idPrefix }}-access-hint">
+<fieldset class="access-checklist" id="{{ $idPrefix }}-access" aria-describedby="{{ $idPrefix }}-access-hint" data-feature-list
+    data-suggestions-message="{{ $bn ? 'প্রবেশগম্যতার সুবিধার পরামর্শ বদলানো হয়েছে।' : 'Accessibility feature suggestions updated.' }}">
     <legend>{{ $bn ? 'প্রবেশগম্যতার সুবিধা' : 'Accessibility features' }}</legend>
     <p class="field-hint" id="{{ $idPrefix }}-access-hint">{{ $bn ? 'যে সুবিধাগুলো দরকার, সেগুলো বেছে নিন।' : 'Check the features you need.' }}</p>
+    <p class="visually-hidden" role="status" data-suggestion-status></p>
     <input type="hidden" name="use_access_checklist" value="1">
     <div class="access-choices">
-        @foreach(array_unique([...$recommendations, ...array_keys($terms['features'])]) as $key)
-        <div class="access-choice">
-            <label class="choice" for="{{ $idPrefix }}-{{ $key }}">
-                <input id="{{ $idPrefix }}-{{ $key }}" type="checkbox" name="access_features[]" value="{{ $key }}" @checked(in_array($key, $selectedFeatures, true))>
-                <span>{{ $terms['features'][$key][$language] }}</span>
+        @foreach($terms['features'] as $key => $labels)
+        @php($suggestingNeeds = array_keys(array_filter($terms['access_needs'], fn ($need) => in_array($key, $need['features'], true))))
+        <div class="access-option">
+            <label class="choice access-choice" for="{{ $idPrefix }}-{{ $key }}">
+                <input id="{{ $idPrefix }}-{{ $key }}" type="checkbox" name="access_features[]" value="{{ $key }}"
+                    @if(in_array($key, [...$explicit, ...$recommendations], true)) aria-describedby="{{ $idPrefix }}-{{ $key }}-suggestion" @endif
+                    @checked(in_array($key, $selectedFeatures, true))>
+                <span>{{ $labels[$language] }}</span>
             </label>
-            @if(in_array($key, $recommendations, true))<small class="suggested">{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>@endif
+            @if(in_array($key, $explicit, true))
+            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion">{{ $bn ? 'অনুসন্ধানে উল্লেখ করেছেন' : 'Mentioned in your search' }}</small>
+            @else
+            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion" data-suggest-needs="{{ implode(' ', $suggestingNeeds) }}" data-education-vision="{{ in_array($key, ['braille', 'learning-materials'], true) ? 'true' : 'false' }}" @if(!in_array($key, $recommendations, true)) hidden @endif>{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>
+            @endif
         </div>
         @endforeach
     </div>
-    <label class="choice access-mode">
-        <input type="checkbox" name="require_all_access" value="1" @checked($requireAll) aria-describedby="{{ $idPrefix }}-match-hint">
-        <span>{{ $bn ? 'বেছে নেওয়া সব সুবিধা থাকতে হবে' : 'Require all selected features' }}</span>
+</fieldset>
+<fieldset class="match-options">
+    <legend>{{ $bn ? 'কীভাবে সেবা খুঁজতে চান?' : 'How should we match services?' }}</legend>
+    <label class="choice">
+        <input type="radio" name="access_mode" value="required" @checked($requireAll)>
+        <span>{{ $bn ? 'বেছে নেওয়া সব সুবিধা থাকতে হবে' : 'Require all selected features' }}
+            <small class="field-hint">{{ $bn ? 'বেছে নেওয়া সব সুবিধা নিশ্চিত হলে তবেই সেবাটি দেখাবে।' : 'Show only services with every selected feature confirmed.' }}</small></span>
     </label>
-    <p class="field-hint" id="{{ $idPrefix }}-match-hint">{{ $bn ? 'টিক সরালে সব সেবা দেখা যাবে এবং বেশি সুবিধা মেলে এমন সেবা আগে আসবে।' : 'Uncheck to rank matching services higher and keep other results visible.' }}</p>
+    <label class="choice">
+        <input type="radio" name="access_mode" value="preferred" @checked(!$requireAll)>
+        <span>{{ $bn ? 'বেশি সুবিধা মেলে এমন সেবা আগে দেখান' : 'Show best matches first' }}
+            <small class="field-hint">{{ $bn ? 'বেশি সুবিধা মেলে এমন সেবা আগে থাকবে। অন্য সেবাগুলোও দেখা যাবে।' : 'Rank services by matching features and keep other results visible.' }}</small></span>
+    </label>
 </fieldset>

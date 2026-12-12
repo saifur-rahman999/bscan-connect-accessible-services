@@ -3,18 +3,24 @@
     <div class="rating-line">
         <span class="score">
             <span aria-hidden="true" class="stars"><span>☆☆☆☆☆</span><span class="fill" style="width:{{ $item->half_stars * 10 }}%">★★★★★</span></span>
-            <span>{{ $item->half_stars / 2 }} / 5</span>
+            <span aria-hidden="true">{{ $bn ? \App\Support\SearchText::banglaDigits($item->half_stars / 2).' / ৫' : ($item->half_stars / 2).' / 5' }}</span><span class="visually-hidden">{{ $bn ? '৫ এর মধ্যে '.\App\Support\SearchText::banglaDigits($item->half_stars / 2) : ($item->half_stars / 2).' out of 5' }}</span>
         </span>
         @if($item->is_example)
         <span class="example-label">{{ $bn ? 'উদাহরণ তালিকা' : 'Example listing' }}</span>
         @endif
-        @if(!$item->is_example || (config('bscan.defense_mode') && $item->method === 'visit'))
+        @if(!$item->is_example)
         <span class="verified" lang="en">@include('components.icon', ['name' => 'shield']) Verified by B-SCAN</span>
         @endif
     </div>
     <p class="assessment-meta">
+        @if($item->is_example && $item->method === 'visit')
+        {{ $bn ? 'উদাহরণ সরেজমিন মূল্যায়ন' : 'Example on-site assessment' }}
+        @elseif($item->is_example)
+        {{ $bn ? 'উদাহরণ ফর্ম পর্যালোচনা' : 'Example form review' }}
+        @else
         {{ $item->method === 'visit' ? ($bn ? 'সরেজমিন নিরীক্ষা' : 'On-site audit') : ($bn ? 'ফর্ম পর্যালোচনার ভিত্তিতে প্রাথমিক রেটিং' : 'Initial rating from form review') }}
-        <span aria-hidden="true">·</span> <time datetime="{{ $item->assessed }}">{{ $item->assessed }}</time>
+        @endif
+        <span aria-hidden="true">·</span> <time datetime="{{ $item->assessed }}">{{ \Illuminate\Support\Carbon::parse($item->assessed)->locale($locale)->isoFormat('D MMM YYYY') }}</time>
     </p>
 </div>
 @else

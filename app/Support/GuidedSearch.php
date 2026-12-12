@@ -31,7 +31,7 @@ final class GuidedSearch
     ];
 
     private const FEATURES = [
-        'step-free' => ['step free', 'ramp', 'wheelchair access', 'হুইলচেয়ার র‍্যাম্প', 'র‍্যাম্প', 'র‌্যাম্প', 'র্যাম্প', 'ধাপবিহীন পথ'],
+        'step-free' => ['step free', 'ramp', 'wheelchair access', 'হুইলচেয়ার র‍্যাম্প', 'র‍্যাম্প', 'র‌্যাম্প', 'র্যাম্প', 'ধাপবিহীন পথ', 'ধাপবিহীন প্রবেশপথ'],
         'toilet' => ['accessible washroom', 'wheelchair accessible toilet', 'প্রবেশযোগ্য টয়লেট', 'প্রবেশগম্য টয়লেট', 'অ্যাক্সেসিবল টয়লেট'],
         'text-contact' => ['text contact', 'written communication', 'লিখিত যোগাযোগ'],
         'interpretation' => ['sign language', 'sign interpreter', 'ইশারা ভাষা', 'সংকেত ভাষা'],
@@ -83,7 +83,8 @@ final class GuidedSearch
         }
         $category = count($categories) === 1 ? $categories[0] : null;
         $needs = self::matches($text, array_map(fn ($need) => $need['label'], $terms['access_needs']), self::NEEDS);
-        $features = self::matches($text, $terms['features'], self::FEATURES);
+        $explicitFeatures = self::matches($text, $terms['features'], self::FEATURES);
+        $features = $explicitFeatures;
         foreach ($needs as $need) {
             $features = [...$features, ...$terms['access_needs'][$need]['features']];
         }
@@ -98,6 +99,9 @@ final class GuidedSearch
             'area' => $areas->infer($text),
             'age' => self::age($text),
             'features' => array_unique($features),
+            'explicitFeatures' => $explicitFeatures,
+            'needs' => $needs,
+            'categories' => $categories,
         ];
     }
 

@@ -2,6 +2,8 @@
 $bn = $locale === 'bn';
 $public = !request()->is('staff', 'staff/*');
 $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '');
+$languageQuery = request()->only('page', 'sort', 'map', 'edit');
+$languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
 @endphp
 <!doctype html>
 <html lang="{{ $locale }}">
@@ -9,9 +11,10 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#2381c1">
+    <meta name="theme-color" content="#0B304B">
     <title>@yield('title') · B-SCAN Connect</title>
     <link rel="stylesheet" href="/directory.css">
+    @if($public)<script src="/public-interface.js" defer></script>@endif
     @stack('scripts')
 </head>
 <body>
@@ -20,15 +23,17 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
     <div class="container header-inner">
         <a class="brand" href="/{{ $locale }}/home" lang="en">
             <img class="brand-symbol" src="/images/bscan-logo.webp" width="168" height="217" alt="">
-            <span>B-SCAN<span class="brand-connect"> Connect</span></span>
+            <span>B-SCAN <span class="brand-connect">Connect</span></span>
         </a>
         @if($public)
-        <nav class="site-nav" aria-label="{{ $bn ? 'প্রধান নেভিগেশন' : 'Main navigation' }}">
-            <a href="/{{ $locale }}#services">{{ $bn ? 'সেবা খুঁজুন' : 'Explore services' }}</a>
+        <button id="navigation-toggle" class="secondary mobile-nav-toggle" type="button" aria-controls="public-navigation" aria-expanded="false" hidden>{{ $bn ? 'মেনু' : 'Menu' }}</button>
+        <nav class="site-nav" id="public-navigation" aria-label="{{ $bn ? 'প্রধান নেভিগেশন' : 'Main navigation' }}">
+            <a href="/{{ $locale }}#services" @if(isset($results)) aria-current="page" @endif>{{ $bn ? 'সেবা খুঁজুন' : 'Explore services' }}</a>
             <a href="/{{ $locale }}#categories">{{ $bn ? 'সেবার ধরন' : 'Service categories' }}</a>
         </nav>
+        @include('components.preferences')
         @endif
-        <a class="language-link" lang="{{ $bn ? 'en' : 'bn' }}" href="/{{ $bn ? 'en' : 'bn' }}{{ $alternatePath }}">
+        <a class="language-link" data-language-link lang="{{ $bn ? 'en' : 'bn' }}" href="/{{ $bn ? 'en' : 'bn' }}{{ $alternatePath }}{{ $languageSuffix }}">
             @include('components.icon', ['name' => 'globe']) {{ $bn ? 'English' : 'বাংলা' }}
         </a>
     </div>
@@ -38,8 +43,14 @@ $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '
     <div class="container footer-inner">
         <span lang="en" class="footer-brand">B-SCAN Connect</span>
         @if($public)
-        <a href="/{{ $locale }}#services">{{ $bn ? 'সেবা খুঁজুন' : 'Explore services' }}</a>
-        <a href="/staff/login">{{ $bn ? 'কর্মীদের প্রবেশ' : 'Staff sign-in' }}</a>
+        <nav aria-label="{{ $bn ? 'পাতার নিচের লিংক' : 'Footer links' }}">
+            <a href="/{{ $locale }}#services">{{ $bn ? 'সেবা খুঁজুন' : 'Explore services' }}</a>
+            <a href="/{{ $locale }}/saved">{{ $bn ? 'সংরক্ষিত সেবা' : 'Saved services' }}</a>
+            <a href="/{{ $locale }}/information/ratings">{{ $bn ? 'রেটিং কীভাবে দেওয়া হয়' : 'How ratings work' }}</a>
+            <a href="/{{ $locale }}/information/accessibility">{{ $bn ? 'ওয়েবসাইটের প্রবেশগম্যতা' : 'Website accessibility' }}</a>
+            <a href="/{{ $locale }}/information/privacy">{{ $bn ? 'তথ্য ও গোপনীয়তা' : 'Data and privacy' }}</a>
+            <a href="/staff/login">{{ $bn ? 'কর্মীদের প্রবেশ' : 'Staff sign-in' }}</a>
+        </nav>
         @endif
     </div>
 </footer>

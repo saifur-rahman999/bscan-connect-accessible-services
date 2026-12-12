@@ -102,7 +102,9 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn('value="education" selected', source)
         self.assertIn('maxlength="3" value="6"', source)
         self.assertIn("ব্রেইল শেখার সুবিধা", source)
-        self.assertNotIn("Private child name", source)
+        self.assertIn("Private child name", source)
+        self.assertIn("Private child name", visitor.open("/en/guided-search")[2])
+        self.assertNotIn("Private child name", Client().open("/en/guided-search")[2])
         self.assertEqual(visitor.post("/bn/guided-search", "/bn/guided-search", description="অ" * 401)[0], 422)
 
         for description in ["আমি গাড়ি চালানো শিখতে চাই", "মিরপুরে ড্রাইভিং শেখার কোর্স চাই", "I'd like to learn to drive", "Is there a driving school in Mirpur?"]:
@@ -205,6 +207,60 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("Maximum age must be at least the minimum age", source)
         self.assertIn("Ages 5 to 8", visitor.open("/en/services/3")[2])
 
+    def test_review_edit_remove_sort_and_restore_results_context(self):
+        visitor = Client()
+        for locale, query, category, area in (
+            ("en", "I want to go to a restaurant in Banasree.", "entertainment", "বনশ্রী"),
+            ("bn", "আমি রেস্টুরেন্টে যেতে চাই বনশ্রীতে।", "entertainment", "বনশ্রী"),
+            ("en", "I want to learn computer skills in Mirpur.", "training", "মিরপুর"),
+            ("bn", "আমি মিরপুরে কম্পিউটার শিখতে চাই।", "training", "মিরপুর"),
+            ("en", "I need physiotherapy.", "health", None),
+            ("bn", "আমার ফিজিওথেরাপি দরকার।", "health", None),
+            ("en", "I need a service in Mirpur.", None, "মিরপুর"),
+            ("bn", "আমি মিরপুরে সেবা খুঁজছি।", None, "মিরপুর"),
+            ("en", "I need a restaurant with a step-free entrance.", "entertainment", None),
+            ("bn", "আমার ধাপবিহীন প্রবেশপথ আছে এমন রেস্টুরেন্ট দরকার।", "entertainment", None),
+            ("en", "I need help in Atlantis.", None, None),
+            ("bn", "আমার সাহায্য দরকার।", None, None),
+        ):
+            with self.subTest(query=query):
+                path = f"/{locale}/guided-search"
+                status, _, source = visitor.post(path, path, description=query)
+                self.assertEqual(status, 200)
+                self.assertIn(query, source)
+                if category:
+                    self.assertIn(f'value="{category}" selected', source)
+                if area:
+                    self.assertIn(f'value="{area}" selected', source)
+                if not category:
+                    self.assertNotRegex(source, r'value="(?:education|health|entertainment|training)" selected')
+                self.assertIn(query, visitor.open(path + "?edit=1")[2])
+
+        path = "/en/guided-search"
+        self.assertEqual(visitor.post(path, path, description="")[0], 422)
+        query = "Restaurant in Banasree <script>alert(0)</script>"
+        source = visitor.post(path, path, description=query)[2]
+        self.assertNotIn("<script>alert(0)</script>", source)
+        self.assertIn("&lt;script&gt;", source)
+        source = visitor.post("/en/search", path, guided="1", category="entertainment",
+                              subcategory="cafe", area="Mirpur", use_access_checklist=1,
+                              access_mode="preferred", min_score=6, age="০")[2]
+        self.assertIn('value="মিরপুর" selected', source)
+        self.assertIn('maxlength="3" value="0"', source)
+        self.assertNotIn("Restaurant in Banasree", source)
+        self.assertNotIn("Restaurant in Banasree", visitor.open(path)[2])
+        source = visitor.post("/en/clear", "/en", remove="category")[2]
+        self.assertNotIn('value="entertainment:cafe" selected', source)
+        self.assertIn('value="মিরপুর" selected', source)
+        visitor.open("/en/home")
+        source = visitor.open("/en?sort=title&page=2")[2]
+        self.assertIn('value="title" selected', source)
+        self.assertIn("Page 2 of 7", source)
+        self.assertIn('sort=title', source)
+        self.assertIn('sort=title', visitor.open("/en/services/1")[2])
+        self.assertEqual(visitor.open("/bn/information/ratings")[0], 200)
+        self.assertEqual(visitor.open("/en/information/privacy")[0], 200)
+
     def test_local_catalogue_coverage(self):
         visitor = Client()
         categories = ['education', 'health', 'employment', 'training', 'entertainment', 'sports', 'legal-aid', 'accommodation']
@@ -265,8 +321,13 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("www.google.com/maps/search", source)
         self.assertEqual(visitor.open("/en/directory/organization/1")[0], 200)
         self.assertNotIn("West Branch", visitor.open("/en/directory/place/1")[2])
+        status, _, source = visitor.post("/en/services/1/correction", "/en/services/1", report="", reply_contact="keep-on-error@example.test")
+        self.assertEqual(status, 200)
+        self.assertIn("Describe what needs to change.", source)
+        self.assertIn("keep-on-error@example.test", source)
+        self.assertIn('id="report-error"', source)
         status, _, source = visitor.post(
-            "/en/services/1/correction", "/en/services/1",
+            "/en/services/1/correction", "/en/services/1", report_type="address",
             report="Fixture issue", reply_contact="private-reply@example.test",
         )
         self.assertEqual(status, 200)
@@ -329,7 +390,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("Assessment approved", source)
         source = visitor.open("/en/services/1")[2]
         self.assertIn("3.5 / 5", source)
-        self.assertIn("Initial rating from form review", source)
+        self.assertIn("Example form review", source)
         self.assertNotIn("private-form@example.test", source)
         self.assertIn("No published services match", visitor.open("/en")[2])
         self.assertIn("newer assessment", reviewer.post("/staff/audit", "/staff/audit?place=1", **audit_fields)[2])

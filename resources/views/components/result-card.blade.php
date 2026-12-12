@@ -25,7 +25,7 @@ $shownFeatures = array_values(array_unique([
     </a></h3>
     <p class="provider-name">{{ $bn ? ($item->provider_bn ?? $item->provider) : $item->provider }}</p>
     <p class="branch-line" id="result-branch-{{ $item->id }}">@include('components.icon', ['name' => 'pin'])
-        <span>{{ $bn ? ($item->branch_bn ?? $item->branch) : $item->branch }} · {{ $item->area }}</span>
+        <span>{{ $bn ? ($item->branch_bn ?? $item->branch) : $item->branch }} · {{ isset($areas) ? $areas->label($item->area, $locale) : $item->area }}</span>
     </p>
     @if(filled($filters['age'] ?? null))<p class="age-note">@include('components.age-limits')</p>@endif
     @if($shownFeatures)
@@ -44,7 +44,7 @@ $shownFeatures = array_values(array_unique([
     @endif
     </div>
     <div class="card-assessment">
-        <p class="rating-label">{{ $bn ? 'প্রবেশগম্যতা রেটিং' : 'Accessibility Rating' }}</p>
+        <p class="rating-label">{{ $bn ? 'প্রবেশগম্যতা রেটিং' : 'Location Accessibility Rating' }}</p>
         @include('rating')
     </div>
 </article>
