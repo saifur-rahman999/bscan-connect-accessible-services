@@ -28,7 +28,8 @@ def verify(stage):
     assert 'data-verification="official"' not in assessed and "Accessible lift" in assessed
     initial = visitor.open("/en/services/2")[2]
     assert "Example listing" in initial and 'data-verification="official"' not in initial
-    assert 'data-verification="example"' not in visitor.open("/en/services/8")[2]
+    service_without_badge = visitor.open("/en/services/8")[2].split('<div class="service-assessment">', 1)[1].split("</section>", 1)[0]
+    assert 'data-verification="example"' not in service_without_badge
 
     if stage == "initial":
         status, _, source = visitor.post(

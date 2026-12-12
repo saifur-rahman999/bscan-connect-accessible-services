@@ -103,6 +103,8 @@ class HttpWorkflowTest(unittest.TestCase):
             ("বনশ্রীতে রেস্টুরেন্ট চাই, র‍্যাম্প থাকতে হবে না।", "step-free", False),
             ("A restaurant in Banasree. A ramp would be nice.", "step-free", False),
             ("A restaurant with a ramp if possible.", "step-free", False),
+            ("I need a ramp or a lift.", "step-free", False),
+            ("I need a ramp or a lift.", "accessible-lift", False),
         ]
         for locale in ("en", "bn"):
             for description, feature, selected in examples:
