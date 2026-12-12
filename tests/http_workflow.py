@@ -52,6 +52,36 @@ class Client:
 
 
 class HttpWorkflowTest(unittest.TestCase):
+    def test_fictional_addresses_cover_all_service_locations(self):
+        visitor = Client()
+        source = visitor.open('/en')[2]
+        expected_services = 131
+        self.assertIn(f'{expected_services} services', source)
+        service_ids = set()
+        for page in range(1, 8):
+            source = visitor.open(f'/en?page={page}')[2]
+            service_ids.update(re.findall(r'href="/en/services/(\d+)"', source))
+        self.assertEqual(len(service_ids), expected_services)
+
+        plots = set()
+        for service_id in sorted(service_ids, key=int):
+            with self.subTest(service=service_id):
+                status, _, page = visitor.open(f'/en/services/{service_id}')
+                self.assertEqual(status, 200)
+                self.assertIn('Fictional address', page)
+                address = re.search(r'<address>Plot ([A-Z0-9-]+), .*? Lane \d+, .*?</address>', page)
+                self.assertIsNotNone(address)
+                plots.add(address[1])
+                self.assertIn('Landmark ·', page)
+                self.assertIn('Entrance ·', page)
+                self.assertIn('Find this area on Google Maps', page)
+                self.assertNotIn('/maps/dir/', page)
+        self.assertEqual(len(plots), 24)
+        source = visitor.open('/bn/services/1')[2]
+        self.assertIn('কাল্পনিক ঠিকানা', source)
+        self.assertIn('উজান ভবন, প্রভাত লেন ৪', source)
+        self.assertIn('প্রভাত পাঠপ্যাভিলিয়নের বিপরীতে', source)
+
     def test_guided_search_and_age_eligibility(self):
         visitor = Client()
         description = "আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই। Private child name."
@@ -135,7 +165,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertEqual((status, location), (200, "/en"))
         self.assertIn("Find services that meet your needs", source)
         self.assertNotIn("Applied filters", source)
-        self.assertIn("95 services", source)
+        self.assertIn("131 services", source)
         self.assertIn('rel="next"', source)
 
         source = visitor.post("/en/search", "/en/guided-search", guided="1", category="education", age="০৬")[2]
@@ -168,7 +198,7 @@ class HttpWorkflowTest(unittest.TestCase):
         visitor = Client()
         categories = ['education', 'health', 'employment', 'training', 'entertainment', 'sports', 'legal-aid', 'accommodation']
         subcategories = ['cafe', 'park', 'cinema', 'museum', 'heritage', 'other']
-        for name, count in [('Bonoshree', 28), ('Mirpur', 43)]:
+        for name, count in [('Bonoshree', 46), ('Mirpur', 61)]:
             with self.subTest(area=name):
                 status, _, source = visitor.post('/en/search', '/en', area=name)
                 self.assertEqual(status, 200)
@@ -190,6 +220,15 @@ class HttpWorkflowTest(unittest.TestCase):
             self.assertIn('value="driving" selected', source)
             source = visitor.post('/en/search', '/en/guided-search', area=area, category='training', topic='driving', guided='1')[2]
             self.assertIn(expected, source)
+
+        for area, title, code in [('Banasree', 'Wheelchair seating consultation', 'BN-63'),
+                                  ('Mirpur', 'Braille study and examination support', 'MP-68')]:
+            source = visitor.post('/en/search', '/en', area=area, query=title)[2]
+            self.assertIn(title, source)
+            self.assertIn('1 service', source)
+            result = re.search(r'href="(/en/services/\d+)"', source)
+            self.assertIsNotNone(result)
+            self.assertIn(f'Plot {code}', visitor.open(result[1])[2])
 
     def test_visitor_and_staff(self):
         visitor = Client()

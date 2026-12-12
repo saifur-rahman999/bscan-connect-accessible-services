@@ -69,5 +69,7 @@ return static function (): void {
         }
         (require database_path('additional-examples.php'))();
         (require database_path('seed-example-locations.php'))(require database_path('neighbourhood-examples.php'));
+        (require database_path('seed-example-locations.php'))(require database_path('further-neighbourhood-examples.php'));
+        (require database_path('set-example-addresses.php'))();
     });
 };

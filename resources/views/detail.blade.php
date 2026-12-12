@@ -2,7 +2,10 @@
 @php
 $bn = $locale === 'bn';
 $serviceTitle = $bn ? ($item->title_bn ?? $item->title) : $item->title;
-$destination = rawurlencode($item->map_query ?? ($item->address.', '.$item->area.', Bangladesh'));
+$address = $bn ? ($item->address_bn ?? $item->address) : $item->address;
+$landmark = $bn ? ($item->landmark_bn ?? $item->landmark) : $item->landmark;
+$entrance = $bn ? ($item->entrance_bn ?? $item->entrance) : $item->entrance;
+$destination = rawurlencode($item->is_example ? $item->area.', Bangladesh' : ($item->map_query ?? ($item->address.', '.$item->area.', Bangladesh')));
 $states = [
     'available' => ['Available', 'আছে'],
     'unavailable' => ['Unavailable', 'নেই'],
@@ -91,10 +94,10 @@ $recordedFeatures = collect($features)->keyBy('feature');
     <aside class="visit-panel" id="visit" tabindex="-1" aria-labelledby="visit-heading">
         <h2 id="visit-heading">{{ $bn ? 'যাওয়ার আগে' : 'Plan your visit' }}</h2>
         <div class="visit-item">@include('components.icon', ['name' => 'pin'])
-            <div><strong>{{ $bn ? 'ঠিকানা' : 'Address' }}</strong>
-                <address>{{ $item->address }}, {{ $item->area }}</address>
-                @if($item->landmark)<p>{{ $bn ? 'পরিচিত স্থান' : 'Landmark' }} · {{ $item->landmark }}</p>@endif
-                @if($item->entrance)<p>{{ $bn ? 'প্রবেশপথ' : 'Entrance' }} · {{ $item->entrance }}</p>@endif
+            <div><strong>{{ $item->is_example ? ($bn ? 'কাল্পনিক ঠিকানা' : 'Fictional address') : ($bn ? 'ঠিকানা' : 'Address') }}</strong>
+                <address>{{ $address }}@if(!$item->is_example), {{ $item->area }}@endif</address>
+                @if($landmark)<p>{{ $bn ? 'পরিচিত স্থান' : 'Landmark' }} · {{ $landmark }}</p>@endif
+                @if($entrance)<p>{{ $bn ? 'প্রবেশপথ' : 'Entrance' }} · {{ $entrance }}</p>@endif
             </div>
         </div>
         <div class="visit-item">@include('components.icon', ['name' => 'clock'])
@@ -103,13 +106,16 @@ $recordedFeatures = collect($features)->keyBy('feature');
         <div class="visit-item">@include('components.icon', ['name' => 'mail'])
             <div><strong>{{ $bn ? 'যোগাযোগ' : 'Contact' }}</strong><p>{{ $item->contact }}</p></div>
         </div>
-        <a class="button-link primary" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $destination }}">
-            @include('components.icon', ['name' => 'pin']) {{ $bn ? 'গুগল ম্যাপে দিকনির্দেশ দেখুন' : 'Get directions in Google Maps' }}
+        @if(!$item->is_example)
+            <a class="button-link primary" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $destination }}">
+                @include('components.icon', ['name' => 'pin']) {{ $bn ? 'গুগল ম্যাপে দিকনির্দেশ দেখুন' : 'Get directions in Google Maps' }}
+            </a>
+        @endif
+        <a class="{{ $item->is_example ? 'button-link secondary' : 'map-text-link' }}" href="https://www.google.com/maps/search/?api=1&amp;query={{ $destination }}">
+            {{ $item->is_example ? ($bn ? 'গুগল ম্যাপে এলাকা দেখুন' : 'Find this area on Google Maps') : ($bn ? 'গুগল ম্যাপে ঠিকানা দেখুন' : 'Find this address on Google Maps') }}
+            @include('components.icon', ['name' => 'external'])
         </a>
-        <a class="map-text-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ $destination }}">
-            {{ $bn ? 'গুগল ম্যাপে ঠিকানা দেখুন' : 'Find this address on Google Maps' }} @include('components.icon', ['name' => 'external'])
-        </a>
-        @if($item->map_embed)
+        @if(!$item->is_example && $item->map_embed)
             @if($showMap)
             <iframe class="map" referrerpolicy="no-referrer" title="{{ $bn ? 'এই সেবাস্থলের মানচিত্র' : 'Map for this service location' }}" src="{{ $item->map_embed }}"></iframe>
             <a class="map-text-link" href="/{{ $locale }}/services/{{ $item->id }}">{{ $bn ? 'মানচিত্র বন্ধ করুন' : 'Hide map' }}</a>

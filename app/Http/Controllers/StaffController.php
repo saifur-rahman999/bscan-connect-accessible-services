@@ -13,7 +13,7 @@ class StaffController
 {
     private const FORMS = [
         'organizations' => ['name', 'name_bn'],
-        'places' => ['organization_id', 'name', 'name_bn', 'area', 'address', 'landmark', 'entrance', 'map_query', 'map_embed', 'consent'],
+        'places' => ['organization_id', 'name', 'name_bn', 'area', 'address', 'address_bn', 'landmark', 'landmark_bn', 'entrance', 'entrance_bn', 'map_query', 'map_embed', 'consent'],
         'services' => ['organization_id', 'title', 'title_bn', 'category', 'subcategory', 'details', 'details_bn'],
         'offerings' => ['place_id', 'service_id', 'hours', 'contact', 'fee', 'booking', 'eligibility', 'min_age', 'max_age', 'active'],
     ];
@@ -70,6 +70,7 @@ class StaffController
             'place_id' => 'required|integer|exists:places,id', 'service_id' => 'required|integer|exists:services,id',
             'area' => 'required|string|max:160', 'address' => 'required|string|max:400',
             'landmark' => 'nullable|string|max:400', 'entrance' => 'nullable|string|max:400',
+            'address_bn' => 'nullable|string|max:400', 'landmark_bn' => 'nullable|string|max:400', 'entrance_bn' => 'nullable|string|max:400',
             'map_query' => 'nullable|string|max:400',
             'map_embed' => ['nullable', 'url', 'max:2048', 'regex:~^https://www\.google\.com/maps/embed\?pb=[^#\s]+$~'], 'consent' => 'required|boolean',
             'title' => 'required|string|max:200', 'title_bn' => 'nullable|string|max:200',
