@@ -1,7 +1,6 @@
 import re
 import unittest
 from pathlib import Path
-from quopri import decodestring
 
 from http_workflow import Client
 
@@ -18,7 +17,7 @@ RESET_PASSWORD = "updated-test-only-passphrase"
 class AccountWorkflowTest(unittest.TestCase):
     def mail_link(self, pattern):
         log = (Path(__file__).resolve().parents[1] / "storage/logs/laravel.log").read_bytes()
-        matches = re.findall(pattern, decodestring(log).decode(errors="replace"))
+        matches = re.findall(pattern, log.decode(errors="replace"))
         self.assertTrue(matches, "The mailer did not record the expected link.")
         return matches[-1]
 

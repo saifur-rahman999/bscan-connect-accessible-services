@@ -63,7 +63,7 @@ final class MemberController
             'preferred_area' => $data['area'] ?? null,
             'access_features' => $data['features'] ?? [],
         ]);
-        return redirect("/{$locale}/account#access-preferences-account")->with('status', trans('accounts.preferences_saved', [], $locale));
+        return redirect("/{$locale}/account#access-preferences-account")->with('preferences_status', trans('accounts.preferences_saved', [], $locale));
     }
 
     public function save(Request $request, string $locale, int $id)

@@ -19,6 +19,10 @@ final class MemberSession
             $request->session()->regenerate();
         }
 
-        return $next($request);
+        $response = $next($request);
+        if ($guard->check()) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+        return $response;
     }
 }

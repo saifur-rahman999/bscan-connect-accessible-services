@@ -195,6 +195,17 @@ async function run() {
         await preferencesPage.goto(origin + '/en/sign-in');
         await scan(preferencesPage, 'English shared sign-in');
         await screenshot(preferencesPage, 'english-shared-sign-in');
+        const accountPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+        await accountPage.goto(origin + '/en/sign-up');
+        await accountPage.getByLabel('Name', { exact: true }).fill('Directory browser fixture');
+        await accountPage.getByLabel('Email address', { exact: true }).fill('directory-browser@example.test');
+        await accountPage.getByLabel('Password', { exact: true }).fill('local-browser-test-passphrase');
+        await accountPage.getByLabel('Confirm password', { exact: true }).fill('local-browser-test-passphrase');
+        await accountPage.getByRole('button', { name: 'Sign Up' }).click();
+        await accountPage.waitForURL('**/en/account');
+        await scan(accountPage, 'Directory account dashboard');
+        await screenshot(accountPage, 'english-account-dashboard');
+        await accountPage.close();
         await preferencesPage.close();
 
         const noScript = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 768, height: 900 } });

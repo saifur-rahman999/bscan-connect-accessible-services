@@ -56,6 +56,7 @@ $localizedTitle = fn ($entry) => $bn ? ($entry->title_bn ?? $entry->title) : $en
     </section>
     <section id="access-preferences-account" class="content-panel">
         <h2>{{ $copy['access_preferences'] }}</h2>
+        @if(session('preferences_status'))<p role="status" class="notice">{{ session('preferences_status') }}</p>@endif
         <p>{{ $copy['preferences_help'] }}</p>
         <form class="staff-form" method="post" action="/{{ $locale }}/account/preferences">
             @csrf
