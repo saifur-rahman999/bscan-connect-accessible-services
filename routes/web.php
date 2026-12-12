@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 6213)
-Total output lines: 387
-
 <?php
 use Illuminate\Http\Request;
 use App\Support\AreaDirectory;
@@ -185,7 +182,57 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
             $age = (int) $filters['age'];
             $query->join('offerings as o', 'o.id', '=', 'p.id')->addSelect('o.min_age', 'o.max_age')
                 ->where(fn ($bounds) => $bounds->whereNull('o.min_age')->orWhere('o.min_age', '<=', $age))
-                ->where(fn ($bounds) => $b…713 tokens truncated…END DESC'),
+                ->where(fn ($bounds) => $bounds->whereNull('o.max_age')->orWhere('o.max_age', '>=', $age))
+                ->orderByRaw('CASE WHEN o.min_age IS NULL AND o.max_age IS NULL THEN 1 ELSE 0 END');
+        }
+        if (!empty($filters['min_score'])) {
+            $query->where('p.half_stars', '>=', $filters['min_score']);
+        }
+        $suggested = [];
+        foreach ($filters['needs'] ?? [] as $need) {
+            $suggested = array_unique([...$suggested, ...$terms['access_needs'][$need]['features']]);
+        }
+        if (!empty($filters['query'])) {
+            $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['query'])).'%';
+            $query->where(function ($query) use ($term) {
+                foreach (['title', 'title_bn', 'provider', 'provider_bn', 'branch', 'branch_bn'] as $column) {
+                    $query->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '!'", [$term]);
+                }
+            });
+        }
+        if (isset($topics[$filters['topic'] ?? ''])) {
+            $keywords = $topics[$filters['topic']]['search'];
+            $query->where(function ($query) use ($keywords) {
+                foreach ($keywords as $keyword) {
+                    foreach (['title', 'title_bn', 'details', 'details_bn'] as $column) {
+                        $query->orWhereRaw("LOWER(p.{$column}) LIKE ?", ['%'.mb_strtolower($keyword).'%']);
+                    }
+                }
+            });
+        }
+        if (!empty($filters['preferred'])) {
+            $query->selectSub(DB::table('findings as f')->selectRaw('COUNT(*)')
+                ->whereColumn('f.assessment_id', 'p.assessment_id')->whereColumn('f.offering_id', 'p.id')
+                ->whereIn('f.feature', $filters['preferred'])->where('f.state', 'available'), 'preferences_matched')
+                ->orderByDesc('preferences_matched');
+        }
+        if (filled($filters['area'] ?? null)) {
+            $filters['area'] = $areas->canonical($filters['area']);
+            $query->whereIn('p.area', $areas->publishedNames($filters['area']));
+        }
+        foreach (['category','subcategory'] as $key) {
+            if (!empty($filters[$key])) $query->where($key,$filters[$key]);
+        }
+        foreach ($filters['required'] ?? [] as $feature) {
+            $query->whereExists(fn($q)=>$q->selectRaw('1')->from('findings as f')
+                ->whereColumn('f.assessment_id','p.assessment_id')->whereColumn('f.offering_id','p.id')
+                ->where('f.feature',$feature)->where('f.state','available'));
+        }
+        if ($sort !== '') {
+            $query->reorder();
+            match ($sort) {
+                'verified' => $query->orderByRaw('CASE WHEN p.half_stars IS NOT NULL AND NOT p.is_example THEN 0 ELSE 1 END')
+                    ->orderByRaw('CASE WHEN p.half_stars IS NOT NULL AND NOT p.is_example THEN p.assessed END DESC'),
                 'title' => $query->orderByRaw($locale === 'bn' ? 'COALESCE(p.title_bn, p.title)' : 'p.title'),
                 'rating' => $query->orderByDesc('p.half_stars'),
             };
