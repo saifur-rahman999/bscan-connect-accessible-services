@@ -1,0 +1,11 @@
+{$BSCAN_SITE_ADDRESS} {
+    root * /app/public
+    encode gzip zstd
+
+    basic_auth {
+        {$BSCAN_TESTER_USERNAME} {$BSCAN_TESTER_HASH}
+    }
+
+    php_fastcgi app:9000
+    file_server
+}

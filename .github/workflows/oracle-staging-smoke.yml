@@ -1,0 +1,60 @@
+name: Oracle staging stack smoke test
+
+on:
+  push:
+    paths:
+      - compose.oracle.yaml
+      - deploy/oracle/**
+      - .github/workflows/oracle-staging-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    env:
+      BSCAN_SITE_ADDRESS: https://localhost
+      BSCAN_PUBLIC_URL: https://localhost:18443
+      BSCAN_HTTP_BIND: 127.0.0.1:18080
+      BSCAN_HTTPS_BIND: 127.0.0.1:18443
+      BSCAN_DB_PASSWORD: database-ci-fixture-only
+      BSCAN_TESTER_USERNAME: tester
+      BSCAN_SMTP_HOST: mailpit
+      BSCAN_SMTP_PORT: '1025'
+      BSCAN_SMTP_SCHEME: smtp
+      BSCAN_SMTP_USERNAME: smtp-ci-fixture-only
+      BSCAN_SMTP_PASSWORD: smtp-ci-fixture-only
+      BSCAN_MAIL_FROM: staging@example.test
+      COMPOSE_FILE: compose.oracle.yaml:deploy/oracle/compose.smoke.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable test credentials
+        run: |
+          app_key=$(openssl rand -base64 32)
+          tester_hash=$(docker run --rm caddy:2 caddy hash-password --plaintext staging-gateway-fixture)
+          echo "::add-mask::$app_key"
+          echo "::add-mask::$tester_hash"
+          echo "BSCAN_APP_KEY=base64:$app_key" >> "$GITHUB_ENV"
+          echo "BSCAN_TESTER_HASH=$tester_hash" >> "$GITHUB_ENV"
+      - name: Start the database, PHP, and test inbox
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait db app mailpit
+          docker compose exec -T -u www-data app php artisan migrate --force
+          docker compose exec -T -u www-data -e APP_ENV=local app php artisan demo:seed
+      - name: Test HTTPS, instance access, and SMTP email flows
+        run: |
+          docker compose up -d --build gateway
+          for attempt in $(seq 1 30); do
+            if docker compose cp gateway:/data/caddy/pki/authorities/local/root.crt "$RUNNER_TEMP/bscan-test-ca.crt" &&
+               curl --cacert "$RUNNER_TEMP/bscan-test-ca.crt" --silent --output /dev/null https://localhost:18443/en; then
+              break
+            fi
+            sleep 1
+          done
+          python3 deploy/oracle/smoke-test.py "$RUNNER_TEMP/bscan-test-ca.crt"
+      - name: Stop isolated test services
+        if: always()
+        run: docker compose down --volumes

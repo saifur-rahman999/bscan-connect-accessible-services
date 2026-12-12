@@ -1,0 +1,77 @@
+name: bscan-oracle-staging
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+      MARIADB_DATABASE: bscan_staging
+      MARIADB_USER: bscan
+      MARIADB_PASSWORD: ${BSCAN_DB_PASSWORD:?Set BSCAN_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: deploy/oracle/Dockerfile
+      target: application
+    restart: unless-stopped
+    environment:
+      APP_NAME: B-SCAN Connect
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_KEY: ${BSCAN_APP_KEY:?Set BSCAN_APP_KEY}
+      APP_URL: ${BSCAN_PUBLIC_URL:?Set BSCAN_PUBLIC_URL}
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_DATABASE: bscan_staging
+      DB_USERNAME: bscan
+      DB_PASSWORD: ${BSCAN_DB_PASSWORD:?Set BSCAN_DB_PASSWORD}
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: 'true'
+      CACHE_STORE: file
+      LOG_CHANNEL: stderr
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${BSCAN_SMTP_HOST:?Set BSCAN_SMTP_HOST}
+      MAIL_PORT: ${BSCAN_SMTP_PORT:-465}
+      MAIL_SCHEME: ${BSCAN_SMTP_SCHEME:-smtps}
+      MAIL_USERNAME: ${BSCAN_SMTP_USERNAME:?Set BSCAN_SMTP_USERNAME}
+      MAIL_PASSWORD: ${BSCAN_SMTP_PASSWORD:?Set BSCAN_SMTP_PASSWORD}
+      MAIL_FROM_ADDRESS: ${BSCAN_MAIL_FROM:?Set BSCAN_MAIL_FROM}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - storage:/app/storage
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/oracle/Dockerfile
+      target: gateway
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      BSCAN_SITE_ADDRESS: ${BSCAN_SITE_ADDRESS:?Set BSCAN_SITE_ADDRESS}
+      BSCAN_TESTER_USERNAME: ${BSCAN_TESTER_USERNAME:?Set BSCAN_TESTER_USERNAME}
+      BSCAN_TESTER_HASH: ${BSCAN_TESTER_HASH:?Set BSCAN_TESTER_HASH}
+    ports:
+      - '${BSCAN_HTTP_BIND:-80}:80'
+      - '${BSCAN_HTTPS_BIND:-443}:443'
+    volumes:
+      - tls:/data
+      - caddy_config:/config
+
+volumes:
+  database:
+  storage:
+  tls:
+  caddy_config:
