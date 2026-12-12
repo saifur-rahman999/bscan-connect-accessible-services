@@ -1,7 +1,13 @@
 @extends('layout')
 @php($bn = $locale === 'bn')
 @php($hasFilters = (bool) array_filter($filters, fn ($value) => filled($value)))
-@php($activeCount = array_sum(array_map(fn ($value) => is_array($value) ? count($value) : (int) filled($value), $filters)))
+@php
+$activeCount = array_sum(array_map(fn ($value) => is_array($value) ? count($value) : (int) filled($value), $filters));
+$formCategory = old('category', $filters['category'] ?? '');
+$formSubcategory = old('subcategory', $filters['subcategory'] ?? '');
+$formTopic = old('topic', $filters['topic'] ?? '');
+$formArea = old('area', $filters['area'] ?? '');
+@endphp
 @section('title', $bn ? 'সেবা খুঁজুন' : 'Find services')
 @push('scripts')
 <script src="/directory.js" defer></script>
@@ -15,19 +21,20 @@
         <p class="location-tag">@include('components.icon', ['name' => 'pin']) {{ $bn ? 'ঢাকা ও আশপাশ' : 'Dhaka and nearby areas' }}</p>
         <h1 id="directory-title">{{ $bn ? 'আপনার প্রয়োজনের সেবা খুঁজুন' : 'Find services that meet your needs' }}</h1>
         <p class="hero-description">{{ $bn ? 'আপনার উপযোগী সেবা খুঁজুন এবং যাওয়ার আগে সেবাস্থলের প্রবেশগম্যতা দেখে নিন।' : 'Find services for people with disabilities and check what’s accessible before you visit.' }}</p>
-        <form class="hero-search" method="post" action="/{{ $locale }}/guided-search">
+        <form class="hero-search" data-search-progress method="post" action="/{{ $locale }}/guided-search">
             @csrf
             <label for="description">{{ $bn ? 'কী সেবা চান, নিজের ভাষায় বলুন' : 'Describe the service you need' }}</label>
             <div class="search-row">
                 <div class="search-control">@include('components.icon', ['name' => 'search'])
                     <input id="description" type="search" name="description" maxlength="400" required
-                        placeholder="{{ $bn ? 'যেমন, আমি গাড়ি চালানো শিখতে চাই' : 'For example, I want to learn to drive' }}">
+                        placeholder="{{ $bn ? 'যেমন, ফিজিওথেরাপি' : 'For example, physiotherapy' }}">
                     <button type="button" class="text-button clear-query" data-clear-query aria-label="{{ $bn ? 'অনুসন্ধানের লেখা মুছুন' : 'Clear search text' }}" hidden>×</button>
                     @include('components.voice-control', ['compactVoice' => true])
                 </div>
                 <button type="submit">{{ $bn ? 'খুঁজুন' : 'Search' }} @include('components.icon', ['name' => 'arrow'])</button>
             </div>
             @include('components.voice-feedback')
+            @include('components.search-progress')
         </form>
         <form class="quick-search" method="post" action="/{{ $locale }}/guided-search" aria-label="{{ $bn ? 'অনুসন্ধানের উদাহরণ' : 'Suggested searches' }}">
             @csrf
@@ -100,41 +107,44 @@
                     @csrf
                     <button class="text-button">{{ $bn ? 'ফিল্টার মুছুন' : 'Reset filters' }}</button>
                 </form>
-                <form id="directory-search" method="post" action="/{{ $locale }}/search">
+                <form id="directory-search" data-search-progress method="post" action="/{{ $locale }}/search">
                     @csrf
+                    @if($sort)<input type="hidden" name="sort" value="{{ $sort }}">@endif
                     <label for="query">{{ $bn ? 'সেবা বা প্রতিষ্ঠানের নাম' : 'Service or organization name' }}</label>
-                    <input id="query" type="search" name="query" maxlength="160" value="{{ old('query', $filters['query'] ?? '') }}">
+                    <input id="query" type="search" name="query" maxlength="160" value="{{ is_scalar(old('query')) ? old('query') : ($filters['query'] ?? '') }}" aria-describedby="query-hint">
+                    <p class="field-hint name-search-hint" id="query-hint">{{ $bn ? 'কোনো সেবা বা প্রতিষ্ঠানের নাম জানা থাকলে এখানে লিখুন।' : 'Use this field if you know the service or provider name.' }}</p>
                     <label for="service-category">{{ $bn ? 'সেবার ধরন' : 'Service category' }}</label>
                     <select id="service-category" name="category">
                         <option value="">{{ $bn ? 'সব ধরনের সেবা' : 'All categories' }}</option>
                         @foreach($terms['categories'] as $key => $names)
                             @if($key === 'entertainment')
                             <optgroup label="{{ $names[$bn ? 1 : 0] }}">
-                                <option value="entertainment" @selected(($filters['category'] ?? '') === 'entertainment' && blank($filters['subcategory'] ?? null))>{{ $bn ? 'সব ধরনের বিনোদন' : 'All entertainment' }}</option>
+                                <option value="entertainment" @selected($formCategory === 'entertainment' && blank($formSubcategory))>{{ $bn ? 'সব ধরনের বিনোদন' : 'All entertainment' }}</option>
                                 @foreach($terms['entertainment'] as $subcategory => $labels)
-                                <option value="entertainment:{{ $subcategory }}" @selected(($filters['subcategory'] ?? '') === $subcategory)>{{ $labels[$bn ? 1 : 0] }}</option>
+                                <option value="entertainment:{{ $subcategory }}" @selected($formSubcategory === $subcategory)>{{ $labels[$bn ? 1 : 0] }}</option>
                                 @endforeach
                             </optgroup>
                             @else
-                            <option value="{{ $key }}" @selected(($filters['category'] ?? '') === $key)>{{ $names[$bn ? 1 : 0] }}</option>
+                            <option value="{{ $key }}" @selected($formCategory === $key)>{{ $names[$bn ? 1 : 0] }}</option>
                             @endif
                         @endforeach
                     </select>
-                    @include('components.area-select', ['areaId' => 'service-area', 'areaLabel' => $bn ? 'এলাকা' : 'Area', 'selectedArea' => $filters['area'] ?? ''])
-                    <details class="advanced-filter training-topic" @if(filled($filters['topic'] ?? null)) open @endif>
+                    @include('components.area-select', ['areaId' => 'service-area', 'areaLabel' => $bn ? 'এলাকা' : 'Area', 'selectedArea' => is_string($formArea) ? $formArea : ''])
+                    <details class="advanced-filter training-topic" @if(filled($formTopic)) open @endif>
                     <summary>{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</summary>
                     <label for="directory-topic">{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</label>
                     <select id="directory-topic" name="topic">
                         <option value="">{{ $bn ? 'সব প্রশিক্ষণ' : 'All training topics' }}</option>
                         @foreach($topics as $key => $topic)
-                        <option value="{{ $key }}" @selected($key === ($filters['topic'] ?? null))>{{ $topic['labels'][$bn ? 1 : 0] }}</option>
+                        <option value="{{ $key }}" @selected($key === $formTopic)>{{ $topic['labels'][$bn ? 1 : 0] }}</option>
                         @endforeach
                     </select>
                     </details>
                     @include('components.access-checklist', ['idPrefix' => 'directory', 'currentFilters' => $filters, 'recommendations' => $suggested])
-                    <label class="choice"><input type="checkbox" name="verified" value="1" @checked(!empty($filters['verified']))>{{ $bn ? 'বি-স্ক্যান যাচাইকৃত তালিকা' : 'Verified by B-SCAN' }}</label>
+                    <label class="choice"><input type="checkbox" name="verified" value="1" @checked(old('use_access_checklist') ? (bool) old('verified') : !empty($filters['verified']))>{{ $bn ? 'বি-স্ক্যান যাচাইকৃত তালিকা' : 'Verified by B-SCAN' }}</label>
                     @include('components.advanced-filters', ['idPrefix' => 'directory', 'currentFilters' => $filters])
                     <button class="apply-filters">{{ $bn ? 'সেবা খুঁজুন' : 'Find services' }} @include('components.icon', ['name' => 'arrow'])</button>
+                    @include('components.search-progress')
                 </form>
             </div>
         </details>

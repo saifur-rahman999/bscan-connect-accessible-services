@@ -82,7 +82,9 @@ $contactLink = match (true) {
         <p>{{ $bn ? count($requiredFeatures).'টির মধ্যে '.$requiredConfirmed.'টি নিশ্চিত' : $requiredConfirmed.' of '.count($requiredFeatures).' requirements confirmed' }}</p>
         <ul class="status-summary" role="list">
             @foreach($requiredFeatures as $key)
-            @php($state = $recordedFeatures->get($key)?->state ?? 'unrecorded')
+            @php
+            $state = $recordedFeatures->get($key)?->state ?? 'unrecorded';
+            @endphp
             <li class="finding-status" data-state="{{ $state }}">{{ $terms['features'][$key][$bn ? 1 : 0] }} · {{ $states[$state][$bn ? 1 : 0] }}</li>
             @endforeach
         </ul>
@@ -189,8 +191,11 @@ $contactLink = match (true) {
         <div class="visit-item">@include('components.icon', ['name' => 'mail'])
             <div><strong>{{ $bn ? 'যোগাযোগ' : 'Contact' }}</strong>
                 <p>
-                    @if($contactLink)<a href="{{ $contactLink }}">{{ $contact }}</a>
-                    @else{{ $contact !== '' ? $contact : ($bn ? 'যোগাযোগের তথ্য প্রকাশিত হয়নি।' : 'No contact information has been published.') }}@endif
+                    @if($contactLink)
+                    <a href="{{ $contactLink }}">{{ $contact }}</a>
+                    @else
+                    {{ $contact !== '' ? $contact : ($bn ? 'যোগাযোগের তথ্য প্রকাশিত হয়নি।' : 'No contact information has been published.') }}
+                    @endif
                 </p>
             </div>
         </div>

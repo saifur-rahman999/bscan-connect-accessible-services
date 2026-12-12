@@ -28,7 +28,16 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             $draft = null;
         }
         $editing = $request->query('edit') === '1';
-        $description = $draft ? Crypt::decryptString($draft['description']) : '';
+        $description = '';
+        if ($draft) {
+            try {
+                $description = Crypt::decryptString($draft['description']);
+            } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+                $request->session()->forget('guided_draft');
+                $draft = null;
+                $expiredDraft = true;
+            }
+        }
         $proposal = $editing ? null : ($draft['proposal'] ?? null);
         $invalidDescription = false;
         if ($request->isMethod('post')) {
@@ -80,6 +89,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'require_all_access' => 'sometimes|accepted',
             'access_mode' => ['nullable', Rule::in(['required', 'preferred'])],
             'verified' => 'sometimes|accepted',
+            'sort' => ['nullable', Rule::in(['rating', 'verified', 'title'])],
             'needs' => 'array|max:10',
             'needs.*' => ['string', 'distinct', Rule::in(array_keys($terms['access_needs']))],
             'min_score' => 'nullable|integer|between:6,10',
@@ -118,11 +128,13 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         if (($filters['category'] ?? null) !== 'training') {
             unset($filters['topic']);
         }
-        $request->session()->put('filters',$filters);
+        $sort = $filters['sort'] ?? null;
+        unset($filters['sort']);
+        $request->session()->put('filters', $filters);
         if ($guided) {
             $request->session()->forget('guided_draft');
         }
-        return redirect('/'.$locale);
+        return redirect('/'.$locale.($sort ? '?'.http_build_query(['sort' => $sort]).'#services' : ''));
     });
     Route::post('/category', function (Request $request, string $locale) {
         $data = $request->validate([
@@ -251,7 +263,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $filters = $request->session()->get('filters', []);
         $requiredFeatures = $filters['required'] ?? [];
         $related = DB::table('public_offerings as p')->where('p.id', '!=', $id)
-            ->where('p.category', $item->category)
+            ->where('p.category', $item->category)->where('p.is_example', $item->is_example)
             ->orderByRaw('CASE WHEN p.area = ? THEN 0 ELSE 1 END', [$item->area]);
         if ($requiredFeatures) {
             $related->select('p.*')->selectSub(DB::table('findings as f')->selectRaw('COUNT(*)')

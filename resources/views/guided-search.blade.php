@@ -27,7 +27,7 @@
     <p class="notice" role="status">{{ $bn ? 'আগের অনুসন্ধানের সময় শেষ হয়েছে। নতুন করে কী সেবা চান লিখুন।' : 'Your previous search draft expired. Enter a new request to continue.' }}</p>
     @endif
     @if(!$proposal)
-    <form class="guided-form staff-form" method="post" action="/{{ $locale }}/guided-search">
+    <form class="guided-form staff-form" data-search-progress method="post" action="/{{ $locale }}/guided-search">
         @csrf
         @if($invalidDescription)
         <p class="errors" id="description-error" role="alert">{{ $bn ? 'কী সেবা খুঁজছেন তা ৪০০ অক্ষরের মধ্যে লিখুন।' : 'Describe the service you need in 400 characters or fewer.' }}</p>
@@ -40,6 +40,7 @@
             @include('components.voice-control', ['compactVoice' => false])
         </div>
         @include('components.voice-feedback')
+        @include('components.search-progress')
     </form>
     @else
     @if($description !== '')
@@ -49,7 +50,7 @@
         <a href="/{{ $locale }}/guided-search?edit=1">{{ $bn ? 'অনুসন্ধান পরিবর্তন করুন' : 'Edit my search' }}</a>
     </section>
     @endif
-    <form class="guided-form staff-form" method="post" action="/{{ $locale }}/search">
+    <form class="guided-form staff-form" data-search-progress method="post" action="/{{ $locale }}/search">
         @csrf
         <input type="hidden" name="guided" value="1">
         @if($errors->any())
@@ -106,6 +107,7 @@
             <button>{{ $bn ? 'মিল আছে এমন সেবা দেখুন' : 'View matching services' }} @include('components.icon', ['name' => 'arrow'])</button>
             <a href="/{{ $locale }}/guided-search?start=1">{{ $bn ? 'নতুন করে খুঁজুন' : 'Start over' }}</a>
         </div>
+        @include('components.search-progress')
     </form>
     @endif
 </div>

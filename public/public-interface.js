@@ -309,3 +309,9 @@ if (savedPage) {
     retry.addEventListener('click', refreshSaved);
     refreshSaved();
 }
+
+for (const form of document.querySelectorAll('[data-search-progress]')) {
+    const indicator = form.querySelector('[data-search-status]');
+    form.addEventListener('submit', () => { indicator.textContent = indicator.dataset.searchStatus; });
+    window.addEventListener('pageshow', () => { indicator.textContent = ''; });
+}
