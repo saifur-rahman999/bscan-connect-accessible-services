@@ -8,8 +8,14 @@
         @if($item->is_example)
         <span class="example-label">{{ $bn ? 'উদাহরণ তালিকা' : 'Example listing' }}</span>
         @endif
+        {{-- Show a mix of badge states on the fictional local catalogue. --}}
+        @if($item->is_example && app()->environment('local', 'testing') && ((int) $item->id % 8 !== 0))
+        <span class="verified example-verification" data-verification="example">
+            @include('components.icon', ['name' => 'shield']) <span>{{ $bn ? 'উদাহরণ' : 'Example' }} · <span lang="en">Verified by B-SCAN</span></span>
+        </span>
+        @endif
         @if(!$item->is_example)
-        <span class="verified" lang="en">@include('components.icon', ['name' => 'shield']) Verified by B-SCAN</span>
+        <span class="verified" lang="en" data-verification="official">@include('components.icon', ['name' => 'shield']) Verified by B-SCAN</span>
         @endif
     </div>
     <p class="assessment-meta">

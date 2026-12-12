@@ -17,7 +17,7 @@
         </ol>
         <h1>{{ $proposal ? ($bn ? 'অনুসন্ধানের তথ্য মিলিয়ে নিন' : 'Review your search') : ($bn ? 'কী সেবা খুঁজছেন?' : 'What service are you looking for?') }}</h1>
         @if($proposal)
-        <p>{{ $bn ? 'সেবার ধরন, এলাকা ও আবশ্যক সুবিধা দেখে প্রয়োজনে বদলে নিন।' : 'Check the service category and area, then choose any access features you must have.' }}</p>
+        <p>{{ $bn ? 'সেবার ধরন, এলাকা ও আবশ্যক সুবিধা দেখে প্রয়োজনে বদলে নিন।' : 'Check the service category and area, then review the access features before searching.' }}</p>
         @else
         <p>{{ $bn ? 'নিজের ভাষায় বলুন কী সেবা চান।' : 'Describe what you need in your own words.' }}</p>
         @endif
@@ -100,7 +100,7 @@
             </select>
         </details>
 
-        @include('components.access-checklist', ['idPrefix' => 'guided', 'currentFilters' => [], 'recommendations' => $proposal['features'], 'explicit' => $proposal['explicitFeatures'] ?? []])
+        @include('components.access-checklist', ['idPrefix' => 'guided', 'currentFilters' => ['required' => $proposal['requiredFeatures'] ?? []], 'recommendations' => $proposal['features'], 'explicit' => $proposal['explicitFeatures'] ?? []])
         @include('components.advanced-filters', ['idPrefix' => 'guided', 'currentFilters' => ['age' => $proposal['age'], 'needs' => $proposal['needs'] ?? []]])
 
         <div class="guided-actions">

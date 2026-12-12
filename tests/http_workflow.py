@@ -93,6 +93,58 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn('উজান ভবন, প্রভাত লেন ৪', source)
         self.assertIn('প্রভাত পাঠপ্যাভিলিয়নের বিপরীতে', source)
 
+    def test_required_access_phrases_and_lift(self):
+        visitor = Client()
+        examples = [
+            ("আমি রেস্টুরেন্টে যেতে চাই বনশ্রীতে র‍্যাম্প থাকতে হবে", "step-free", True),
+            ("বনশ্রীতে রেস্টুরেন্টে র‍্যাম্প ও লিফট থাকতে হবে", "accessible-lift", True),
+            ("I need a training centre with an accessible elevator.", "accessible-lift", True),
+            ("I need a restaurant in Banasree. I do not need a ramp.", "step-free", False),
+            ("বনশ্রীতে রেস্টুরেন্ট চাই, র‍্যাম্প থাকতে হবে না।", "step-free", False),
+            ("A restaurant in Banasree. A ramp would be nice.", "step-free", False),
+            ("A restaurant with a ramp if possible.", "step-free", False),
+        ]
+        for locale in ("en", "bn"):
+            for description, feature, selected in examples:
+                with self.subTest(locale=locale, description=description):
+                    path = f"/{locale}/guided-search"
+                    status, _, source = visitor.post(path, path, description=description)
+                    self.assertEqual(status, 200)
+                    checkbox = re.search(rf'<input id="guided-{feature}"[^>]+>', source)[0]
+                    self.assertEqual("checked" in checkbox, selected)
+                    self.assertRegex(source, r'name="access_mode" value="required" checked')
+
+        source = visitor.post("/en/guided-search", "/en/guided-search",
+                              description=examples[0][0])[2]
+        self.assertIn('Required in your search', source)
+        # A review submission with the option unchecked stays unchecked after a validation error.
+        source = visitor.post("/en/search", "/en/guided-search", guided="1", use_access_checklist=1,
+                              category="", access_mode="required")[2]
+        self.assertNotIn("checked", re.search(r'<input id="guided-step-free"[^>]+>', source)[0])
+        source = visitor.post("/en/search", "/en", area="Mirpur", use_access_checklist=1,
+                              access_mode="required", **{"access_features[]": "accessible-lift"})[2]
+        self.assertIn("Computer skills course", source)
+        self.assertIn("East Branch", source)
+        self.assertNotIn("West Branch", source)
+        self.assertIn("Accessible lift", visitor.open("/en/services/1")[2])
+        self.assertIn("প্রবেশগম্য লিফট", visitor.open("/bn/services/1")[2])
+
+    def test_local_example_verification_coverage(self):
+        visitor = Client()
+        total = verified = 0
+        for page in range(1, 8):
+            source = visitor.open(f"/en?page={page}")[2]
+            self.assertNotIn('data-verification="official"', source)
+            total += source.count('class="result-card"')
+            verified += source.count('data-verification="example"')
+        self.assertEqual(total, 131)
+        self.assertGreaterEqual(verified * 100, total * 70)
+        self.assertLess(verified, total)
+        print(f"Example verification badge coverage: {verified}/{total}")
+        # A sample badge never qualifies a service for the genuine verification filter.
+        source = visitor.post("/en/search", "/en", verified="1")[2]
+        self.assertIn("No published services match these choices.", source)
+
     def test_guided_search_and_age_eligibility(self):
         visitor = Client()
         description = "আমি আমার ৬ বছরের অন্ধ মেয়েকে স্কুলে ভর্তি করাতে চাই। Private child name."
@@ -314,7 +366,8 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("4.5 / 5", source)
         self.assertIn("Example listing", source)
-        self.assertNotIn("Verified by B-SCAN", source)
+        self.assertIn('data-verification="example"', source)
+        self.assertNotIn('data-verification="official"', source)
         self.assertIn("Location Accessibility Rating", source)
         self.assertIn("document editing and online forms", source)
         self.assertNotIn("(demo)", source)

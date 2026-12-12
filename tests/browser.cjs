@@ -111,6 +111,26 @@ async function checkGuidedSearch(browser) {
     await page.getByRole('button', { name: 'Continue' }).click();
     assert.equal(await page.getByRole('combobox', { name: 'Service category' }).inputValue(), 'health');
     assert.equal(await page.locator('[name="area"]').inputValue(), 'মিরপুর');
+
+    await page.setViewportSize({ width: 1080, height: 900 });
+    await page.goto(origin + '/en/guided-search?start=1');
+    await page.getByLabel('What do you need?').fill('আমি রেস্টুরেন্টে যেতে চাই বনশ্রীতে র‍্যাম্প থাকতে হবে');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    const access = page.locator('#guided-step-free');
+    assert.equal(await access.isChecked(), true);
+    assert.equal(await page.locator('input[name="access_mode"][value="required"]').isChecked(), true);
+    assert.equal(await page.getByRole('checkbox', { name: 'Accessible lift', exact: true }).count(), 1);
+    await access.scrollIntoViewIfNeeded();
+    await screenshot(page, 'guided-bangla-ramp-required');
+    await access.uncheck();
+    assert.equal(await access.isChecked(), false);
+    await access.check();
+    await page.getByRole('button', { name: 'View matching services' }).click();
+    await page.locator('.result-card').first().waitFor();
+    for (const card of await page.locator('.result-card').all()) {
+        assert.match(await card.innerText(), /Step-free route to the service/);
+    }
+
     await page.close();
 
     const noSpeech = await browser.newPage();

@@ -31,7 +31,8 @@ final class GuidedSearch
     ];
 
     private const FEATURES = [
-        'step-free' => ['step free', 'ramp', 'wheelchair access', 'হুইলচেয়ার র‍্যাম্প', 'র‍্যাম্প', 'র‌্যাম্প', 'র্যাম্প', 'ধাপবিহীন পথ', 'ধাপবিহীন প্রবেশপথ'],
+        'step-free' => ['step free', 'ramp', 'ramps', 'wheelchair access', 'হুইলচেয়ার র‍্যাম্প', 'র‍্যাম্প', 'র‌্যাম্প', 'র্যাম্প', 'ধাপবিহীন পথ', 'ধাপবিহীন প্রবেশপথ'],
+        'accessible-lift' => ['lift', 'lifts', 'elevator', 'elevators', 'accessible elevator', 'wheelchair accessible lift', 'wheelchair accessible elevator', 'লিফট', 'লিফ্ট', 'এলিভেটর'],
         'toilet' => ['accessible washroom', 'wheelchair accessible toilet', 'প্রবেশযোগ্য টয়লেট', 'প্রবেশগম্য টয়লেট', 'অ্যাক্সেসিবল টয়লেট'],
         'text-contact' => ['text contact', 'written communication', 'লিখিত যোগাযোগ'],
         'interpretation' => ['sign language', 'sign interpreter', 'ইশারা ভাষা', 'সংকেত ভাষা'],
@@ -100,9 +101,51 @@ final class GuidedSearch
             'age' => self::age($text),
             'features' => array_unique($features),
             'explicitFeatures' => $explicitFeatures,
+            'requiredFeatures' => self::requiredFeatures($description, $terms['features'], $explicitFeatures),
             'needs' => $needs,
             'categories' => $categories,
         ];
+    }
+
+    private static function requiredFeatures(string $description, array $labels, array $mentioned): array
+    {
+        if (!$mentioned) {
+            return [];
+        }
+        $patterns = [];
+        foreach ($mentioned as $key) {
+            $aliases = array_unique(array_map(SearchText::normalize(...), [...$labels[$key], ...(self::FEATURES[$key] ?? [])]));
+            $variants = [];
+            foreach ($aliases as $alias) {
+                $variants[] = preg_quote($alias, '~').(preg_match('/\p{Bengali}$/u', $alias)
+                    ? '(?:ে|তে|টি|টা|য়ের|ের|র)?' : '(?:s)?');
+            }
+            $patterns[$key] = '(?:'.implode('|', $variants).')';
+        }
+        $conjunction = ' (?:and|ও|এবং|আর) ';
+        $feature = '(?:'.implode('|', $patterns).')';
+        $precedingList = '(?:'.$feature.$conjunction.'){0,3}';
+        $followingList = '(?:'.$conjunction.$feature.'){0,3}';
+        $before = '(?:need|needs|require|requires|must have|must include|with|have to have|has to have|দরকার|প্রয়োজন|প্রয়োজন|লাগবে)(?: an?| the)? ';
+        $after = ' (?:is required|are required|is necessary|must be available|must be provided|must be present|আছে এমন|থাকতে হবে|থাকা চাই|থাকা দরকার|থাকা প্রয়োজন|থাকা প্রয়োজন|দরকার|প্রয়োজন|প্রয়োজন|লাগবে|চাই)(?! (?:না|নেই|নয়|নয়|not)(?: |$))';
+        $negated = '(?:do not|don t|does not|doesn t|not|no|without|না|নেই) (?:an? |the )?';
+        $clauses = preg_split('/[.!?।;\r\n]+/u', $description);
+        $required = [];
+        foreach ($patterns as $key => $pattern) {
+            foreach ($clauses as $clause) {
+                $text = SearchText::normalize($clause);
+                if (preg_match('~(?:^| )'.$negated.'(?:'.$before.')?'.$pattern.'(?: |$)~u', $text)
+                    || preg_match('~(?:^| )'.$pattern.' (?:if possible|is optional|ঐচ্ছিক|হলে ভালো|থাকলে ভালো)(?: |$)~u', $text)) {
+                    continue;
+                }
+                if (preg_match('~(?:^| )'.$before.$precedingList.$pattern.'(?: |$)~u', $text)
+                    || preg_match('~(?:^| )'.$pattern.$followingList.$after.'(?: |$)~u', $text)) {
+                    $required[] = $key;
+                    break;
+                }
+            }
+        }
+        return $required;
     }
 
     private static function matches(string $text, array $labels, array $aliases): array
