@@ -1,5 +1,5 @@
 @if($errors->any())
-<div class="errors account-errors" role="alert">
+<div class="errors account-errors" role="alert" tabindex="-1" data-account-errors>
     <strong>{{ $copy['fixed_fields'] }}</strong>
     <ul>
         @foreach($errors->messages() as $fieldName => $messages)

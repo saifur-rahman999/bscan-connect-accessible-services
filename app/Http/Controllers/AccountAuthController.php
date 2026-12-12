@@ -32,7 +32,7 @@ final class AccountAuthController
         $staff = $data['identity'] === 'staff';
         $guard = Auth::guard($staff ? 'web' : 'member');
         $email = $staff ? $data['email'] : mb_strtolower($data['email']);
-        if (!$guard->attempt(['email' => $email, 'password' => $data['password']])) {
+        if ((!$staff && !self::supportedPassword($data['password'])) || !$guard->attempt(['email' => $email, 'password' => $data['password']])) {
             throw ValidationException::withMessages(['email' => $copy['bad_login']]);
         }
         Auth::guard($staff ? 'member' : 'web')->logout();
@@ -190,8 +190,27 @@ final class AccountAuthController
         }];
     }
 
+    public static function currentPasswordRules(array $copy): array
+    {
+        return ['bail', 'required', 'string', function ($attribute, $value, $fail) use ($copy) {
+            if (!self::supportedPassword($value)) {
+                $fail($copy['bad_password']);
+            }
+        }, 'current_password:member'];
+    }
+
+    private static function supportedPassword(string $value): bool
+    {
+        return strlen($value) <= 72 && !str_contains($value, "\0");
+    }
+
     public static function passwordMessages(array $copy): array
     {
-        return ['password.confirmed' => $copy['password_mismatch'], 'password.*' => $copy['password_length']];
+        return [
+            'password.confirmed' => $copy['password_mismatch'],
+            'password.required' => $copy['password_length'],
+            'password.min' => $copy['password_length'],
+            'password.string' => $copy['password_length'],
+        ];
     }
 }

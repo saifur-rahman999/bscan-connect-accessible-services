@@ -71,3 +71,6 @@ if (document.body.hasAttribute('data-private-account')) {
         if (event.persisted) location.reload();
     });
 }
+
+const errors = document.querySelector('[data-account-errors]');
+if (errors) errors.focus();

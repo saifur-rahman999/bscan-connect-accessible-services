@@ -27,7 +27,7 @@ final class MemberSettingsController
         $copy = trans('accounts', [], $locale);
         $request->session()->flash('settings_form', 'password');
         $data = $request->validate([
-            'current_password' => 'required|string|max:1024|current_password:member',
+            'current_password' => AccountAuthController::currentPasswordRules($copy),
             'password' => AccountAuthController::passwordRules($copy),
         ], AccountAuthController::passwordMessages($copy) + ['current_password.*' => $copy['bad_password']]);
         $member = $request->user('member');
@@ -50,7 +50,7 @@ final class MemberSettingsController
         $request->session()->flash('settings_form', 'email');
         $data = $request->validate([
             'email' => 'required|email|max:254',
-            'current_password' => 'required|string|max:1024|current_password:member',
+            'current_password' => AccountAuthController::currentPasswordRules($copy),
         ], ['email.*' => $copy['invalid_email'], 'current_password.*' => $copy['bad_password']]);
         $email = mb_strtolower($data['email']);
         $member = $request->user('member');

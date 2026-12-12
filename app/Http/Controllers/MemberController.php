@@ -187,8 +187,9 @@ final class MemberController
 
     public function delete(Request $request, string $locale)
     {
-        $passwordMessage = trans('accounts.bad_password', [], $locale);
-        $request->validate(['password' => 'required|string|max:1024|current_password:member'], ['password.*' => $passwordMessage]);
+        $copy = trans('accounts', [], $locale);
+        $passwordMessage = $copy['bad_password'];
+        $request->validate(['password' => AccountAuthController::currentPasswordRules($copy)], ['password.*' => $passwordMessage]);
         $member = $request->user('member');
         DB::transaction(function () use ($member, $passwordMessage) {
             $current = $member->newQuery()->lockForUpdate()->findOrFail($member->id);
