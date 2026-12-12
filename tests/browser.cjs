@@ -143,7 +143,15 @@ async function run() {
         assert.equal(await preferencesPage.locator('html').getAttribute('data-contrast'), '');
         await preferencesPage.setViewportSize({ width: 320, height: 900 });
         assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await preferencesPage.goto(origin + '/en/services/1');
+        await preferencesPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+        await preferencesPage.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
+        await preferencesPage.goto(origin + '/en/services/1?map=1#visit');
+        await preferencesPage.getByRole('button', { name: 'Share service', exact: true }).click();
+        await preferencesPage.getByText('Service link copied.', { exact: true }).waitFor();
+        assert.equal(await preferencesPage.evaluate(() => navigator.clipboard.readText()), origin + '/en/services/1');
+        await preferencesPage.getByRole('button', { name: 'Copy address', exact: true }).click();
+        await preferencesPage.getByText('Address copied.', { exact: true }).waitFor();
+        assert.match(await preferencesPage.evaluate(() => navigator.clipboard.readText()), /MP-E12/);
         await preferencesPage.getByRole('button', { name: 'Save service', exact: true }).click();
         assert.equal(await preferencesPage.getByRole('button', { name: 'Save service', exact: true }).getAttribute('aria-pressed'), 'true');
         await preferencesPage.getByRole('link', { name: 'Saved services', exact: true }).click();
@@ -151,6 +159,17 @@ async function run() {
         await preferencesPage.getByRole('button', { name: /^Remove saved service/ }).click();
         await preferencesPage.getByText('You have no saved services in this browser.').waitFor();
         await preferencesPage.close();
+
+        const noScript = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 768, height: 900 } });
+        await noScript.goto(origin + '/bn/guided-search');
+        await noScript.locator('#description').fill('আমি রেস্টুরেন্টে যেতে চাই বনশ্রীতে।');
+        await noScript.getByRole('button', { name: 'এগিয়ে যান' }).click();
+        assert.equal(await noScript.locator('#guided-subcategory').inputValue(), 'cafe');
+        assert.equal(await noScript.locator('[name="area"]').inputValue(), 'বনশ্রী');
+        await noScript.getByRole('button', { name: 'মিল আছে এমন সেবা দেখুন' }).click();
+        assert(await noScript.locator('.result-card').count() > 0);
+        await screenshot(noScript, 'bangla-results-tablet');
+        await noScript.close();
 
         const visitor = await browser.newPage({ viewport: { width: 320, height: 880 } });
         const home = await visitor.goto(origin + '/');

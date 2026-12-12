@@ -321,8 +321,13 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("www.google.com/maps/search", source)
         self.assertEqual(visitor.open("/en/directory/organization/1")[0], 200)
         self.assertNotIn("West Branch", visitor.open("/en/directory/place/1")[2])
+        status, _, source = visitor.post("/en/services/1/correction", "/en/services/1", report="", reply_contact="keep-on-error@example.test")
+        self.assertEqual(status, 200)
+        self.assertIn("Describe what needs to change.", source)
+        self.assertIn("keep-on-error@example.test", source)
+        self.assertIn('id="report-error"', source)
         status, _, source = visitor.post(
-            "/en/services/1/correction", "/en/services/1",
+            "/en/services/1/correction", "/en/services/1", report_type="address",
             report="Fixture issue", reply_contact="private-reply@example.test",
         )
         self.assertEqual(status, 200)
@@ -385,7 +390,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertIn("Assessment approved", source)
         source = visitor.open("/en/services/1")[2]
         self.assertIn("3.5 / 5", source)
-        self.assertIn("Initial rating from form review", source)
+        self.assertIn("Example form review", source)
         self.assertNotIn("private-form@example.test", source)
         self.assertIn("No published services match", visitor.open("/en")[2])
         self.assertIn("newer assessment", reviewer.post("/staff/audit", "/staff/audit?place=1", **audit_fields)[2])
