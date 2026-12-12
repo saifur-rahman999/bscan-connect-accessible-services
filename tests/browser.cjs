@@ -12,6 +12,17 @@ async function screenshot(page, name) {
     await page.screenshot({ path: join(destination, name + '.png'), animations: 'disabled' });
 }
 
+async function checkReflow(page, label) {
+    const overflow = await page.evaluate(() => {
+        if (document.documentElement.scrollWidth <= innerWidth) return [];
+        return [...document.querySelectorAll('body *')].filter((element) => {
+            const bounds = element.getBoundingClientRect();
+            return bounds.width > 0 && (bounds.right > innerWidth + 1 || bounds.left < -1);
+        }).slice(0, 12).map(element => element.tagName + ' ' + element.className);
+    });
+    assert.deepEqual(overflow, [], label);
+}
+
 async function scan(page, label) {
     await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => {
@@ -137,12 +148,13 @@ async function run() {
         await preferencesPage.getByLabel('Reduce motion').check();
         await preferencesPage.getByLabel('Underline links').check();
         assert.equal(await preferencesPage.locator('#text-size-value').innerText(), '200%');
-        assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await screenshot(preferencesPage, 'english-large-text-desktop');
+        await checkReflow(preferencesPage, 'English 200% text on desktop');
         await preferencesPage.keyboard.press('Escape');
         await preferencesPage.getByRole('link', { name: 'বাংলা', exact: true }).click();
         assert.equal(await preferencesPage.locator('html').getAttribute('data-contrast'), '');
         await preferencesPage.setViewportSize({ width: 320, height: 900 });
-        assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await checkReflow(preferencesPage, 'Bangla 200% text at 320 pixels');
         await preferencesPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
         await preferencesPage.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
         await preferencesPage.goto(origin + '/en/services/1?map=1#visit');

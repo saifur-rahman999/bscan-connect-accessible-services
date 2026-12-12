@@ -643,3 +643,20 @@ html[data-motion] *, html[data-motion] *::before, html[data-motion] *::after {
 }
 .search-progress:not(:empty) { margin-top: .65rem; }
 .name-search-hint { margin-top: -.5rem; margin-bottom: var(--space-3); }
+
+html[data-large-text] .container { width: calc(100% - min(3rem, 8vw)); }
+html[data-large-text] .header-inner { flex-wrap: wrap; gap: .3rem .7rem; }
+html[data-large-text] .brand { min-width: 0; max-width: 100%; }
+html[data-large-text] .site-nav { order: 4; flex: 0 1 100%; margin-inline-start: 0; }
+html[data-large-text] .preferences { position: static; }
+html[data-large-text] .preferences-panel { inset-inline-end: 0; width: min(20rem, 100%); }
+html[data-large-text] :is(.hero, .directory-grid, .results-list, .service-hero, .service-grid) {
+    grid-template-columns: minmax(0, 1fr);
+}
+html[data-large-text] .hero-content { border-radius: 22px 22px 0 0; }
+html[data-large-text] .hero-media { aspect-ratio: 2; min-height: 0; border-radius: 0 0 22px 22px; }
+html[data-large-text] .search-row { flex-wrap: wrap; }
+html[data-large-text] :is(.search-control, .search-row button[type=submit]) { flex-basis: 100%; white-space: normal; }
+html[data-large-text] .category-grid { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
+html[data-large-text] .score { white-space: normal; }
+html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min-width: 0; max-width: 100%; }

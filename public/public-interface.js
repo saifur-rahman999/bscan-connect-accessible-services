@@ -33,6 +33,7 @@ if (preferencePanel) {
 
     function showPreferences() {
         page.style.fontSize = preferences.size === 0 ? '' : sizes[preferences.size] + '%';
+        page.toggleAttribute('data-large-text', sizes[preferences.size] >= 150);
         displayControls.querySelector('output').value = sizes[preferences.size] + '%';
         for (const name of toggleNames) {
             const enabled = preferences[name] === true;
