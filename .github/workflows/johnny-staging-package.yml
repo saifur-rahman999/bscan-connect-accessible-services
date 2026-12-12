@@ -1,0 +1,72 @@
+name: Johnny staging package
+on:
+  push:
+    branches: [deployment/johnny-staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-root
+          MARIADB_DATABASE: bscan
+          MARIADB_USER: bscan
+          MARIADB_PASSWORD: fixture-password
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, pdo_mysql, zip
+          coverage: none
+      - name: Build the release ZIP
+        working-directory: ${{ runner.temp }}
+        env:
+          BSCAN_CHECKOUT: ${{ github.workspace }}
+        run: |
+          mkdir bscan
+          git -C "$BSCAN_CHECKOUT" archive HEAD app artisan bootstrap composer.json composer.lock config database lang public resources routes storage | tar -x -C bscan
+          cp "$BSCAN_CHECKOUT/deploy/johnny/staging.env.example" bscan/johnny.env.example
+          cp "$BSCAN_CHECKOUT/deploy/johnny/README.md" bscan/JOHNNY.md
+          composer --working-dir=bscan install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          zip -qr B-SCAN-Connect-Johnny.zip bscan
+      - name: Check the extracted package on MariaDB
+        working-directory: ${{ runner.temp }}
+        run: |
+          unzip -q B-SCAN-Connect-Johnny.zip -d verify
+          cd verify/bscan
+          test ! -e .env
+          test -f public/.htaccess
+          test -f vendor/autoload.php
+          cp johnny.env.example .env
+          export DB_HOST=127.0.0.1 DB_DATABASE=bscan DB_USERNAME=bscan DB_PASSWORD=fixture-password
+          php artisan key:generate --force
+          php artisan env --no-ansi | grep -F '[production]'
+          php artisan migrate --force
+          php artisan demo:seed --env=local
+          (cd public && exec php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/up -o /dev/null
+          curl -fsS http://127.0.0.1:8000/en -o "$RUNNER_TEMP/johnny-en.html"
+          curl -fsS http://127.0.0.1:8000/bn -o "$RUNNER_TEMP/johnny-bn.html"
+          grep -Fq 'Computer skills course' "$RUNNER_TEMP/johnny-en.html"
+          grep -Fq 'কম্পিউটার প্রশিক্ষণ' "$RUNNER_TEMP/johnny-bn.html"
+          for path in .env composer.json; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000/$path")" = 404
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/B-SCAN-Connect-Johnny.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
