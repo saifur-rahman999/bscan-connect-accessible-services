@@ -180,7 +180,9 @@ async function run() {
         await visitor.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Plan your visit' }).click();
         await visitor.waitForURL('**/services/1#visit');
         assert.equal(await visitor.locator(':focus').getAttribute('id'), 'visit');
-        assert.match(await visitor.getByRole('link', { name: 'Find this address on Google Maps' }).getAttribute('href'), /^https:\/\/www.google.com\/maps\/search/);
+        assert.match(await visitor.locator('#visit address').innerText(), /Plot MP-E12.*Mirpur Section 10/);
+        assert.match(await visitor.getByRole('link', { name: 'Find this area on Google Maps' }).getAttribute('href'), /^https:\/\/www.google.com\/maps\/search/);
+        assert.equal(await visitor.getByRole('link', { name: 'Get directions in Google Maps' }).count(), 0);
         await visitor.getByText('Report a change', { exact: true }).click();
         await visitor.getByLabel('What changed?').fill('Fixture report about the entrance.');
         await visitor.getByLabel('Reply contact (optional)').fill('tester@example.test');

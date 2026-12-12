@@ -181,7 +181,9 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
     });
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
         $item = DB::table('public_offerings as p')->join('offerings as o', 'o.id', '=', 'p.id')
-            ->where('p.id', $id)->select('p.*', 'o.place_id', 'o.organization_id', 'o.min_age', 'o.max_age')->first();
+            ->join('places as location', 'location.id', '=', 'o.place_id')
+            ->where('p.id', $id)->select('p.*', 'o.place_id', 'o.organization_id', 'o.min_age', 'o.max_age',
+                'location.address_bn', 'location.landmark_bn', 'location.entrance_bn')->first();
         abort_unless($item, 404);
         $features=$item->assessment_id ? DB::table('findings')->where('assessment_id',$item->assessment_id)->where('offering_id',$id)->get() : [];
         return response()->view('detail',['terms'=>Catalogue::terms(),'item'=>$item,'detailId'=>$id,'showMap'=>$request->boolean('map'),'features'=>$features,'locale'=>$locale])->header('Cache-Control','private, no-store');
