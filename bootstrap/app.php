@@ -3,6 +3,8 @@ use Illuminate\Foundation\Application;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(web: __DIR__.'/../routes/web.php', commands: __DIR__.'/../routes/console.php', health: '/up')
     ->withMiddleware(function ($middleware) {
+        $middleware->trustProxies(at: '*', headers: Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->append(App\Http\Middleware\StagingAccess::class);
         $middleware->prependToPriorityList(
             Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             App\Http\Middleware\MemberSession::class,
