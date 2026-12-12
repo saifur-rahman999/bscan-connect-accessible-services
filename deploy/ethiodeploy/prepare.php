@@ -8,17 +8,22 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if (!$app->isProduction() || DB::getDriverName() !== 'mysql' || !config('app.key')
+$driver = DB::getDriverName();
+if (!$app->isProduction() || !in_array($driver, ['mysql', 'pgsql'], true) || !config('app.key')
     || !str_starts_with(config('app.url'), 'https://')
     || strlen((string) config('staging.tester_password')) < 16) {
-    fwrite(STDERR, "Set up production HTTPS, the MySQL add-on, the app key, and a tester password before deploying.\n");
+    fwrite(STDERR, "Set up HTTPS, a persistent SQL add-on, the app key, and a tester password before deploying.\n");
     exit(1);
 }
 
 try {
     $connection = DB::connection();
     $lock = 'bscan_staging_'.sha1($connection->getDatabaseName());
-    $acquired = $connection->selectOne('SELECT GET_LOCK(?, 20) AS acquired', [$lock]);
+    [$acquireLock, $releaseLock] = $driver === 'pgsql'
+        ? ['SELECT CASE WHEN pg_try_advisory_lock(hashtext(?)) THEN 1 ELSE 0 END AS acquired',
+            'SELECT pg_advisory_unlock(hashtext(?))']
+        : ['SELECT GET_LOCK(?, 20) AS acquired', 'SELECT RELEASE_LOCK(?)'];
+    $acquired = $connection->selectOne($acquireLock, [$lock]);
     if ((int) $acquired->acquired !== 1) {
         throw new RuntimeException('Could not lock the staging database for deployment.');
     }
@@ -32,7 +37,7 @@ try {
             (require database_path('demo.php'))();
         }
     } finally {
-        $connection->selectOne('SELECT RELEASE_LOCK(?)', [$lock]);
+        $connection->selectOne($releaseLock, [$lock]);
     }
 } catch (Throwable $exception) {
     report($exception);

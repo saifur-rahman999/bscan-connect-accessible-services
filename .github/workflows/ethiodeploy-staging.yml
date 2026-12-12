@@ -7,25 +7,39 @@ permissions:
   contents: read
 
 jobs:
-  mysql:
+  database:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - driver: mysql
+            image: mysql:8.4
+            port: 3306
+            health: mysqladmin ping -h 127.0.0.1
+          - driver: pgsql
+            image: postgres:16
+            port: 5432
+            health: pg_isready -h 127.0.0.1 -U bscan -d bscan
     services:
       database:
-        image: mysql:8.4
+        image: ${{ matrix.image }}
         env:
           MYSQL_ROOT_PASSWORD: fixture-root
           MYSQL_DATABASE: bscan
           MYSQL_USER: bscan
           MYSQL_PASSWORD: fixture-password
+          POSTGRES_DB: bscan
+          POSTGRES_USER: bscan
+          POSTGRES_PASSWORD: fixture-password
         ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+          - ${{ matrix.port }}:${{ matrix.port }}
+        options: --health-cmd="${{ matrix.health }}" --health-interval=5s --health-timeout=5s --health-retries=20
     env:
       APP_ENV: production
       APP_DEBUG: 'false'
       APP_URL: https://bscan.example.test
-      DB_CONNECTION: mysql
-      DB_URL: mysql://bscan:fixture-password@127.0.0.1:3306/bscan
+      DB_CONNECTION: ${{ matrix.driver }}
+      DB_URL: ${{ matrix.driver }}://bscan:fixture-password@127.0.0.1:${{ matrix.port }}/bscan
       BSCAN_TESTER_PASSWORD: fixture-only-tester-password
       SESSION_DRIVER: database
       SESSION_SECURE_COOKIE: 'true'
@@ -37,10 +51,10 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: intl, mbstring, pdo_mysql, zip
+          extensions: intl, mbstring, pdo_mysql, pdo_pgsql, zip
           coverage: none
       - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-      - name: Prepare MySQL and exercise the tester gateway
+      - name: Prepare the database and exercise the tester gateway
         run: |
           APP_KEY=$(php artisan key:generate --show --no-ansi)
           export APP_KEY
@@ -60,3 +74,5 @@ jobs:
           grep -Fq 'https://127.0.0.1:8000' "$RUNNER_TEMP/bscan-en.html"
           curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/bn" -o "$RUNNER_TEMP/bscan-bn.html"
           grep -Fq 'কম্পিউটার প্রশিক্ষণ' "$RUNNER_TEMP/bscan-bn.html"
+          curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en?sort=verified" -o /dev/null
+          curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en/services/2" -o /dev/null

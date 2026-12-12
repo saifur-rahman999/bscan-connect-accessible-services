@@ -5,8 +5,8 @@ branch. Use the private GitHub repository and grant the EthioDeploy GitHub
 App access only to that repository. The project branch serves the staging
 site. It does not use a separate branch preview.
 
-Before starting the app, attach the free MySQL add-on and keep its injected
-`DB_CONNECTION=mysql` and `DB_URL`. Use a new database for the fictional
+Before starting the app, attach the free MySQL or PostgreSQL add-on and keep
+its injected `DB_CONNECTION` and `DB_URL`. Use a new database for the fictional
 catalogue. Set the health check path to `/up` and the Start command to
 `php deploy/ethiodeploy/prepare.php && ethiodeploy-start`. Keep the default
 Laravel build. The startup script runs pending migrations and seeds the
