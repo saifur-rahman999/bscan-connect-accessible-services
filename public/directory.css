@@ -295,7 +295,13 @@ fieldset { min-inline-size: 0; }
 .pagination [rel="prev"] { grid-column: 1; justify-self: end; }
 .pagination [aria-current] { grid-column: 2; text-align: center; font-weight: 650; }
 .pagination [rel="next"] { grid-column: 3; justify-self: start; }
-.pagination a { white-space: normal; text-align: center; }
+.pagination a {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: min(1rem, 3vw);
+    white-space: normal;
+    text-align: center;
+}
 @media (max-width: 38em) {
     .pagination { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pagination [aria-current] { grid-area: 1 / 1 / 2 / -1; }
@@ -449,10 +455,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { border-radius: 6p
     box-shadow: var(--shadow);
     padding: var(--space-4);
 }
+.preferences:not([open]) > .preferences-panel { display: none; }
 .preferences-panel fieldset { padding: 0; border: 0; margin: 0 0 .5rem; }
 .preferences-panel legend { font-weight: 700; }
 .preferences-size { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding-block: .3rem; }
-.preferences-size output { min-width: 3.8rem; text-align: center; }
+.preferences-size output { min-width: min(3.8rem, 100%); text-align: center; }
 button:disabled { opacity: .68; cursor: default; }
 
 .quick-search { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: var(--space-3); }
@@ -693,7 +700,7 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
 }
 .account-nav { flex-shrink: 0; max-width: 100%; }
 .account-nav form { margin: 0; }
-.account-nav a, .account-nav button { white-space: normal; }
+.account-nav a, .account-nav button { min-width: 0; max-width: 100%; white-space: normal; text-align: center; }
 .account-nav .primary { color: #fff; background: var(--pine); }
 .account-nav .primary:hover { background: var(--dark); }
 .account-links { gap: .35rem 1rem; margin-block: .55rem; }
