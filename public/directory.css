@@ -881,3 +881,16 @@ html[data-large-text] :is(.account-workspace, .auth-registration, .account-servi
 html[data-large-text] .account-sidebar { display: none; }
 html[data-large-text] .auth-registration .auth-panel { grid-row: 1; border-radius: var(--curve) var(--curve) 0 0; }
 html[data-large-text] .auth-benefits { border-radius: 0 0 var(--curve) var(--curve); }
+
+.review-rating-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.staff-form .review-rating-options label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    align-items: center;
+    min-height: 44px;
+    padding: .3rem .5rem;
+    border-radius: 7px;
+}
+.review-rating-options label:has(input:checked) { background: var(--ice); }
+.review-rating-options label .icon { color: var(--warn-text); }

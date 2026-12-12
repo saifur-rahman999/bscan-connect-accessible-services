@@ -53,7 +53,7 @@ return [
     'recommendation_start' => 'Choose your accessibility preferences to see recommendations here.',
     'matched_features' => ':matched of :total selected features confirmed',
     'saved' => 'Saved services',
-    'nothing_saved' => 'You have no published services in your saved list.',
+    'nothing_saved' => 'You haven’t saved any services yet.',
     'save' => 'Save to account',
     'unsave' => 'Remove from saved services',
     'save_notice' => 'Service saved to your account.',
@@ -167,4 +167,7 @@ return [
     'deleted' => 'Your account was deleted.',
     'community_identity' => 'Published reviews are anonymous.',
     'saved_state' => 'Saved to your account',
+    'saved_count' => 'Saved services: :count',
+    'bookmark_help' => 'Use the bookmark button on a service to find it here later.',
+    'rating_option' => ':score out of 5',
 ];

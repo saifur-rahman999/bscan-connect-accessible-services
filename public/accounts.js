@@ -65,3 +65,9 @@ if (location.hash) {
         location.replace(location.pathname + '/' + section);
     }
 }
+
+if (document.body.hasAttribute('data-private-account')) {
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) location.reload();
+    });
+}

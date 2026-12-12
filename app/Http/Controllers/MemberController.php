@@ -34,6 +34,7 @@ final class MemberController
             $data['terms'] = Catalogue::terms();
         }
         if ($accountPage === 'saved') {
+            $data['savedCount'] = $saved->count();
             $sort = $request->query('sort');
             if ($sort === 'title') {
                 $saved->orderByRaw($locale === 'bn' ? 'COALESCE(p.title_bn, p.title)' : 'p.title');
@@ -113,6 +114,7 @@ final class MemberController
         $areas = $this->areas();
         $knownAreas = array_merge(...array_map(fn ($group) => array_column($group['areas'], 1), $areas->groups));
         $data = $request->validate([
+            'clear' => 'sometimes|accepted',
             'area' => ['nullable', 'string', Rule::in($knownAreas)],
             'features' => 'nullable|array|max:20',
             'features.*' => ['required', 'string', 'distinct', Rule::in(array_keys($terms['features']))],

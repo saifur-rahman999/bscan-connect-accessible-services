@@ -1,7 +1,8 @@
+@if($accountPage === 'saved')<p>{{ trans('accounts.saved_count', ['count' => $savedCount], $locale) }}</p>@endif
 @if($saved->isEmpty())
 <div class="content-panel account-empty">
     @include('components.icon', ['name' => 'bookmark'])
-    <div><p>{{ $copy['nothing_saved'] }}</p><a href="/{{ $locale }}#services">{{ $copy['explore'] }}</a></div>
+    <div><p><strong>{{ $copy['nothing_saved'] }}</strong></p><p>{{ $copy['bookmark_help'] }}</p><a href="/{{ $locale }}#services">{{ $copy['explore'] }}</a></div>
 </div>
 @else
 @if($accountPage === 'saved')

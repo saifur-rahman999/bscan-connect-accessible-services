@@ -24,7 +24,7 @@ $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
     <script src="/accounts.js" defer></script>
     @stack('scripts')
 </head>
-<body>
+<body @if($memberAccount) data-private-account @endif>
 <a class="skip" href="#main">{{ $bn ? 'মূল অংশে যান' : 'Skip to content' }}</a>
 <header class="site-header">
     <div class="container header-inner">

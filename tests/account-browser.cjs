@@ -102,7 +102,7 @@ async function run() {
         await page.getByRole('button', { name: 'Send report' }).click();
         await page.getByText('Your report was received.').waitFor();
         await page.locator('#community-reviews summary').click();
-        await page.locator('#community-rating').selectOption('4');
+        await page.locator('#community-rating-4').check();
         await page.locator('#community-body').fill('The entrance was easy to find and the team answered by text.');
         await page.locator('input[name=experience]').check();
         await page.locator('#community-reviews').scrollIntoViewIfNeeded();
@@ -157,7 +157,7 @@ async function run() {
         ]);
         await page.goto(origin + '/en/services/1#community-reviews');
         await page.locator('#community-reviews summary').click();
-        await page.locator('#community-rating').scrollIntoViewIfNeeded();
+        await page.locator('#community-rating-1').scrollIntoViewIfNeeded();
         await capture(page, 'mobile', '38-review-form');
         await page.setViewportSize({ width: 320, height: 850 });
         await capture(page, 'accessibility', '41-english-320', '/en/account');
