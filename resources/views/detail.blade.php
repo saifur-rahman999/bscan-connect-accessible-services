@@ -54,7 +54,18 @@ $contactLink = match (true) {
                 data-copied="{{ $bn ? 'সেবার লিংক কপি হয়েছে।' : 'Service link copied.' }}"
                 data-copy-failed="{{ $bn ? 'লিংক কপি হয়নি। নিচের লিংকটি কপি করতে পারেন।' : 'Could not copy the link. You can copy it below.' }}">{{ $bn ? 'সেবার লিংক শেয়ার করুন' : 'Share service' }}</button>
             <p role="status" class="action-status" data-share-status></p>
-            @include('components.save-service')
+            @if($member)
+                @php $saveCopy = trans('accounts', [], $locale); @endphp
+                <form id="save-service" method="post" action="/{{ $locale }}/services/{{ $item->id }}/{{ $memberSaved ? 'unsave' : 'save' }}">
+                    @csrf
+                    <button class="secondary">{{ $saveCopy[$memberSaved ? 'unsave' : 'save'] }}</button>
+                </form>
+                @if(session()->has('saved_service'))
+                    <p role="status">{{ $saveCopy[session('saved_service') ? 'save_notice' : 'unsave_notice'] }}</p>
+                @endif
+            @else
+                @include('components.save-service')
+            @endif
         </div>
     </div>
     <div class="service-assessment">
@@ -143,6 +154,9 @@ $contactLink = match (true) {
             </ul>
         </section>
 
+        @if($community)
+            @include('accounts.community')
+        @endif
         <section id="report-change" tabindex="-1" aria-label="{{ $bn ? 'ভুল তথ্য জানান' : 'Report an issue' }}">
             @if(session('corrected'))<p class="notice" role="status">{{ $bn ? 'আপনার প্রতিবেদন জমা হয়েছে।' : 'Your report was received.' }}</p>@endif
             <details class="content-panel correction-panel" @if($errors->any()) open @endif>

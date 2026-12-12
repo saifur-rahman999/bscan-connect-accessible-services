@@ -24,6 +24,8 @@ class StaffController
         if (!Auth::attempt($credentials)) {
             throw ValidationException::withMessages(['email' => 'The email or password is incorrect.']);
         }
+        Auth::guard('member')->logout();
+        $request->session()->forget('member_password');
         $request->session()->regenerate();
         return redirect('/staff');
     }
@@ -222,6 +224,34 @@ class StaffController
             $this->log($request, 'suspend', 'places', $place);
         });
         return redirect('/staff/audit?place='.$place)->with('status', 'Current assessment suspended.');
+    }
+
+    public function reviewQueue(Request $request)
+    {
+        $this->reviewer($request);
+        $reviews = DB::table('community_reviews as r')->join('public_offerings as p', 'p.id', '=', 'r.offering_id')
+            ->where('p.is_example', false)->whereIn('r.status', ['pending', 'published'])
+            ->orderByRaw("CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END")->orderBy('r.updated_at')->orderBy('r.id')
+            ->select('r.*', 'p.title')->simplePaginate(25);
+
+        return view('staff.reviews', compact('reviews'));
+    }
+
+    public function moderateReview(Request $request, int $id)
+    {
+        $this->reviewer($request);
+        $data = $request->validate(['status' => ['required', Rule::in(['published', 'declined'])], 'revision' => 'required|uuid']);
+        $changed = DB::transaction(function () use ($request, $data, $id) {
+            $entry = DB::table('community_reviews')->lockForUpdate()->find($id);
+            if (!$entry || $entry->revision !== $data['revision'] || $entry->status === $data['status'] || $entry->status === 'declined'
+                || !DB::table('public_offerings')->where('id', $entry->offering_id)->where('is_example', false)->exists()) {
+                return false;
+            }
+            DB::table('community_reviews')->where('id', $id)->update(['status' => $data['status'], 'updated_at' => now()]);
+            $this->log($request, $data['status'], 'community_review', $id);
+            return true;
+        });
+        return redirect('/staff/reviews')->with('status', $changed ? 'Review status updated.' : 'The review changed. Check the latest version.');
     }
 
     public function closeCorrection(Request $request, int $id)

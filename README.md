@@ -128,3 +128,11 @@ application key for each environment and retain the production key securely
 for recovery of encrypted evidence and correction contacts. The optional
 fictional dataset belongs in a separate local database. Run schema migrations
 and the browser checks on a staging copy before switching a live release.
+
+## Directory accounts
+
+Use **Sign In** and select **Directory user** or **B-SCAN staff**. Public registration creates a directory account. Existing staff credentials and the staff workspace are shared with the main sign-in page.
+
+Run `php artisan migrate --force` to add the account tables to an existing installation. Keep the installation's database and application key together when backing it up. The portable and Docker launchers run pending migrations automatically.
+
+For a public installation, set `APP_URL` to the HTTPS address visitors use and configure `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM_ADDRESS`. Set `MAIL_SCHEME=smtps` if your provider requires implicit TLS. Local installs use the private application log for verification and password reset messages by default. Reviewers and administrators can publish community reviews from **Moderate community reviews** in the staff dashboard.
