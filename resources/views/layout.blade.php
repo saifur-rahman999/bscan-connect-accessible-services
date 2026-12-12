@@ -21,6 +21,7 @@ $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
     <title>@yield('title') · B-SCAN Connect</title>
     <link rel="stylesheet" href="/directory.css">
     @if($public)<script src="/public-interface.js" defer></script>@endif
+    <script src="/accounts.js" defer></script>
     @stack('scripts')
 </head>
 <body>
@@ -40,8 +41,10 @@ $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
         @include('components.preferences')
         <div class="account-nav">
             @if($memberAccount)
-                <a class="secondary button-link" href="/{{ $locale }}/account">{{ $accountNav['account'] }}</a>
-                <form method="post" action="/{{ $locale }}/sign-out">@csrf<button class="secondary">{{ $accountNav['sign_out'] }}</button></form>
+                <details class="account-disclosure" data-account-disclosure>
+                    <summary class="secondary button-link">@include('components.icon', ['name' => 'user']) {{ $accountNav['account'] }} @include('components.icon', ['name' => 'chevron'])</summary>
+                    @include('accounts.navigation', ['activeAccountPage' => $accountPage ?? null])
+                </details>
             @elseif($staffAccount)
                 <a class="secondary button-link" href="/staff">{{ $accountNav['staff_dashboard'] }}</a>
             @else

@@ -13,40 +13,98 @@ use Illuminate\Validation\ValidationException;
 
 final class MemberController
 {
-    public function dashboard(Request $request, string $locale)
+    public function dashboard(Request $request, string $locale, string $section = 'overview')
     {
         $member = $request->user('member');
-        $areas = $this->areas();
-        $terms = Catalogue::terms();
-        $saved = DB::table('member_saved_services as s')->join('public_offerings as p', 'p.id', '=', 's.offering_id')
-            ->where('s.member_id', $member->id)->orderByDesc('s.created_at')->orderByDesc('p.id')
-            ->select('p.*')->simplePaginate(15, ['*'], 'saved_page')->fragment('saved-services');
+        $accountPage = ['saved-services' => 'saved', 'preferences' => 'access_preferences'][$section] ?? $section;
+        $languagePath = '/account'.($section === 'overview' ? '' : '/'.$section);
+        $data = compact('locale', 'member', 'accountPage', 'languagePath');
+        $saved = DB::table('member_saved_services as s')->leftJoin('public_offerings as p', 'p.id', '=', 's.offering_id')
+            ->where('s.member_id', $member->id)->select('p.*', 's.offering_id as saved_id', 's.created_at as saved_on');
         $reports = DB::table('corrections as c')->leftJoin('public_offerings as p', 'p.id', '=', 'c.offering_id')
-            ->where('c.member_id', $member->id)->orderByDesc('c.id')
-            ->select('c.id', 'c.offering_id', 'c.closed_at', 'p.title', 'p.title_bn')
-            ->simplePaginate(15, ['*'], 'report_page')->fragment('my-reports');
+            ->where('c.member_id', $member->id);
         $reviews = DB::table('community_reviews as r')->leftJoin('public_offerings as p', 'p.id', '=', 'r.offering_id')
-            ->where('r.member_id', $member->id)->orderByDesc('r.updated_at')->orderByDesc('r.id')
-            ->select('r.offering_id', 'r.rating', 'r.status', 'p.title', 'p.title_bn')
-            ->simplePaginate(15, ['*'], 'review_page')->fragment('my-reviews');
-        $recommendations = collect();
-        $features = $member->access_features ?: [];
-        if ($member->preferred_area || $features) {
-            $query = DB::table('public_offerings as p')->select('p.*');
-            if ($member->preferred_area) {
-                $query->whereIn('p.area', $areas->publishedNames($member->preferred_area));
-            }
-            if ($features) {
-                $query->selectSub(DB::table('findings as f')->selectRaw('COUNT(*)')
-                    ->whereColumn('f.assessment_id', 'p.assessment_id')->whereColumn('f.offering_id', 'p.id')
-                    ->whereIn('f.feature', $features)->where('f.state', 'available'), 'matched_features');
-                $query->whereExists(fn ($findings) => $findings->from('findings as f')->selectRaw('1')
-                    ->whereColumn('f.assessment_id', 'p.assessment_id')->whereColumn('f.offering_id', 'p.id')
-                    ->whereIn('f.feature', $features)->where('f.state', 'available'))->orderByDesc('matched_features');
-            }
-            $recommendations = $query->orderBy('p.is_example')->orderByDesc('p.half_stars')->orderBy('p.id')->limit(6)->get();
+            ->where('r.member_id', $member->id);
+
+        if ($accountPage === 'overview') {
+            $data['counts'] = ['saved' => $saved->count(), 'reviews' => $reviews->count(), 'reports' => $reports->count()];
         }
-        return view('accounts.dashboard', compact('locale', 'member', 'areas', 'terms', 'saved', 'reports', 'reviews', 'recommendations'));
+        if (in_array($accountPage, ['saved', 'overview', 'recommendations', 'access_preferences'], true)) {
+            $data['areas'] = $this->areas();
+            $data['terms'] = Catalogue::terms();
+        }
+        if ($accountPage === 'saved') {
+            $sort = $request->query('sort');
+            if ($sort === 'title') {
+                $saved->orderByRaw($locale === 'bn' ? 'COALESCE(p.title_bn, p.title)' : 'p.title');
+            } elseif ($sort === 'category') {
+                $saved->orderBy('p.category');
+            }
+            $data['saved'] = $saved->orderByDesc('s.created_at')->orderByDesc('s.offering_id')->simplePaginate(12)->withQueryString();
+        }
+        if ($accountPage === 'overview') {
+            $data['saved'] = $saved->orderByDesc('s.created_at')->orderByDesc('s.offering_id')->limit(3)->get();
+        }
+        if (in_array($accountPage, ['overview', 'recommendations'], true)) {
+            $data['recommendations'] = $this->recommendations($member, $data['areas'], $accountPage === 'overview' ? 2 : 12);
+        }
+        if (isset($data['saved']) || isset($data['recommendations'])) {
+            $savedItems = $data['saved'] ?? collect();
+            if ($accountPage === 'saved') {
+                $savedItems = $savedItems->getCollection();
+            }
+            $ids = $savedItems->merge($data['recommendations'] ?? [])->pluck('id')->filter()->unique()->all();
+            $data['memberSavedIds'] = DB::table('member_saved_services')->where('member_id', $member->id)
+                ->whereIn('offering_id', $ids)->pluck('offering_id')->map(fn ($id) => (int) $id)->all();
+            $data['confirmed'] = DB::table('findings as f')->join('public_offerings as p', function ($join) {
+                $join->on('p.id', '=', 'f.offering_id')->on('p.assessment_id', '=', 'f.assessment_id');
+            })->whereIn('p.id', $ids)->where('f.state', 'available')->get(['f.offering_id', 'f.feature'])->groupBy('offering_id');
+        }
+        if ($accountPage === 'reviews') {
+            $data['reviews'] = $reviews->orderByDesc('r.updated_at')->orderByDesc('r.id')
+                ->select('r.*', 'p.title', 'p.title_bn', 'p.provider', 'p.provider_bn', 'p.branch', 'p.branch_bn')->simplePaginate(12);
+        }
+        if ($accountPage === 'reports') {
+            $data['reports'] = $reports->orderByDesc('c.id')->select('c.id', 'c.offering_id', 'c.report', 'c.closed_at', 'c.created_at', 'c.updated_at', 'p.title', 'p.title_bn')->simplePaginate(12);
+        }
+        return view('accounts.dashboard', $data);
+    }
+
+    public function report(Request $request, string $locale, int $id)
+    {
+        $entry = DB::table('corrections as c')->leftJoin('public_offerings as p', 'p.id', '=', 'c.offering_id')
+            ->where('c.member_id', $request->user('member')->id)->where('c.id', $id)
+            ->select('c.id', 'c.offering_id', 'c.report', 'c.closed_at', 'c.created_at', 'c.updated_at', 'p.title', 'p.title_bn')->first();
+        abort_unless($entry, 404);
+        return view('accounts.dashboard', [
+            'locale' => $locale, 'member' => $request->user('member'), 'accountPage' => 'reports', 'entry' => $entry,
+            'languagePath' => '/account/reports/'.$id,
+        ]);
+    }
+
+    public function removeReview(Request $request, string $locale, int $id)
+    {
+        abort_unless(DB::table('community_reviews')->where('id', $id)->where('member_id', $request->user('member')->id)->delete(), 404);
+        return redirect("/{$locale}/account/reviews")->with('status', trans('accounts.review_removed', [], $locale));
+    }
+
+    private function recommendations($member, AreaDirectory $areas, int $limit)
+    {
+        $features = $member->access_features ?: [];
+        if (!$member->preferred_area && !$features) {
+            return collect();
+        }
+        $query = DB::table('public_offerings as p')->select('p.*');
+        if ($member->preferred_area) {
+            $query->whereIn('p.area', $areas->publishedNames($member->preferred_area));
+        }
+        if ($features) {
+            $matches = DB::table('findings as f')->whereColumn('f.assessment_id', 'p.assessment_id')
+                ->whereColumn('f.offering_id', 'p.id')->whereIn('f.feature', $features)->where('f.state', 'available');
+            $query->selectSub((clone $matches)->selectRaw('COUNT(*)'), 'matched_features')
+                ->whereExists($matches->selectRaw('1'))->orderByDesc('matched_features');
+        }
+        return $query->orderBy('p.is_example')->orderByDesc('p.half_stars')->orderBy('p.id')->limit($limit)->get();
     }
 
     public function preferences(Request $request, string $locale)
@@ -59,11 +117,14 @@ final class MemberController
             'features' => 'nullable|array|max:20',
             'features.*' => ['required', 'string', 'distinct', Rule::in(array_keys($terms['features']))],
         ], ['area.*' => trans('accounts.invalid_area', [], $locale), 'features.*' => trans('accounts.invalid_features', [], $locale)]);
+        if ($request->input('clear') === '1') {
+            $data = [];
+        }
         $request->user('member')->update([
             'preferred_area' => $data['area'] ?? null,
             'access_features' => $data['features'] ?? [],
         ]);
-        return redirect("/{$locale}/account#access-preferences-account")->with('preferences_status', trans('accounts.preferences_saved', [], $locale));
+        return redirect("/{$locale}/account/preferences")->with('status', trans('accounts.preferences_saved', [], $locale));
     }
 
     public function save(Request $request, string $locale, int $id)
@@ -72,14 +133,32 @@ final class MemberController
         DB::table('member_saved_services')->upsert([
             'member_id' => $request->user('member')->id, 'offering_id' => $id, 'created_at' => now(),
         ], ['member_id', 'offering_id'], ['offering_id']);
-        return redirect("/{$locale}/services/{$id}#save-service")->with('saved_service', true);
+        return redirect($this->savedReturn($request, $locale, $id))->with('saved_service', true);
     }
 
     public function unsave(Request $request, string $locale, int $id)
     {
         DB::table('member_saved_services')->where('member_id', $request->user('member')->id)->where('offering_id', $id)->delete();
-        $target = $request->input('from') === 'account' ? 'account#saved-services' : "services/{$id}#save-service";
-        return redirect("/{$locale}/{$target}")->with('saved_service', false);
+        return redirect($this->savedReturn($request, $locale, $id))->with('saved_service', false);
+    }
+
+    private function savedReturn(Request $request, string $locale, int $id): string
+    {
+        $target = match ($request->input('from')) {
+            'account' => '/account/saved-services',
+            'overview' => '/account#recommendations',
+            'recommendations' => '/account/recommendations',
+            'directory' => '',
+            default => "/services/{$id}#save-service",
+        };
+        if ($target === '') {
+            $page = max(1, $request->integer('page', 1));
+            $sort = $request->input('sort');
+            $query = array_filter(['page' => $page > 1 ? $page : null,
+                'sort' => in_array($sort, ['rating', 'verified', 'title'], true) ? $sort : null]);
+            $target = ($query ? '?'.http_build_query($query) : '').'#services';
+        }
+        return "/{$locale}{$target}";
     }
 
     public function review(Request $request, string $locale, int $id)
@@ -107,9 +186,9 @@ final class MemberController
     public function delete(Request $request, string $locale)
     {
         $passwordMessage = trans('accounts.bad_password', [], $locale);
-        $request->validate(['password' => 'required|string|current_password:member'], ['password.*' => $passwordMessage]);
+        $request->validate(['password' => 'required|string|max:1024|current_password:member'], ['password.*' => $passwordMessage]);
         $member = $request->user('member');
-        DB::transaction(function () use ($member, $request, $passwordMessage) {
+        DB::transaction(function () use ($member, $passwordMessage) {
             $current = $member->newQuery()->lockForUpdate()->findOrFail($member->id);
             if ($current->getAuthPassword() !== $member->getAuthPassword()) {
                 throw ValidationException::withMessages(['password' => $passwordMessage]);
@@ -118,7 +197,7 @@ final class MemberController
             DB::table('corrections')->where('member_id', $current->id)->update(['reply_contact' => null]);
             $current->delete();
         });
-        return app(AccountAuthController::class)->signOut($request, $locale);
+        return app(AccountAuthController::class)->signOut($request, $locale)->with('account_deleted', true);
     }
 
     private function areas(): AreaDirectory

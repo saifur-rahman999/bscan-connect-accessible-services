@@ -17,14 +17,14 @@ $accountCopy = trans('accounts', [], $locale);
     @endif
     @if(session('review_submitted'))<p class="notice" role="status">{{ $accountCopy['review_submitted'] }}</p>@endif
     @if(!$member)
-        <a href="/{{ $locale }}/sign-in">{{ $accountCopy['review_sign_in'] }}</a>
+        <a href="/{{ $locale }}/sign-in?{{ http_build_query(['return_to' => '/'.$locale.'/services/'.$item->id.'#community-reviews']) }}">{{ $accountCopy['review_sign_in'] }}</a>
     @elseif(!$member->hasVerifiedEmail())
         <a href="/{{ $locale }}/account">{{ $accountCopy['verify_help'] }}</a>
     @else
         <details @if($errors->hasAny(['rating', 'body', 'experience'])) open @endif>
             <summary>{{ $accountCopy[$memberReview ? 'edit_review' : 'write_review'] }}</summary>
             @if($memberReview)<p>{{ $accountCopy[$memberReview->status] }}</p>@endif
-            <p id="review-help">{{ $accountCopy['review_help'] }}</p>
+            <p id="review-help">{{ $accountCopy['review_help'] }} {{ $accountCopy['community_identity'] }}</p>
             <form class="staff-form" method="post" action="/{{ $locale }}/services/{{ $item->id }}/review">
                 @csrf
                 <label for="community-rating">{{ $accountCopy['review_rating'] }}</label>

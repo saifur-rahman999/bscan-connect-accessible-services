@@ -250,7 +250,12 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
             ->get(['f.offering_id', 'f.feature'])
             ->groupBy('offering_id');
 
-        return response()->view('directory', compact('terms', 'topics', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed', 'sort', 'categoryCounts'))
+        $member = $request->user('member');
+        $memberSavedIds = $member
+            ? DB::table('member_saved_services')->where('member_id', $member->id)
+                ->whereIn('offering_id', $results->getCollection()->pluck('id'))->pluck('offering_id')->map(fn ($id) => (int) $id)->all()
+            : [];
+        return response()->view('directory', compact('terms', 'topics', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed', 'sort', 'categoryCounts', 'member', 'memberSavedIds'))
             ->header('Cache-Control', 'private, no-store');
     });
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
@@ -338,7 +343,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         ->whereIn('section', ['ratings', 'accessibility', 'privacy']);
     Route::get('/saved', function (Request $request, string $locale) {
         if ($request->user('member')) {
-            return redirect('/'.$locale.'/account#saved-services')->header('Cache-Control', 'private, no-store');
+            return redirect('/'.$locale.'/account/saved-services')->header('Cache-Control', 'private, no-store');
         }
         return response()->view('saved', compact('locale'))->header('Cache-Control', 'private, no-store');
     });
