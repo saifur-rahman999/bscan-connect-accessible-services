@@ -15,11 +15,39 @@ if (category && subcategories) {
     updateCategoryFields();
 }
 
+const description = document.getElementById('description');
+const clearText = document.querySelector('[data-clear-query]');
+if (description && clearText) {
+    const updateClear = () => { clearText.hidden = description.value.length === 0; };
+    clearText.addEventListener('click', () => {
+        description.value = '';
+        updateClear();
+        description.focus();
+    });
+    description.addEventListener('input', updateClear);
+    updateClear();
+}
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const speak = document.getElementById('speak');
+const status = document.getElementById('speech-status');
+if (speak && !SpeechRecognition) {
+    status.textContent = status.dataset.unsupported;
+}
 if (SpeechRecognition && speak) {
-    const description = document.getElementById('description');
-    const status = document.getElementById('speech-status');
+    const cancel = document.getElementById('cancel-speech');
+    cancel.addEventListener('click', () => {
+        if (!active) return;
+        const recognition = active;
+        active = null;
+        recognition.onstart = recognition.onerror = recognition.onresult = recognition.onend = null;
+        recognition.abort();
+        speak.disabled = false;
+        label.textContent = messages.start;
+        cancel.hidden = true;
+        status.textContent = cancel.dataset.cancelled;
+        speak.focus();
+    });
     const label = speak.querySelector('span');
     const messages = speak.dataset;
     let active = null;
@@ -55,6 +83,7 @@ if (SpeechRecognition && speak) {
                 if (!transcript) return;
                 const previous = description.value.trimEnd();
                 description.value = [previous, transcript].filter(Boolean).join(' ').slice(0, description.maxLength);
+                description.dispatchEvent(new Event('input', { bubbles: true }));
                 status.textContent = messages.complete;
                 finished = true;
                 description.focus();
@@ -66,6 +95,7 @@ if (SpeechRecognition && speak) {
             };
             recognition.onend = () => {
                 active = null;
+                cancel.hidden = true;
                 label.textContent = messages.start;
                 speak.disabled = false;
                 if (!finished) status.textContent = messages.failed;
@@ -73,6 +103,7 @@ if (SpeechRecognition && speak) {
 
             recognition.start();
             active = recognition;
+            cancel.hidden = false;
             label.textContent = messages.stop;
             status.textContent = messages.wait;
         } catch {

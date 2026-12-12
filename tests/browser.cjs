@@ -75,7 +75,7 @@ async function checkGuidedSearch(browser) {
     assert.equal(await page.locator('[name="area"]').inputValue(), 'মিরপুর');
     assert(!(await areaSearch.isVisible()));
     await page.getByRole('checkbox', { name: 'ব্রেইল শেখার সুবিধা', exact: true }).check();
-    await page.getByRole('button', { name: 'সেবা দেখুন' }).click();
+    await page.getByRole('button', { name: 'মিল আছে এমন সেবা দেখুন' }).click();
     assert.equal(await page.getByRole('article').count(), 2);
     for (const result of await page.getByRole('article').all()) {
         assert.match(await result.innerText(), /ব্রেইল শেখার সুবিধা/);
@@ -101,7 +101,7 @@ async function checkGuidedSearch(browser) {
     await noSpeech.getByLabel('What do you need?').fill('I need a job');
     await noSpeech.getByRole('button', { name: 'Continue' }).click();
     assert.equal(await noSpeech.getByRole('combobox', { name: 'Service category' }).inputValue(), 'employment');
-    await noSpeech.getByRole('button', { name: 'Show services' }).click();
+    await noSpeech.getByRole('button', { name: 'View matching services' }).click();
     await noSpeech.getByRole('region', { name: 'Applied filters' }).waitFor();
     await noSpeech.getByRole('link', { name: 'B-SCAN Connect', exact: true }).click();
     await noSpeech.getByRole('heading', { name: 'Find services that meet your needs' }).waitFor();
@@ -116,6 +116,31 @@ async function run() {
     });
     try {
         await checkGuidedSearch(browser);
+        const preferencesPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+        await preferencesPage.goto(origin + '/en');
+        await scan(preferencesPage, 'English desktop homepage');
+        await preferencesPage.locator('.preferences > summary').click();
+        const increase = preferencesPage.getByRole('button', { name: 'Increase text size' });
+        for (let index = 0; index < 5; index++) await increase.click();
+        await preferencesPage.getByLabel('High contrast').check();
+        await preferencesPage.getByLabel('Reduce motion').check();
+        await preferencesPage.getByLabel('Underline links').check();
+        assert.equal(await preferencesPage.locator('#text-size-value').innerText(), '200%');
+        assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await preferencesPage.keyboard.press('Escape');
+        await preferencesPage.getByRole('link', { name: 'বাংলা', exact: true }).click();
+        assert.equal(await preferencesPage.locator('html').getAttribute('data-contrast'), '');
+        await preferencesPage.setViewportSize({ width: 320, height: 900 });
+        assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await preferencesPage.goto(origin + '/en/services/1');
+        await preferencesPage.getByRole('button', { name: 'Save service', exact: true }).click();
+        assert.equal(await preferencesPage.getByRole('button', { name: 'Service saved' }).getAttribute('aria-pressed'), 'true');
+        await preferencesPage.getByRole('link', { name: 'Saved services', exact: true }).click();
+        await preferencesPage.getByRole('link', { name: 'Computer skills course', exact: true }).waitFor();
+        await preferencesPage.getByRole('button', { name: /^Remove saved service/ }).click();
+        await preferencesPage.getByText('You have no saved services in this browser.').waitFor();
+        await preferencesPage.close();
+
         const visitor = await browser.newPage({ viewport: { width: 320, height: 880 } });
         const home = await visitor.goto(origin + '/');
         assert.equal(home.status(), 200);
@@ -135,8 +160,12 @@ async function run() {
         assert.doesNotMatch(await westCard.innerText(), /Accessible toilet/);
         await visitor.getByRole('button', { name: 'Training', exact: true }).click();
         await visitor.waitForURL('**/en#services');
-        const filtersToggle = visitor.getByText('Filter services', { exact: true });
+        const filtersToggle = visitor.getByRole('button', { name: /^Filters/ });
         await filtersToggle.focus();
+        await visitor.keyboard.press('Enter');
+        await visitor.getByRole('dialog', { name: 'Filters' }).waitFor();
+        await visitor.keyboard.press('Escape');
+        await visitor.waitForFunction(() => document.activeElement.id === 'open-filters');
         await visitor.keyboard.press('Enter');
         await scan(visitor, 'English mobile filters expanded');
         assert.equal(await visitor.getByLabel('Service category', { exact: true }).inputValue(), 'training');
@@ -144,7 +173,7 @@ async function run() {
         const features = visitor.getByRole('group', { name: 'Accessibility features' });
         await features.getByLabel('Step-free route to the service').check();
         await features.getByLabel('Accessible toilet', { exact: true }).check();
-        assert(await features.getByRole('checkbox', { name: 'Require all selected features' }).isChecked());
+        assert(await visitor.getByRole('radio', { name: /^Require all selected features/ }).isChecked());
         const areaPicker = visitor.locator('.area-dropdown > summary');
         const areaSearch = visitor.getByRole('searchbox', { name: 'Search areas' });
         await areaPicker.click();
@@ -172,7 +201,7 @@ async function run() {
         assert(!visitor.url().includes('toilet'));
         await scan(visitor, 'English results');
         await visitor.getByRole('link', { name: 'Computer skills course' }).click();
-        await visitor.getByText('Example listing', { exact: true }).waitFor();
+        await visitor.locator('.service-assessment').getByText('Example listing', { exact: true }).waitFor();
         assert.match(await visitor.getByRole('main').innerText(), /4.5 \/ 5/);
         assert.equal(await visitor.locator('#access-features li').count(), 8);
         assert(await visitor.getByRole('heading', { name: 'What the service includes' }).isVisible());
@@ -241,14 +270,14 @@ async function run() {
         await reviewer.getByText('Assessment approved.', { exact: true }).waitFor();
         await visitor.goto(origin + '/en/services/1');
         assert.match(await visitor.getByRole('main').innerText(), /3.5 \/ 5/);
-        await visitor.getByText('Initial rating from form review', { exact: false }).waitFor();
+        await visitor.locator('.service-assessment').getByText('Initial rating from form review', { exact: false }).waitFor();
         assert(!(await visitor.getByRole('main').innerText()).includes('private@example.test'));
         await visitor.goto(origin + '/en');
         await visitor.getByText('No published services match these choices.', { exact: true }).waitFor();
         await reviewer.getByRole('button', { name: 'Suspend current assessment' }).click();
         await reviewer.getByText('Current assessment suspended.', { exact: true }).waitFor();
         await visitor.goto(origin + '/en/services/1');
-        await visitor.getByText('No current rating', { exact: true }).waitFor();
+        await visitor.locator('.service-assessment').getByText('No current rating', { exact: true }).waitFor();
 
         const editor = await browser.newPage();
         await signIn(editor, 'editor');

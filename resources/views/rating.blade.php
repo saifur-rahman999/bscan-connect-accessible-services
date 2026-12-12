@@ -3,7 +3,7 @@
     <div class="rating-line">
         <span class="score">
             <span aria-hidden="true" class="stars"><span>☆☆☆☆☆</span><span class="fill" style="width:{{ $item->half_stars * 10 }}%">★★★★★</span></span>
-            <span>{{ $item->half_stars / 2 }} / 5</span>
+            <span aria-hidden="true">{{ $item->half_stars / 2 }} / 5</span><span class="visually-hidden">{{ $bn ? '৫ এর মধ্যে '.($item->half_stars / 2) : ($item->half_stars / 2).' out of 5' }}</span>
         </span>
         @if($item->is_example)
         <span class="example-label">{{ $bn ? 'উদাহরণ তালিকা' : 'Example listing' }}</span>
@@ -14,7 +14,7 @@
     </div>
     <p class="assessment-meta">
         {{ $item->method === 'visit' ? ($bn ? 'সরেজমিন নিরীক্ষা' : 'On-site audit') : ($bn ? 'ফর্ম পর্যালোচনার ভিত্তিতে প্রাথমিক রেটিং' : 'Initial rating from form review') }}
-        <span aria-hidden="true">·</span> <time datetime="{{ $item->assessed }}">{{ $item->assessed }}</time>
+        <span aria-hidden="true">·</span> <time datetime="{{ $item->assessed }}">{{ \Illuminate\Support\Carbon::parse($item->assessed)->locale($locale)->isoFormat('D MMM YYYY') }}</time>
     </p>
 </div>
 @else

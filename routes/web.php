@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 Route::redirect('/', '/bn/home');
 Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
     Route::get('/home', function (Request $request, string $locale) {
-        $request->session()->forget('filters');
+        $request->session()->forget(['filters', 'guided_draft', 'directory_context']);
         return redirect('/'.$locale)->header('Cache-Control', 'private, no-store');
     });
 
@@ -20,23 +20,35 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $terms = Catalogue::terms();
         $topics = GuidedSearch::topics();
         $areas = new AreaDirectory(DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area'));
-        $proposal = null;
+        $draft = $request->session()->get('guided_draft');
+        $expiredDraft = $draft && $draft['expires'] <= time();
+        if ($expiredDraft || $request->query('start') === '1') {
+            $request->session()->forget('guided_draft');
+            $draft = null;
+        }
+        $editing = $request->query('edit') === '1';
+        $description = $draft['description'] ?? '';
+        $proposal = $editing ? null : ($draft['proposal'] ?? null);
         $invalidDescription = false;
         if ($request->isMethod('post')) {
-            // The sentence may contain a child's personal details. Keep it out of session and error flashes.
-            $description = $request->input('description');
-            $invalidDescription = !is_string($description) || trim($description) === '' || mb_strlen($description) > 400;
+            $submitted = $request->input('description');
+            $invalidDescription = !is_string($submitted) || trim($submitted) === '' || mb_strlen($submitted) > 400;
+            $description = is_string($submitted) ? mb_substr($submitted, 0, 400) : '';
+            $proposal = null;
             if (!$invalidDescription) {
                 $proposal = GuidedSearch::interpret($description, $areas, $terms);
+                $request->session()->put('guided_draft', [
+                    'description' => $description, 'proposal' => $proposal, 'expires' => time() + 900,
+                ]);
             }
         } elseif ($request->old('guided') === '1') {
             $age = $request->old('age');
             $proposal = [
                 'category' => $request->old('category'), 'subcategory' => $request->old('subcategory'), 'topic' => $request->old('topic'),
-                'area' => $request->old('area'), 'age' => is_scalar($age) ? $age : null, 'features' => [],
-            ];
+                'area' => $request->old('area'), 'age' => is_scalar($age) ? $age : null,
+            ] + ($proposal ?? ['features' => [], 'needs' => []]);
         }
-        return response()->view('guided-search', compact('locale', 'terms', 'topics', 'areas', 'proposal', 'invalidDescription'), $invalidDescription ? 422 : 200)
+        return response()->view('guided-search', compact('locale', 'terms', 'topics', 'areas', 'proposal', 'description', 'invalidDescription', 'expiredDraft', 'editing'), $invalidDescription ? 422 : 200)
             ->header('Cache-Control', 'private, no-store');
     });
 
@@ -65,6 +77,8 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'access_features' => 'array|max:20',
             'access_features.*' => ['string', 'distinct', Rule::in(array_keys($terms['features']))],
             'require_all_access' => 'sometimes|accepted',
+            'access_mode' => ['nullable', Rule::in(['required', 'preferred'])],
+            'verified' => 'sometimes|accepted',
             'needs' => 'array|max:10',
             'needs.*' => ['string', 'distinct', Rule::in(array_keys($terms['access_needs']))],
             'min_score' => 'nullable|integer|between:6,10',
@@ -74,7 +88,8 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         ], ['age.integer' => $ageMessage, 'age.between' => $ageMessage,
             'category.required' => $locale === 'bn' ? 'সেবার ধরন বেছে নিন।' : 'Choose a service category.']);
         if (isset($filters['use_access_checklist'])) {
-            $required = isset($filters['require_all_access']);
+            $required = ($filters['access_mode'] ?? null) === 'required'
+                || (!isset($filters['access_mode']) && isset($filters['require_all_access']));
             $features = $filters['access_features'] ?? [];
             $filters['required'] = $required ? $features : [];
             $filters['preferred'] = $required ? [] : $features;
@@ -82,7 +97,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             $filters['required'] = array_keys($filters['priority'], 'required', true);
             $filters['preferred'] = array_keys($filters['priority'], 'preferred', true);
         }
-        unset($filters['priority'], $filters['use_access_checklist'], $filters['require_all_access'], $filters['access_features']);
+        unset($filters['priority'], $filters['use_access_checklist'], $filters['require_all_access'], $filters['access_features'], $filters['access_mode']);
         if (isset($filters['preferred'])) {
             $filters['preferred'] = array_values(array_diff($filters['preferred'], $filters['required'] ?? []));
         }
@@ -93,6 +108,9 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             unset($filters['topic']);
         }
         $request->session()->put('filters',$filters);
+        if ($guided) {
+            $request->session()->forget('guided_draft');
+        }
         return redirect('/'.$locale);
     });
     Route::post('/category', function (Request $request, string $locale) {
@@ -106,8 +124,23 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         return redirect('/'.$locale.'#services');
     });
     Route::post('/clear', function (Request $request, string $locale) {
-        $request->session()->forget('filters');
-        return redirect('/'.$locale);
+        $filters = $request->session()->get('filters', []);
+        $key = $request->input('remove');
+        $feature = $request->input('feature');
+        if ($key === null) {
+            $request->session()->forget('filters');
+            return redirect('/'.$locale);
+        }
+        if (in_array($key, ['required', 'preferred', 'needs'], true) && is_string($feature)) {
+            $filters[$key] = array_values(array_diff($filters[$key] ?? [], [$feature]));
+        } elseif (in_array($key, ['query', 'category', 'subcategory', 'topic', 'area', 'age', 'min_score', 'verified'], true)) {
+            unset($filters[$key]);
+            if ($key === 'category') {
+                unset($filters['subcategory'], $filters['topic']);
+            }
+        }
+        $request->session()->put('filters', $filters);
+        return redirect('/'.$locale.'#services');
     });
     Route::get('/', function (Request $request, string $locale) {
         $terms=Catalogue::terms();
@@ -115,6 +148,12 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $filters=$request->session()->get('filters',[]);
         $areas = new AreaDirectory(DB::table('public_offerings')->distinct()->orderBy('area')->pluck('area'));
         $query = DB::table('public_offerings as p')->select('p.*');
+        $sort = $request->query('sort');
+        $sort = in_array($sort, ['rating', 'verified', 'title'], true) ? $sort : '';
+        if (!empty($filters['verified'])) {
+            $query->whereNotNull('p.half_stars')->where(fn ($scope) => $scope->where('p.is_example', false)
+                ->when(config('bscan.defense_mode'), fn ($scope) => $scope->orWhere('p.method', 'visit')));
+        }
         if (filled($filters['age'] ?? null)) {
             $age = (int) $filters['age'];
             $query->join('offerings as o', 'o.id', '=', 'p.id')->addSelect('o.min_age', 'o.max_age')
@@ -165,7 +204,18 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 ->whereColumn('f.assessment_id','p.assessment_id')->whereColumn('f.offering_id','p.id')
                 ->where('f.feature',$feature)->where('f.state','available'));
         }
+        if ($sort !== '') {
+            $query->reorder();
+            match ($sort) {
+                'verified' => $query->orderByRaw("CASE WHEN p.half_stars IS NOT NULL AND (p.is_example = 0 OR (? = 1 AND p.method = 'visit')) THEN p.assessed END DESC", [(int) config('bscan.defense_mode')]),
+                'title' => $query->orderByRaw($locale === 'bn' ? 'COALESCE(p.title_bn, p.title)' : 'p.title'),
+                'rating' => $query->orderByDesc('p.half_stars'),
+            };
+        }
         $results = $query->orderByDesc('p.half_stars')->orderBy('p.id')->paginate(20);
+        $results->appends(array_filter(['sort' => $sort]));
+        $request->session()->put('directory_context', array_filter(['page' => $results->currentPage() > 1 ? $results->currentPage() : null, 'sort' => $sort]));
+        $categoryCounts = DB::table('public_offerings')->selectRaw('category, COUNT(*) AS total')->groupBy('category')->pluck('total', 'category');
         $confirmed = DB::table('findings as f')
             ->join('public_offerings as current', function ($join) {
                 $join->on('current.id', '=', 'f.offering_id')
@@ -176,7 +226,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             ->get(['f.offering_id', 'f.feature'])
             ->groupBy('offering_id');
 
-        return response()->view('directory', compact('terms', 'topics', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed'))
+        return response()->view('directory', compact('terms', 'topics', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed', 'sort', 'categoryCounts'))
             ->header('Cache-Control', 'private, no-store');
     });
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
@@ -187,8 +237,27 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
                 'location.address_bn', 'location.landmark_bn', 'location.entrance_bn',
                 'service.activities', 'service.activities_bn', 'service.preparation', 'service.preparation_bn')->first();
         abort_unless($item, 404);
-        $features=$item->assessment_id ? DB::table('findings')->where('assessment_id',$item->assessment_id)->where('offering_id',$id)->get() : [];
-        return response()->view('detail',['terms'=>Catalogue::terms(),'item'=>$item,'detailId'=>$id,'showMap'=>$request->boolean('map'),'features'=>$features,'locale'=>$locale])->header('Cache-Control','private, no-store');
+        $features = $item->assessment_id ? DB::table('findings')->where('assessment_id', $item->assessment_id)->where('offering_id', $id)->get() : [];
+        $filters = $request->session()->get('filters', []);
+        $requiredFeatures = $filters['required'] ?? [];
+        $related = DB::table('public_offerings as p')->where('p.id', '!=', $id)
+            ->where('p.category', $item->category)
+            ->orderByRaw('CASE WHEN p.area = ? THEN 0 ELSE 1 END', [$item->area]);
+        if ($requiredFeatures) {
+            $related->select('p.*')->selectSub(DB::table('findings as f')->selectRaw('COUNT(*)')
+                ->whereColumn('f.assessment_id', 'p.assessment_id')->whereColumn('f.offering_id', 'p.id')
+                ->whereIn('f.feature', $requiredFeatures)->where('f.state', 'available'), 'requirements_met')
+                ->orderByDesc('requirements_met');
+        }
+        $related = $related->orderByDesc('p.half_stars')->orderBy('p.id')->limit(2)->get();
+        $context = $request->session()->get('directory_context', []);
+        $areas = new AreaDirectory([]);
+        $areaLabel = $areas->label($item->area, $locale);
+        $terms = Catalogue::terms();
+        $detailId = $id;
+        $showMap = $request->boolean('map');
+        return response()->view('detail', compact('terms', 'item', 'detailId', 'showMap', 'features', 'locale', 'related', 'requiredFeatures', 'context', 'areas', 'areaLabel'))
+            ->header('Cache-Control', 'private, no-store');
     })->whereNumber('id');
     Route::get('/directory/{type}/{id}', function (string $locale, string $type, int $id) {
         $column = $type === 'place' ? 'o.place_id' : 'o.organization_id';
@@ -205,14 +274,43 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
     })->whereIn('type', ['place', 'organization'])->whereNumber('id');
     Route::post('/services/{id}/correction', function (Request $request, string $locale, int $id) {
         abort_unless(DB::table('public_offerings')->where('id', $id)->exists(), 404);
-        $data = $request->validate(['report' => 'required|string|max:2000', 'reply_contact' => 'nullable|string|max:200']);
+        $reportTypes = Catalogue::terms()['report_types'];
+        $bn = $locale === 'bn';
+        $data = $request->validate([
+            'report' => 'required|string|max:2000', 'reply_contact' => 'nullable|string|max:200',
+            'report_type' => ['nullable', Rule::in(array_keys($reportTypes))],
+        ], [
+            'report.required' => $bn ? 'কী পরিবর্তন হয়েছে তা লিখুন।' : 'Describe what needs to change.',
+            'report.string' => $bn ? 'পরিবর্তনের বিবরণ লিখুন।' : 'Enter a description.',
+            'report.max' => $bn ? 'বিবরণ ২০০০ অক্ষরের মধ্যে লিখুন।' : 'Keep the description to 2,000 characters or fewer.',
+            'reply_contact.string' => $bn ? 'যোগাযোগের তথ্য লিখুন।' : 'Enter contact information as text.',
+            'reply_contact.max' => $bn ? 'যোগাযোগের তথ্য ২০০ অক্ষরের মধ্যে লিখুন।' : 'Keep reply contact to 200 characters or fewer.',
+            'report_type.in' => $bn ? 'তালিকা থেকে সমস্যার ধরন বেছে নিন।' : 'Select a report type from the list.',
+        ]);
         $contact = empty($data['reply_contact']) ? null : Illuminate\Support\Facades\Crypt::encryptString($data['reply_contact']);
+        $type = $data['report_type'] ?? null;
         DB::table('corrections')->insert([
-            'offering_id' => $id, 'report' => $data['report'], 'reply_contact' => $contact,
+            'offering_id' => $id, 'report' => $type ? '['.$reportTypes[$type][0]."]\n".$data['report'] : $data['report'], 'reply_contact' => $contact,
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        return redirect('/'.$locale.'/services/'.$id)->with('corrected', true);
+        return redirect('/'.$locale.'/services/'.$id.'#report-change')->with('corrected', true);
     })->whereNumber('id')->middleware('throttle:5,10');
+    Route::get('/information/{section}', fn (string $locale, string $section) => view('information', compact('locale', 'section')))
+        ->whereIn('section', ['ratings', 'accessibility', 'privacy']);
+    Route::get('/saved', fn (string $locale) => response()->view('saved', compact('locale'))->header('Cache-Control', 'private, no-store'));
+    Route::post('/saved', function (Request $request, string $locale) {
+        $data = $request->validate(['ids' => 'required|array|max:50', 'ids.*' => 'required|integer|min:1|distinct']);
+        $services = DB::table('public_offerings')->whereIn('id', $data['ids'])
+            ->get(['id', 'title', 'title_bn', 'provider', 'provider_bn'])->keyBy('id');
+        return response()->json(collect($data['ids'])->filter(fn ($id) => $services->has($id))->map(function ($id) use ($services, $locale) {
+            $item = $services[$id];
+            return [
+                'id' => (int) $item->id,
+                'title' => $locale === 'bn' ? ($item->title_bn ?? $item->title) : $item->title,
+                'provider' => $locale === 'bn' ? ($item->provider_bn ?? $item->provider) : $item->provider,
+            ];
+        })->values())->header('Cache-Control', 'private, no-store');
+    })->middleware('throttle:60,1');
 });
 
 Route::get('/staff/login', fn () => view('staff.login'))->middleware(PrivateResponse::class)->name('login');
