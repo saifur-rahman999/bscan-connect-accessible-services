@@ -140,20 +140,20 @@ html[lang="bn"] .hero h1 { max-width: 17ch; font-size: clamp(1.95rem, 4.15vw, 3.
 .categories-section { margin-top: 2.3rem; }
 .categories-section h2 { margin-bottom: .85rem; font-size: clamp(1.3rem, 2vw, 1.75rem); }
 .category-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .75rem; }
-[data-category=education] { --category-bg: #dceefe; --category-lift: #eef6ff; --category-ink: #154b76; --category-accent: #287db9; }
-[data-category=health] { --category-bg: #d9f0f0; --category-lift: #edf8f7; --category-ink: #17565e; --category-accent: #378893; }
-[data-category=employment] { --category-bg: #e2eaf8; --category-lift: #f0f3fc; --category-ink: #344f80; --category-accent: #5a76ac; }
-[data-category=training] { --category-bg: #e7e3fa; --category-lift: #f2effb; --category-ink: #4c4583; --category-accent: #7665ad; }
-[data-category=entertainment] { --category-bg: #f3e2f4; --category-lift: #faf0fa; --category-ink: #693d72; --category-accent: #a762a6; }
-[data-category=sports] { --category-bg: #dceff8; --category-lift: #edf7fd; --category-ink: #215772; --category-accent: #468ba8; }
-[data-category=legal-aid] { --category-bg: #f8ebd5; --category-lift: #fcf5e8; --category-ink: #654722; --category-accent: #aa783d; }
-[data-category=accommodation] { --category-bg: #f4e5de; --category-lift: #fbf1ed; --category-ink: #6d473c; --category-accent: #a77059; }
+[data-category=education] { --category-bg: #dceefe; --category-lift: #eef6ff; --category-ink: #154b76; }
+[data-category=health] { --category-bg: #d9f0f0; --category-lift: #edf8f7; --category-ink: #17565e; }
+[data-category=employment] { --category-bg: #e2eaf8; --category-lift: #f0f3fc; --category-ink: #344f80; }
+[data-category=training] { --category-bg: #e7e3fa; --category-lift: #f2effb; --category-ink: #4c4583; }
+[data-category=entertainment] { --category-bg: #f3e2f4; --category-lift: #faf0fa; --category-ink: #693d72; }
+[data-category=sports] { --category-bg: #dceff8; --category-lift: #edf7fd; --category-ink: #215772; }
+[data-category=legal-aid] { --category-bg: #f8ebd5; --category-lift: #fcf5e8; --category-ink: #654722; }
+[data-category=accommodation] { --category-bg: #f4e5de; --category-lift: #fbf1ed; --category-ink: #6d473c; }
 .category-card {
     justify-content: flex-start; flex-direction: column; gap: .58rem;
-    min-height: 111px; padding: .8rem .35rem; background: linear-gradient(150deg, var(--category-bg), var(--category-lift)); color: var(--category-ink);
+    min-height: 111px; padding: .8rem .35rem; background: var(--white); color: var(--ink);
     border-color: var(--line); border-radius: 15px; font-size: .92rem; text-align: center; box-shadow: 0 3px 8px rgb(16 58 95 / 4%);
 }
-.category-card:hover { background: var(--category-bg, var(--leaf)); color: var(--category-ink, var(--pine)); border-color: var(--input-line); }
+.category-card:hover { background: #f7fafd; color: var(--pine); border-color: var(--input-line); }
 .category-card[aria-current] { background: var(--action); color: var(--white); border-color: var(--action); }
 .category-icon { flex: none; width: 43px; height: 43px; border-radius: 13px; display: inline-grid; place-items: center; background: var(--category-lift, var(--leaf)); color: var(--category-ink, var(--pine)); }
 .category-icon .icon { width: 20px; height: 20px; }
@@ -238,10 +238,9 @@ fieldset { min-inline-size: 0; }
 .applied-filters ul { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
 .applied-filters li { min-width: 0; padding: .24rem .6rem; border-radius: 8px; background: var(--hero); color: var(--pine); font-size: .88rem; overflow-wrap: anywhere; }
 .results-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.result-card { min-width: 0; display: flex; flex-direction: column; border-block-start: 4px solid var(--category-accent, var(--brand-blue)); box-shadow: var(--shadow); }
-.result-card-body { padding: 1rem 1.1rem .85rem; background: linear-gradient(150deg, var(--category-lift, var(--hero)), var(--category-bg, var(--leaf))); border-radius: calc(var(--curve) - 1px) calc(var(--curve) - 1px) 0 0; flex: 1; }
+.result-card { min-width: 0; display: flex; flex-direction: column; border-block-start: 2px solid var(--line); box-shadow: var(--shadow); }
+.result-card-body { padding: 1rem 1.1rem .85rem; border-radius: calc(var(--curve) - 1px) calc(var(--curve) - 1px) 0 0; flex: 1; }
 .result-card:hover, .result-card:focus-within { border-color: var(--input-line); }
-.result-card:hover, .result-card:focus-within { border-block-start-color: var(--category-accent, var(--brand-blue)); }
 .card-category-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .card-subcategory { color: var(--muted); font-size: .85rem; font-weight: 650; }
 .result-card .category-tag { background: var(--category-bg, var(--leaf)); }
@@ -252,10 +251,10 @@ fieldset { min-inline-size: 0; }
 .provider-name { font-size: .96rem; font-weight: 650; }
 .branch-line { display: flex; gap: .38rem; align-items: baseline; color: var(--muted); font-size: .9rem; margin-block: .3rem .8rem; }
 .branch-line .icon { align-self: center; }
-.card-access { padding: .52rem .65rem .62rem; border-radius: 10px; background: rgb(255 255 255 / 55%); }
+.card-access { padding: .52rem .65rem .62rem; border-radius: 10px; background: #f5f8fb; }
 .card-access .feature-pills { margin-bottom: 0; }
 .card-access-empty { font-size: .88rem; color: var(--muted); }
-.card-assessment { margin-block-start: auto; padding: .65rem 1.1rem .8rem; border-top: 1px solid var(--line); border-radius: 0 0 calc(var(--curve) - 1px) calc(var(--curve) - 1px); background: var(--category-lift, var(--hero)); }
+.card-assessment { margin-block-start: auto; padding: .65rem 1.1rem .8rem; border-top: 1px solid var(--line); border-radius: 0 0 calc(var(--curve) - 1px) calc(var(--curve) - 1px); background: var(--white); }
 .rating-label { margin-bottom: .3rem; color: var(--pine); font-size: .88rem; font-weight: 800; }
 .card-assessment .rating { padding: 0; border: 0; }
 .card-assessment .unrated { margin: 0; }

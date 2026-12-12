@@ -68,6 +68,7 @@ async function checkGuidedSearch(browser) {
     assert.equal(await page.locator('#guided-area option[value="মিরপুর"]').count(), 0);
     await areaSearch.fill('বন');
     assert.equal(await page.locator('#guided-area option[value="বনানী"]').count(), 1);
+    assert.equal(await page.locator('#guided-area option[value="বনশ্রী"]').count(), 1);
     assert.equal(await page.locator('#guided-area option[value="বাড্ডা"]').count(), 0);
     await areaSearch.fill('মিরপুর');
     await areaSearch.press('Enter');
@@ -75,8 +76,10 @@ async function checkGuidedSearch(browser) {
     assert(!(await areaSearch.isVisible()));
     await page.getByRole('checkbox', { name: 'ব্রেইল শেখার সুবিধা', exact: true }).check();
     await page.getByRole('button', { name: 'সেবা দেখুন' }).click();
-    assert.equal(await page.getByRole('article').count(), 1);
-    assert.match(await page.getByRole('article').innerText(), /ব্রেইল শেখার সুবিধা/);
+    assert.equal(await page.getByRole('article').count(), 2);
+    for (const result of await page.getByRole('article').all()) {
+        assert.match(await result.innerText(), /ব্রেইল শেখার সুবিধা/);
+    }
 
     await page.evaluate(() => sessionStorage.setItem('denySpeech', '1'));
     await page.goto(origin + '/en/guided-search');
@@ -123,6 +126,9 @@ async function run() {
         assert(await visitor.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         await visitor.getByRole('link', { name: 'English', exact: true }).click();
         assert.equal(await visitor.locator('.category-card').count(), 8);
+        assert.equal(await visitor.locator('.category-card').first().evaluate((card) => getComputedStyle(card).backgroundColor), 'rgb(255, 255, 255)');
+        assert.equal(await visitor.locator('.result-card').first().evaluate((card) => getComputedStyle(card).backgroundColor), 'rgb(255, 255, 255)');
+        assert.equal(await visitor.locator('.result-card-body').first().evaluate((card) => getComputedStyle(card).backgroundImage), 'none');
         const eastCard = visitor.getByRole('article').filter({ hasText: 'East Branch' }).filter({ hasText: 'Computer skills course' });
         const westCard = visitor.getByRole('article').filter({ hasText: 'West Branch' }).filter({ hasText: 'Computer skills course' });
         assert.match(await eastCard.innerText(), /Accessible toilet/);
@@ -134,6 +140,7 @@ async function run() {
         await visitor.keyboard.press('Enter');
         await scan(visitor, 'English mobile filters expanded');
         assert.equal(await visitor.getByLabel('Service category', { exact: true }).inputValue(), 'training');
+        await visitor.getByLabel('Service or organization name').fill('Computer skills course');
         const features = visitor.getByRole('group', { name: 'Accessibility features' });
         await features.getByLabel('Step-free route to the service').check();
         await features.getByLabel('Accessible toilet', { exact: true }).check();
