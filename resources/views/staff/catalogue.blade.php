@@ -12,7 +12,7 @@
 <select id="{{ $field }}" name="{{ $field }}"><option value="0">No</option><option value="1" @selected((string)$value==='1')>Yes</option></select>
 @elseif(in_array($field,['category','subcategory'],true))
 <select id="{{ $field }}" name="{{ $field }}"><option value="">Choose an option</option>@foreach($terms[$field==='category'?'categories':'entertainment'] as $key=>$label)<option value="{{ $key }}" @selected($value===$key)>{{ $label[0] }}</option>@endforeach</select>
-@elseif(in_array($field,['details','details_bn','eligibility','booking'],true))
+@elseif(in_array($field,['details','details_bn','activities','activities_bn','preparation','preparation_bn','eligibility','booking'],true))
 <textarea id="{{ $field }}" name="{{ $field }}">{{ $value }}</textarea>
 @elseif(in_array($field,['min_age','max_age'],true))
 @if($field==='min_age')<p id="age-hint">Enter the provider's published age limits in years. Leave a limit blank if it is unspecified.</p>@endif

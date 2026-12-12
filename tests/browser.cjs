@@ -175,6 +175,9 @@ async function run() {
         await visitor.getByText('Example listing', { exact: true }).waitFor();
         assert.match(await visitor.getByRole('main').innerText(), /4.5 \/ 5/);
         assert.equal(await visitor.locator('#access-features li').count(), 8);
+        assert(await visitor.getByRole('heading', { name: 'What the service includes' }).isVisible());
+        assert(await visitor.getByRole('heading', { name: 'How to prepare' }).isVisible());
+        assert.match(await visitor.locator('#service-activities + p').innerText(), /browser/);
         assert(await visitor.locator('#service-overview').evaluate((overview) =>
             Boolean(overview.compareDocumentPosition(document.getElementById('access-features')) & Node.DOCUMENT_POSITION_FOLLOWING)));
         await visitor.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Plan your visit' }).click();

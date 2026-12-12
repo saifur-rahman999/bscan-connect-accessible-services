@@ -14,7 +14,7 @@ class StaffController
     private const FORMS = [
         'organizations' => ['name', 'name_bn'],
         'places' => ['organization_id', 'name', 'name_bn', 'area', 'address', 'address_bn', 'landmark', 'landmark_bn', 'entrance', 'entrance_bn', 'map_query', 'map_embed', 'consent'],
-        'services' => ['organization_id', 'title', 'title_bn', 'category', 'subcategory', 'details', 'details_bn'],
+        'services' => ['organization_id', 'title', 'title_bn', 'category', 'subcategory', 'details', 'details_bn', 'activities', 'activities_bn', 'preparation', 'preparation_bn'],
         'offerings' => ['place_id', 'service_id', 'hours', 'contact', 'fee', 'booking', 'eligibility', 'min_age', 'max_age', 'active'],
     ];
 
@@ -77,6 +77,8 @@ class StaffController
             'category' => ['required', Rule::in(array_keys($terms['categories']))],
             'subcategory' => ['nullable', Rule::in(array_keys($terms['entertainment'])), 'prohibited_unless:category,entertainment'],
             'details' => 'required|string|max:8000', 'details_bn' => 'nullable|string|max:8000',
+            'activities' => 'nullable|string|max:4000', 'activities_bn' => 'nullable|string|max:4000',
+            'preparation' => 'nullable|string|max:4000', 'preparation_bn' => 'nullable|string|max:4000',
             'hours' => 'required|string|max:200', 'contact' => 'required|string|max:200',
             'fee' => 'nullable|string|max:160', 'booking' => 'nullable|string|max:3000',
             'eligibility' => 'nullable|string|max:3000', 'active' => 'required|boolean',

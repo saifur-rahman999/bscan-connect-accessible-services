@@ -297,6 +297,7 @@ fieldset { min-inline-size: 0; }
 .service-content { display: grid; gap: 1rem; }
 .content-panel, .visit-panel { padding: 1.3rem 1.5rem; box-shadow: var(--shadow); }
 .content-panel h2, .visit-panel h2 { font-size: clamp(1.25rem, 2.3vw, 1.6rem); margin-bottom: .6rem; }
+.service-subheading { margin: 1rem 0 .4rem; padding-top: .85rem; border-top: 1px solid var(--line); font-size: 1.08rem; }
 .service-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .85rem; }
 .service-facts > div { padding: .65rem .75rem; border-radius: 10px; background: var(--hero); }
 dt { font-weight: 750; }

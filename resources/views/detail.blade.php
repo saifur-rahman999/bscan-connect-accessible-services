@@ -2,6 +2,8 @@
 @php
 $bn = $locale === 'bn';
 $serviceTitle = $bn ? ($item->title_bn ?? $item->title) : $item->title;
+$activities = $bn ? ($item->activities_bn ?? $item->activities) : $item->activities;
+$preparation = $bn ? ($item->preparation_bn ?? $item->preparation) : $item->preparation;
 $address = $bn ? ($item->address_bn ?? $item->address) : $item->address;
 $landmark = $bn ? ($item->landmark_bn ?? $item->landmark) : $item->landmark;
 $entrance = $bn ? ($item->entrance_bn ?? $item->entrance) : $item->entrance;
@@ -46,6 +48,14 @@ $recordedFeatures = collect($features)->keyBy('feature');
         <section class="content-panel" id="service-overview" tabindex="-1" aria-labelledby="about-service">
             <h2 id="about-service">{{ $bn ? 'সেবা সম্পর্কে' : 'About this service' }}</h2>
             <p>{{ $bn ? ($item->details_bn ?? $item->details) : $item->details }}</p>
+            @if($activities)
+                <h3 id="service-activities" class="service-subheading">{{ $bn ? 'সেবায় যা থাকে' : 'What the service includes' }}</h3>
+                <p>{{ $activities }}</p>
+            @endif
+            @if($preparation)
+                <h3 id="service-preparation" class="service-subheading">{{ $bn ? 'যাওয়ার আগে প্রস্তুতি' : 'How to prepare' }}</h3>
+                <p>{{ $preparation }}</p>
+            @endif
             <dl class="service-facts">
                 <div><dt>{{ $bn ? 'ফি' : 'Fee' }}</dt><dd>{{ $item->fee ?? ($bn ? 'অজানা' : 'Unknown') }}</dd></div>
                 @if($item->booking)<div><dt>{{ $bn ? 'কীভাবে সেবা নেবেন' : 'Booking' }}</dt><dd>{{ $item->booking }}</dd></div>@endif

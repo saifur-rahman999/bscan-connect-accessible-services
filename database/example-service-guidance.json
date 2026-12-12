@@ -1,0 +1,1017 @@
+{
+  "preparation": {
+    "computer": [
+      "Bring your own device if you want to practise on it. Ask about available computers and software before enrolling.",
+      "নিজের ডিভাইসে অনুশীলন করতে চাইলে সেটি আনুন। ভর্তি হওয়ার আগে কী কম্পিউটার ও সফটওয়্যার পাওয়া যায় জেনে নিন।"
+    ],
+    "school": [
+      "Ask for the current admission dates and document list. Bring relevant school records and tell the team what learning formats work for your child.",
+      "ভর্তির তারিখ ও কাগজপত্রের বর্তমান তালিকা জেনে নিন। আগের স্কুলের প্রাসঙ্গিক নথি আনুন এবং শিশুর উপযোগী শেখার মাধ্যম জানান।"
+    ],
+    "children": [
+      "Ask whether a caregiver can join the first session. Share anything that helps the child settle into a new space.",
+      "প্রথম সেশনে অভিভাবক সঙ্গে থাকতে পারবেন কি না জেনে নিন। নতুন জায়গায় শিশুকে স্বস্তি দিতে কী সাহায্য করে তা জানান।"
+    ],
+    "study": [
+      "Bring a short reading passage or assignment you want to work on. Ask about the available reading formats in advance.",
+      "যে লেখা বা স্কুলের কাজ নিয়ে অনুশীলন করতে চান, তা সঙ্গে আনুন। কোন কোন মাধ্যমে পড়ার উপকরণ পাওয়া যায় তা আগেই জেনে নিন।"
+    ],
+    "braille": [
+      "Bring a Braille slate, device or practice text if you already use one. Ask which Braille code and formats the session uses.",
+      "ব্রেইল স্লেট, ডিভাইস বা অনুশীলনের লেখা ব্যবহার করে থাকলে সঙ্গে আনুন। সেশনে কোন ব্রেইল পদ্ধতি ও মাধ্যম ব্যবহার হয় জেনে নিন।"
+    ],
+    "movement": [
+      "Choose clothing you can move comfortably in and ask about equipment, session length and seated options before signing up.",
+      "আরামে চলাফেরা করা যায় এমন পোশাক বেছে নিন। নাম লেখানোর আগে সরঞ্জাম, সেশনের সময় ও বসে অংশ নেওয়ার বিকল্প জেনে নিন।"
+    ],
+    "health": [
+      "Bring any relevant summaries or referrals you already have. Ask about appointment fees and how the team shares its written notes.",
+      "থাকলে প্রাসঙ্গিক সারাংশ বা রেফারাল আনুন। সাক্ষাতের ফি ও লিখিত নোট কীভাবে পাওয়া যায় তা জেনে নিন।"
+    ],
+    "mobility": [
+      "Note one or two tasks you want to discuss and list any equipment you use. Ask whether equipment measurements or photos would help.",
+      "যে এক-দুটি কাজ নিয়ে কথা বলতে চান তা লিখুন এবং ব্যবহৃত সরঞ্জামের তালিকা করুন। মাপ বা ছবি কাজে আসবে কি না জেনে নিন।"
+    ],
+    "communication": [
+      "Share your preferred way to communicate when booking. Ask whether written material, a companion or an interpreter can be arranged.",
+      "বুকিংয়ের সময় আপনার পছন্দের যোগাযোগের মাধ্যম জানান। লিখিত উপকরণ, সঙ্গী বা দোভাষীর ব্যবস্থা করা যাবে কি না জেনে নিন।"
+    ],
+    "hearing": [
+      "Ask whether you should bring a hearing device or older assessment documents. Request written booking instructions if they would help.",
+      "শ্রবণযন্ত্র বা আগের মূল্যায়নের নথি আনতে হবে কি না জেনে নিন। সুবিধা হলে বুকিংয়ের লিখিত নির্দেশনা চান।"
+    ],
+    "vision": [
+      "Bring one example of text you struggle to read and share your preferred format, such as large print or a digital copy.",
+      "পড়তে অসুবিধা হয় এমন একটি লেখার নমুনা আনুন এবং বড় অক্ষর বা ডিজিটাল কপির মতো আপনার পছন্দের মাধ্যম জানান।"
+    ],
+    "sensory": [
+      "Ask about waiting times, lighting and quieter slots. Share any changes that would make the visit more comfortable.",
+      "অপেক্ষার সময়, আলো ও শান্ত সময়ের বিকল্প জেনে নিন। কোন পরিবর্তনে পরিদর্শন স্বস্তিদায়ক হবে তা জানান।"
+    ],
+    "job": [
+      "Bring a job advert or a recent CV if you have one. Tell the advisor which parts of the application you want to work on.",
+      "থাকলে চাকরির বিজ্ঞপ্তি বা সাম্প্রতিক জীবনবৃত্তান্ত আনুন। আবেদনের কোন অংশে কাজ করতে চান তা পরামর্শককে জানান।"
+    ],
+    "interview": [
+      "Bring a role description or one interview question you find difficult. Ask how feedback will be provided.",
+      "কাজের বিবরণ বা কঠিন মনে হয় এমন একটি সাক্ষাৎকারের প্রশ্ন আনুন। মতামত কীভাবে দেওয়া হবে তা জেনে নিন।"
+    ],
+    "workplace": [
+      "List the tasks or parts of the workday that need adjustments. Bring a job description or workplace policy if it helps explain them.",
+      "যেসব কাজে বা কর্মদিবসের অংশে পরিবর্তন দরকার তার তালিকা করুন। বুঝিয়ে বলতে কাজে এলে কাজের বিবরণ বা কর্মস্থলের নীতিমালা আনুন।"
+    ],
+    "legal": [
+      "Prepare a short timeline and bring copies of relevant papers. Ask what information the intake team needs to make a referral.",
+      "ঘটনার সংক্ষিপ্ত সময়ক্রম তৈরি করুন ও প্রাসঙ্গিক কাগজের কপি আনুন। রেফারালের জন্য কোন তথ্য দরকার তা জেনে নিন।"
+    ],
+    "driving": [
+      "Ask about learner eligibility, required documents, lesson costs and vehicle adaptations before paying or booking practice.",
+      "টাকা দেওয়া বা অনুশীলন বুক করার আগে শিক্ষার্থীর যোগ্যতা, প্রয়োজনীয় কাগজপত্র, ফি ও গাড়িতে কী ব্যবস্থা করা যায় জেনে নিন।"
+    ],
+    "workshop": [
+      "Ask which materials are provided and whether you can bring your own tools. Request instructions in your preferred format.",
+      "কোন উপকরণ দেওয়া হবে ও নিজের সরঞ্জাম আনা যাবে কি না জেনে নিন। পছন্দের মাধ্যমে নির্দেশনা চান।"
+    ],
+    "stay": [
+      "Confirm your dates, total charges, cancellation rules and the room and bathroom layout. Ask about any companion or access arrangements before paying.",
+      "তারিখ, মোট খরচ, বাতিলের নিয়ম এবং কক্ষ ও শৌচাগারের বিন্যাস নিশ্চিত করুন। টাকা দেওয়ার আগে সঙ্গী ও প্রবেশগম্যতার ব্যবস্থা জেনে নিন।"
+    ],
+    "cafe": [
+      "Confirm the group size and visit time. Ask for an updated menu and discuss seating or dietary needs in advance.",
+      "দলের সদস্যসংখ্যা ও যাওয়ার সময় ঠিক করুন। হালনাগাদ মেনু চান এবং আসন বা খাবারের প্রয়োজন আগেই জানান।"
+    ],
+    "outing": [
+      "Confirm the meeting point, route length, surfaces and rest stops. Ask how to leave the group early if needed.",
+      "জমায়েতের স্থান, পথের দৈর্ঘ্য, পথের অবস্থা ও বিরতির জায়গা নিশ্চিত করুন। প্রয়োজনে আগে দল ছেড়ে ফেরার উপায় জেনে নিন।"
+    ],
+    "screening": [
+      "Confirm the running time, caption or audio options and seat location for the specific performance before booking.",
+      "বুকিংয়ের আগে নির্দিষ্ট প্রদর্শনীর দৈর্ঘ্য, ক্যাপশন বা অডিওর বিকল্প এবং আসনের অবস্থান নিশ্চিত করুন।"
+    ],
+    "exhibit": [
+      "Ask about suitable visiting hours, gallery routes and whether printed or audio materials are offered for the chosen exhibit.",
+      "উপযোগী পরিদর্শনের সময়, গ্যালারির পথ এবং নির্বাচিত প্রদর্শনীতে ছাপানো বা অডিও উপকরণ পাওয়া যায় কি না জেনে নিন।"
+    ],
+    "group": [
+      "Ask about group size, session length and ways to take part. Mention any materials or communication format you would like.",
+      "দলের আকার, সেশনের সময় ও অংশ নেওয়ার উপায় জেনে নিন। কোনো উপকরণ বা যোগাযোগের নির্দিষ্ট মাধ্যম চাইলে জানান।"
+    ],
+    "sport": [
+      "Ask what equipment is available, whether there is a beginners' slot and how seating and rest breaks are organised.",
+      "কী সরঞ্জাম পাওয়া যায়, নতুনদের সময় আছে কি না এবং আসন ও বিরতির ব্যবস্থা কীভাবে হয় তা জেনে নিন।"
+    ],
+    "device": [
+      "Ask whether to bring a device, charger or a sample problem. Keep personal passwords and account information out of practice exercises.",
+      "ডিভাইস, চার্জার বা সমস্যার নমুনা আনতে হবে কি না জেনে নিন। অনুশীলনে ব্যক্তিগত পাসওয়ার্ড ও অ্যাকাউন্টের তথ্য ব্যবহার করবেন না।"
+    ],
+    "library": [
+      "Ask about booking a desk, available reading formats and whether you need to reserve particular materials before arriving.",
+      "ডেস্ক বুকিং, পড়ার উপকরণের মাধ্যম ও যাওয়ার আগে নির্দিষ্ট উপকরণ সংরক্ষণ করতে হবে কি না জেনে নিন।"
+    ]
+  },
+  "services": {
+    "Computer skills course": {
+      "preparation": "computer",
+      "activities": [
+        "Practice starts with opening a browser and organising files. Learners then draft an email, edit a document and complete a practice online form.",
+        "ব্রাউজার খোলা ও ফাইল গোছানো দিয়ে অনুশীলন শুরু হয়। এরপর ইমেইল লেখা, ডকুমেন্ট সম্পাদনা ও অনুশীলনী অনলাইন ফর্ম পূরণ করা হয়।"
+      ]
+    },
+    "Primary school admission": {
+      "preparation": "school",
+      "activities": [
+        "The orientation covers classroom routines, how families communicate with teachers and which classroom materials can be requested in advance.",
+        "পরিচিতি সেশনে শ্রেণিকক্ষের রুটিন, শিক্ষকের সঙ্গে অভিভাবকের যোগাযোগ এবং কোন শিক্ষাসামগ্রী আগে থেকে চাওয়া যায় তা জানা যায়।"
+      ]
+    },
+    "Physiotherapy and mobility consultation": {
+      "preparation": "mobility",
+      "activities": [
+        "The clinician asks about movement at home and outside, reviews the support already in use and discusses what a follow-up appointment would cover.",
+        "চিকিৎসক বাড়ি ও বাইরে চলাফেরার কথা শোনেন, ব্যবহৃত সহায়তা দেখেন এবং পরবর্তী সাক্ষাতে কী নিয়ে আলোচনা হবে তা জানান।"
+      ]
+    },
+    "Career counselling and job preparation": {
+      "preparation": "job",
+      "activities": [
+        "The counsellor reviews transferable skills, helps choose suitable vacancies and practises turning past experience into examples for an interview.",
+        "পরামর্শক বিভিন্ন কাজে প্রয়োগযোগ্য দক্ষতা দেখেন, উপযুক্ত চাকরি বাছতে সাহায্য করেন ও পুরোনো অভিজ্ঞতা সাক্ষাৎকারে উদাহরণ হিসেবে বলার অনুশীলন করান।"
+      ]
+    },
+    "Inclusive recreation and sports sessions": {
+      "preparation": "movement",
+      "activities": [
+        "Participants can try seated movement, throwing games and group drills, with a choice of pace and time for breaks.",
+        "অংশগ্রহণকারীরা বসে নড়াচড়া, বল ছোড়ার খেলা ও দলীয় অনুশীলন চেষ্টা করতে পারেন। গতি বেছে নেওয়া ও বিরতি নেওয়ার সুযোগ থাকে।"
+      ]
+    },
+    "Legal information and referral appointment": {
+      "preparation": "legal",
+      "activities": [
+        "The intake worker helps organise your questions, identifies the relevant papers and outlines possible referral options for further advice.",
+        "কর্মী প্রশ্ন গুছিয়ে নিতে ও প্রাসঙ্গিক কাগজ চিহ্নিত করতে সাহায্য করেন। আরও পরামর্শের জন্য সম্ভাব্য রেফারালের উপায়ও জানান।"
+      ]
+    },
+    "Short-stay accommodation enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "The desk can compare room types and explain the check-in process, guest rules and how to request specific room arrangements.",
+        "ডেস্ক থেকে বিভিন্ন কক্ষের ধরন তুলনা, চেক-ইন পদ্ধতি, অতিথির নিয়ম ও কক্ষের বিশেষ ব্যবস্থা চাওয়ার উপায় জানা যায়।"
+      ]
+    },
+    "Restaurant or café": {
+      "preparation": "cafe",
+      "activities": [
+        "The team can share the menu, explain the ordering process and discuss table placement for individuals, families or groups.",
+        "কর্মীরা মেনু দিতে, অর্ডারের পদ্ধতি বোঝাতে এবং একা, পরিবার বা দল নিয়ে গেলে টেবিলের বিন্যাস নিয়ে কথা বলতে পারেন।"
+      ]
+    },
+    "Park or tourist site": {
+      "preparation": "outing",
+      "activities": [
+        "The visit plan can include a meeting point, route choices, expected walking time and possible stopping points along the way.",
+        "পরিদর্শনের পরিকল্পনায় জমায়েতের স্থান, পথের বিকল্প, হাঁটার সম্ভাব্য সময় ও পথে থামার জায়গা থাকতে পারে।"
+      ]
+    },
+    "Cinema hall or theatre": {
+      "preparation": "screening",
+      "activities": [
+        "The booking team can clarify the screening schedule, how to collect tickets and where different seats are located.",
+        "বুকিং টিম প্রদর্শনীর সময়, টিকিট সংগ্রহের উপায় ও বিভিন্ন আসনের অবস্থান বুঝিয়ে দিতে পারে।"
+      ]
+    },
+    "Museum or cultural centre": {
+      "preparation": "exhibit",
+      "activities": [
+        "Visits can include a gallery introduction, time to explore selected exhibits and guidance on arranging a group tour.",
+        "পরিদর্শনে গ্যালারির পরিচিতি, নির্বাচিত প্রদর্শনী দেখার সময় এবং দলীয় ভ্রমণ আয়োজনের নির্দেশনা থাকতে পারে।"
+      ]
+    },
+    "Historical site": {
+      "preparation": "outing",
+      "activities": [
+        "A guide introduces the site's history and explains route alternatives, uneven sections and expected stops before the tour starts.",
+        "ভ্রমণ শুরুর আগে গাইড স্থানের ইতিহাস, বিকল্প পথ, অসমতল অংশ ও কোথায় থামা হবে তা জানান।"
+      ]
+    },
+    "Community arts activities": {
+      "preparation": "workshop",
+      "activities": [
+        "Choose a short craft activity, watch a demonstration and work on a small piece at a pace that suits you.",
+        "সংক্ষিপ্ত কারুশিল্প বেছে নিয়ে কাজের নমুনা দেখুন এবং নিজের সুবিধামতো গতিতে একটি ছোট কাজ করুন।"
+      ]
+    },
+    "After-school reading support": {
+      "preparation": "study",
+      "activities": [
+        "The tutor breaks a passage into short parts, practises unfamiliar words with the learner and gives a brief home-reading plan.",
+        "শিক্ষক লেখাটি ছোট অংশে ভাগ করেন, অপরিচিত শব্দ অনুশীলন করান এবং বাড়িতে পড়ার সংক্ষিপ্ত পরিকল্পনা দেন।"
+      ]
+    },
+    "Workplace accommodation planning": {
+      "preparation": "workplace",
+      "activities": [
+        "The session turns day-to-day barriers into concrete requests, such as written instructions, scheduling changes or a different workstation setup.",
+        "দৈনন্দিন বাধাগুলো থেকে লিখিত নির্দেশনা, সময়সূচির পরিবর্তন বা কাজের ডেস্কের বিন্যাস বদলানোর মতো নির্দিষ্ট অনুরোধ তৈরি করা হয়।"
+      ]
+    },
+    "Community storytelling circle": {
+      "preparation": "group",
+      "activities": [
+        "A facilitator introduces a theme and lets participants take turns contributing a story, a drawing or a written response.",
+        "সঞ্চালক একটি বিষয় দেন এবং অংশগ্রহণকারীরা পালা করে গল্প, ছবি বা লিখিত প্রতিক্রিয়া দিয়ে অংশ নেন।"
+      ]
+    },
+    "Communication support consultation": {
+      "preparation": "communication",
+      "activities": [
+        "The consultation discusses where communication gets difficult and identifies practical prompts or written formats to explore next.",
+        "কোথায় যোগাযোগে অসুবিধা হয় তা আলোচনা করা হয় এবং পরবর্তী সময়ে চেষ্টা করার মতো সংকেত বা লিখিত মাধ্যম বেছে নেওয়া হয়।"
+      ]
+    },
+    "Help preparing a referral request": {
+      "preparation": "legal",
+      "activities": [
+        "The worker helps draft a short account of the issue and checks that the referral includes relevant dates and documents.",
+        "কর্মী সমস্যার সংক্ষিপ্ত বিবরণ লিখতে সাহায্য করেন এবং রেফারালে দরকারি তারিখ ও কাগজপত্র রয়েছে কি না দেখেন।"
+      ]
+    },
+    "Digital banking and forms workshop": {
+      "preparation": "device",
+      "activities": [
+        "Practice covers navigating example forms, identifying required fields and checking a transaction summary before confirming a practice exercise.",
+        "নমুনা ফর্ম ব্যবহার, বাধ্যতামূলক ঘর চেনা ও অনুশীলনী লেনদেন নিশ্চিত করার আগে সারাংশ যাচাই শেখানো হয়।"
+      ]
+    },
+    "Introductory driving lessons": {
+      "preparation": "driving",
+      "activities": [
+        "An instructor introduces the lesson sequence, explains the controls and discusses possible arrangements before any practical session is booked.",
+        "ব্যবহারিক সেশন বুক করার আগে প্রশিক্ষক ক্লাসের ধাপ ও গাড়ির নিয়ন্ত্রণ বোঝান এবং সম্ভাব্য ব্যবস্থা নিয়ে কথা বলেন।"
+      ]
+    },
+    "Seated badminton practice": {
+      "preparation": "sport",
+      "activities": [
+        "The coach teaches racket grip and serving through short drills, then sets up modified rallies with frequent pauses.",
+        "কোচ ছোট অনুশীলনে র‍্যাকেট ধরা ও সার্ভ শেখান। এরপর ঘন ঘন বিরতি দিয়ে বদলানো নিয়মে বল আদান-প্রদান করান।"
+      ]
+    },
+    "Courtyard café visit": {
+      "preparation": "cafe",
+      "activities": [
+        "The host can help a group choose a visit slot, review the written menu and check space around a planned table.",
+        "আয়োজক দলকে যাওয়ার সময় বেছে নিতে, লিখিত মেনু দেখতে এবং নির্ধারিত টেবিলের আশপাশের জায়গা যাচাই করতে সাহায্য করতে পারেন।"
+      ]
+    },
+    "Adult literacy classes": {
+      "preparation": "study",
+      "activities": [
+        "Short exercises cover reading common signs, recognising instructions on a form and writing the information needed in everyday tasks.",
+        "ছোট অনুশীলনে সাধারণ সাইন পড়া, ফর্মের নির্দেশনা চেনা এবং দৈনন্দিন কাজে দরকারি তথ্য লেখা শেখানো হয়।"
+      ]
+    },
+    "Job application drop-in": {
+      "preparation": "job",
+      "activities": [
+        "Bring one vacancy to review with an adviser, identify required documents and make a checklist for submitting the application.",
+        "একটি চাকরির বিজ্ঞপ্তি নিয়ে এসে পরামর্শকের সঙ্গে প্রয়োজনীয় কাগজ চিহ্নিত করুন ও আবেদন জমা দেওয়ার তালিকা তৈরি করুন।"
+      ]
+    },
+    "Short-stay room enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "The desk discusses room size, the entry route, bathroom fittings and what to expect when checking in.",
+        "ডেস্ক কক্ষের আকার, প্রবেশের পথ, শৌচাগারের বিন্যাস এবং চেক-ইনের ধাপ নিয়ে আলোচনা করে।"
+      ]
+    },
+    "Community film screening": {
+      "preparation": "screening",
+      "activities": [
+        "The programme desk explains the film schedule, seating zones and how to request captions or accessible seating for a screening.",
+        "প্রোগ্রাম ডেস্ক সিনেমার সময়সূচি, আসনের ভাগ এবং ক্যাপশন বা প্রবেশগম্য আসন চাওয়ার উপায় জানায়।"
+      ]
+    },
+    "Family mobility consultation": {
+      "preparation": "mobility",
+      "activities": [
+        "The intake focuses on movement during everyday family activities and prepares a written list of points to raise at a follow-up.",
+        "দৈনন্দিন পারিবারিক কাজে চলাফেরার বিষয়গুলো নিয়ে আলোচনা হয় এবং পরবর্তী সাক্ষাতে কী কী বলবেন তার লিখিত তালিকা তৈরি করা হয়।"
+      ]
+    },
+    "Indoor target games": {
+      "preparation": "sport",
+      "activities": [
+        "Small groups practise aiming at adjustable targets with lightweight equipment and rotate roles between rounds.",
+        "ছোট দলে হালকা সরঞ্জাম দিয়ে বদলানো যায় এমন লক্ষ্যভেদ অনুশীলন হয় এবং প্রতি রাউন্ডে দায়িত্ব বদলানো হয়।"
+      ]
+    },
+    "Neighbourhood heritage walk briefing": {
+      "preparation": "outing",
+      "activities": [
+        "The briefing introduces local landmarks, explains longer and shorter route options and reviews rest points for the group.",
+        "প্রস্তুতি আলোচনায় এলাকার পরিচিত স্থান দেখানো হয়, ছোট-বড় পথের বিকল্প ও দলের বিশ্রামের জায়গা বোঝানো হয়।"
+      ]
+    },
+    "Documents and appointment clinic": {
+      "preparation": "legal",
+      "activities": [
+        "The worker sorts papers by topic and date, highlights missing items and helps list questions for the advice appointment.",
+        "কর্মী কাগজপত্র বিষয় ও তারিখ অনুযায়ী সাজান, অনুপস্থিত নথি চিহ্নিত করেন এবং সাক্ষাতের প্রশ্নের তালিকা তৈরিতে সাহায্য করেন।"
+      ]
+    },
+    "Accessible reading club": {
+      "preparation": "library",
+      "activities": [
+        "Readers discuss a short selection each week and can take part by speaking, writing comments or listening to the group.",
+        "পাঠকেরা প্রতি সপ্তাহে ছোট একটি লেখা নিয়ে আলোচনা করেন। কথা বলে, মন্তব্য লিখে বা আলোচনা শুনে অংশ নেওয়া যায়।"
+      ]
+    },
+    "Interview preparation session": {
+      "preparation": "interview",
+      "activities": [
+        "A practice interview covers a short introduction, examples from past experience and questions to ask about the role.",
+        "অনুশীলনী সাক্ষাৎকারে সংক্ষিপ্ত পরিচয়, আগের অভিজ্ঞতার উদাহরণ ও পদটি নিয়ে কী প্রশ্ন করবেন তা চর্চা হয়।"
+      ]
+    },
+    "Customer communication workshop": {
+      "preparation": "workshop",
+      "activities": [
+        "Role-play uses requests, clarifying questions and a simple written log to practise handling customer conversations.",
+        "ভূমিকাভিনয়ে অনুরোধ শোনা, বোঝার জন্য প্রশ্ন করা ও লিখিত নোট রাখা দিয়ে গ্রাহকের সঙ্গে কথা বলার অনুশীলন হয়।"
+      ]
+    },
+    "Guest room availability desk": {
+      "preparation": "stay",
+      "activities": [
+        "The desk compares available dates and explains room access, companion arrangements and which fees are included in a booking.",
+        "ডেস্ক খালি তারিখগুলো তুলনা করে এবং কক্ষে যাওয়ার পথ, সঙ্গীর ব্যবস্থা ও বুকিংয়ের খরচে কী অন্তর্ভুক্ত তা জানায়।"
+      ]
+    },
+    "Local history archive visit": {
+      "preparation": "exhibit",
+      "activities": [
+        "A guided introduction connects selected photographs and maps to short accounts of everyday life in the surrounding community.",
+        "গাইড নির্বাচিত ছবি ও মানচিত্রের সঙ্গে আশপাশের এলাকার মানুষের দৈনন্দিন জীবনের ছোট বর্ণনা মিলিয়ে দেখান।"
+      ]
+    },
+    "Riverside group outings": {
+      "preparation": "outing",
+      "activities": [
+        "The coordinator reviews the route, assembly point and timing and describes where participants can take a break.",
+        "সমন্বয়কারী পথ, জমায়েতের স্থান ও সময় বুঝিয়ে দেন এবং কোথায় বিরতি নেওয়া যাবে তা জানান।"
+      ]
+    },
+    "Beginner table tennis practice": {
+      "preparation": "sport",
+      "activities": [
+        "The coach demonstrates racket grip and ball control before arranging short rallies with optional breaks.",
+        "সংক্ষিপ্ত র‍্যালির আগে কোচ র‍্যাকেট ধরা ও বল নিয়ন্ত্রণ দেখান। চাইলে অনুশীলনের মাঝখানে বিরতি নেওয়া যায়।"
+      ]
+    },
+    "Primary school admission and Braille support": {
+      "preparation": "school",
+      "activities": [
+        "An orientation for families covers primary school admission and how Braille reading and writing are introduced in class. Families can discuss the child's current reading method and ask about adapted books and classroom participation.",
+        "প্রাথমিক বিদ্যালয়ে ভর্তি ও শ্রেণিকক্ষে ব্রেইল পড়া-লেখা কীভাবে শুরু হয়, তা পরিবারকে বুঝিয়ে দেওয়া হয়। শিশু এখন কীভাবে পড়ে, উপযোগী বই পাওয়া যাবে কি না এবং ক্লাসে কীভাবে অংশ নিতে পারবে, তা নিয়ে কথা বলা যায়।"
+      ]
+    },
+    "Early learning and school readiness": {
+      "preparation": "children",
+      "activities": [
+        "Children try short activities involving stories, counting and turn-taking. The orientation gives caregivers a chance to discuss how the child communicates and what helps them settle into a classroom routine.",
+        "শিশুরা গল্প শোনা, গোনা ও পালা করে খেলায় অংশ নেয়। শিশু কীভাবে যোগাযোগ করে ও শ্রেণিকক্ষের রুটিনে অভ্যস্ত হতে কী সহায়তা লাগে, তা নিয়ে অভিভাবকেরা কথা বলতে পারেন।"
+      ]
+    },
+    "After-school reading and homework help": {
+      "preparation": "study",
+      "activities": [
+        "Learners bring a current reading or homework task and work through it in smaller steps. Sessions can include reading aloud, checking understanding and practising how to start the next assignment independently.",
+        "শিক্ষার্থীরা স্কুলের পড়া বা বাড়ির কাজ নিয়ে আসে এবং ছোট ধাপে তা সম্পন্ন করার অনুশীলন করে। পড়ে শোনানো, বোঝাপড়া যাচাই ও পরের কাজটি নিজে শুরু করার কৌশল নিয়ে সেশনে কাজ করা হয়।"
+      ]
+    },
+    "Sign-supported learning group": {
+      "preparation": "communication",
+      "activities": [
+        "Learners practise classroom vocabulary through signs, pictures and short group activities. Families can ask how the group introduces unfamiliar words and supports participation during shared tasks.",
+        "ইশারা, ছবি ও ছোট দলীয় কাজের মাধ্যমে শ্রেণিকক্ষের প্রয়োজনীয় শব্দ অনুশীলন করা হয়। নতুন শব্দ কীভাবে পরিচয় করানো হয় ও দলীয় কাজে কী সহায়তা থাকে, তা পরিবার জানতে পারে।"
+      ]
+    },
+    "Computer skills and screen-reader course": {
+      "preparation": "computer",
+      "activities": [
+        "Learners practise navigating a desktop, browsing and editing documents using the keyboard and a screen reader. Exercises include finding a heading, completing a simple form and saving the finished work.",
+        "কীবোর্ড ও স্ক্রিন রিডার দিয়ে ডেস্কটপ ব্যবহার, ওয়েব ব্রাউজিং ও নথি সম্পাদনা অনুশীলন করা হয়। শিরোনাম খোঁজা, সাধারণ ফর্ম পূরণ ও কাজ সংরক্ষণ করার অনুশীলনও থাকে।"
+      ]
+    },
+    "Braille literacy and note-taking workshop": {
+      "preparation": "braille",
+      "activities": [
+        "This workshop covers reading short Braille passages, writing key words and organising notes. Learners practise finding information again in their own notes after a short reading or listening exercise.",
+        "ছোট ব্রেইল লেখা পড়া, গুরুত্বপূর্ণ শব্দ লেখা ও নোট গুছিয়ে রাখা শেখানো হয়। অল্প কিছু পড়া বা শোনার পর নিজের নোট থেকে দরকারি তথ্য আবার খুঁজে বের করার অনুশীলন থাকে।"
+      ]
+    },
+    "Beginner seated movement class": {
+      "preparation": "movement",
+      "activities": [
+        "Participants practise gentle seated movements with pauses and options for a smaller range of motion. An introduction explains how the class is paced and where participants can take breaks.",
+        "বিরতি নিয়ে বসে হালকা নড়াচড়ার অনুশীলন হয়। প্রয়োজনে কম পরিসরে নড়াচড়া করার সুযোগ থাকে। শুরুতেই ক্লাসের গতি ও কোথায় বিরতি নেওয়া যাবে তা জানানো হয়।"
+      ]
+    },
+    "Physiotherapy and mobility assessment": {
+      "preparation": "mobility",
+      "activities": [
+        "The first appointment records which daily movements are difficult, such as standing up, walking indoors or getting around outside. The discussion covers existing supports and whether a follow-up assessment is appropriate.",
+        "প্রথম সাক্ষাতে উঠে দাঁড়ানো, ঘরের ভেতরে হাঁটা বা বাইরে চলাচলের মতো দৈনন্দিন কোন কাজগুলো কঠিন, তা জানা হয়। এখন কী সহায়তা ব্যবহার করছেন ও পরবর্তী মূল্যায়ন দরকার কি না, তা আলোচনায় আসে।"
+      ]
+    },
+    "Speech and communication consultation": {
+      "preparation": "communication",
+      "activities": [
+        "The consultation explores everyday situations where communication is difficult, including school, home and appointments. It can cover current use of speech, gestures or pictures and questions for a follow-up session.",
+        "স্কুল, বাসা ও সাক্ষাতের সময় কোন পরিস্থিতিতে যোগাযোগ কঠিন হয়, তা নিয়ে কথা বলা হয়। কথা, ইশারা বা ছবি এখন কীভাবে ব্যবহার করা হয় এবং পরের সাক্ষাতে কী আলোচনা দরকার, তাও জানা যায়।"
+      ]
+    },
+    "Hearing assessment appointment desk": {
+      "preparation": "hearing",
+      "activities": [
+        "The desk helps visitors describe changes in hearing and identify what information the assessment team will need. Staff explain the appointment process and how to request written communication on arrival.",
+        "শ্রবণে কী পরিবর্তন হয়েছে ও মূল্যায়নকারী দলের কী তথ্য লাগবে, তা গুছিয়ে বলতে ডেস্কটি সহায়তা করে। সাক্ষাতের প্রক্রিয়া ও পৌঁছে লিখিত যোগাযোগের অনুরোধ করার পদ্ধতিও জানা যায়।"
+      ]
+    },
+    "Assistive equipment consultation": {
+      "preparation": "device",
+      "activities": [
+        "Visitors discuss when their current equipment helps and where it causes difficulty. The consultation clarifies questions about fit, everyday transport and what to bring to a further equipment assessment.",
+        "বর্তমান সহায়ক সরঞ্জাম কখন কাজে লাগে ও কোথায় অসুবিধা করে, তা নিয়ে আলোচনা করা হয়। মাপ, প্রতিদিন বহন করা এবং পরবর্তী সরঞ্জাম মূল্যায়নে কী নিতে হবে, সে সম্পর্কেও প্রশ্ন করা যায়।"
+      ]
+    },
+    "Step-free short-stay room enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "The desk takes short-stay enquiries and discusses the route from the entrance to the room, the bathroom layout and visitor arrangements. Guests can ask about a specific room when checking their dates.",
+        "স্বল্পমেয়াদি থাকার জন্য দরজা থেকে কক্ষ পর্যন্ত পথ, গোসলখানার বিন্যাস ও দর্শনার্থীর নিয়ম নিয়ে কথা বলা যায়। তারিখ জানিয়ে নির্দিষ্ট কক্ষ সম্পর্কে প্রশ্ন করা যায়।"
+      ]
+    },
+    "Family guest room enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "Families can discuss who will share a room, how many beds are needed and how arrival works after a journey. The enquiry also covers storage for mobility equipment and any room setup requests.",
+        "পরিবারের কারা এক কক্ষে থাকবেন, কয়টি বিছানা লাগবে এবং যাত্রার পর পৌঁছালে কীভাবে কক্ষে উঠবেন, তা নিয়ে কথা বলা যায়। চলাচলের সরঞ্জাম রাখা ও কক্ষের বিন্যাসের অনুরোধও জানানো যায়।"
+      ]
+    },
+    "Low-noise indoor table games": {
+      "preparation": "group",
+      "activities": [
+        "The session offers familiar tabletop games in small groups, with a short explanation of the rules before play. Participants can choose a shorter round or take a pause between games.",
+        "ছোট দলে পরিচিত টেবিল গেম খেলা হয়। খেলার আগে সংক্ষেপে নিয়ম বুঝিয়ে দেওয়া হয়। অংশগ্রহণকারীরা ছোট রাউন্ড বেছে নিতে বা খেলার মাঝে বিরতি নিতে পারেন।"
+      ]
+    },
+    "Job listings and referral desk": {
+      "preparation": "job",
+      "activities": [
+        "Staff help visitors review listings by role, schedule and location. If a listing fits, the desk explains what the employer requests and how to prepare an application or referral.",
+        "কাজের ধরন, সময় ও এলাকা ধরে চাকরির তালিকা দেখতে সহায়তা করা হয়। উপযুক্ত বিজ্ঞপ্তি পাওয়া গেলে নিয়োগদাতা কী চেয়েছেন ও আবেদন বা রেফারেলের জন্য কীভাবে প্রস্তুত হবেন, তা বোঝানো হয়।"
+      ]
+    },
+    "CV writing and interview preparation": {
+      "preparation": "interview",
+      "activities": [
+        "A short workshop helps participants organise experience and skills in a CV. A practice interview then gives them time to explain a task they have done and ask about the role.",
+        "অভিজ্ঞতা ও দক্ষতা জীবনবৃত্তান্তে গুছিয়ে লিখতে সাহায্য করা হয়। এরপর সাক্ষাৎকারের অনুশীলনে নিজের করা কাজের উদাহরণ দেওয়া ও পদটি সম্পর্কে প্রশ্ন করার সুযোগ থাকে।"
+      ]
+    },
+    "Return-to-work planning": {
+      "preparation": "workplace",
+      "activities": [
+        "An adviser helps participants map the tasks, hours and travel involved in returning to work. They can draft questions for an employer about a gradual return or changes to the way a task is done.",
+        "কাজে ফেরার সময় দায়িত্ব, কর্মঘণ্টা ও যাতায়াত কীভাবে সামলাবেন, তা গুছাতে সহায়তা করা হয়। ধাপে ধাপে কাজে ফেরা বা কাজের পদ্ধতিতে পরিবর্তন নিয়ে নিয়োগদাতাকে কী প্রশ্ন করবেন, তার খসড়া করা যায়।"
+      ]
+    },
+    "Beginner driving lessons": {
+      "preparation": "driving",
+      "activities": [
+        "The first session covers basic vehicle controls, mirrors and observation, followed by a discussion about lesson pacing. Learners can ask which vehicle is used and how practical sessions are arranged.",
+        "প্রথম সেশনে গাড়ির নিয়ন্ত্রণ, আয়না ব্যবহার ও চারপাশ পর্যবেক্ষণ নিয়ে পরিচিতি দেওয়া হয়। কোন গাড়িতে শেখানো হবে ও ব্যবহারিক ক্লাসের ব্যবস্থা কীভাবে হয়, তা জিজ্ঞেস করা যায়।"
+      ]
+    },
+    "Sewing and clothing repair workshop": {
+      "preparation": "workshop",
+      "activities": [
+        "Participants practise threading, simple seams and mending a tear or loose hem using fabric samples. The tutor explains tools and helps learners choose an exercise suited to their experience.",
+        "কাপড়ের নমুনা দিয়ে সুতা পরানো, সহজ সেলাই, ছেঁড়া অংশ জোড়া ও খুলে যাওয়া পাড় মেরামত অনুশীলন করা হয়। সরঞ্জামের পরিচয় দিয়ে প্রশিক্ষক অভিজ্ঞতা অনুযায়ী কাজ বেছে নিতে সাহায্য করেন।"
+      ]
+    },
+    "Disability rights and legal aid referral": {
+      "preparation": "legal",
+      "activities": [
+        "The intake helps a visitor organise the facts of a disability rights issue and identify the type of legal support needed. Staff discuss documents and questions that may be useful when contacting the referral service.",
+        "প্রতিবন্ধী ব্যক্তির অধিকারসংক্রান্ত ঘটনার তথ্য গুছিয়ে কী ধরনের আইনি সহায়তা দরকার, তা নির্ধারণে সাহায্য করা হয়। রেফারেল সেবার সঙ্গে যোগাযোগের সময় কোন নথি ও প্রশ্ন কাজে লাগবে, তা আলোচনা করা হয়।"
+      ]
+    },
+    "Legal paperwork and application support": {
+      "preparation": "legal",
+      "activities": [
+        "Visitors can bring a form or official letter and work through its sections with an adviser. The session helps identify missing supporting documents and questions to raise with the submitting office.",
+        "ফর্ম বা দাপ্তরিক চিঠি নিয়ে এসে পরামর্শকের সঙ্গে অংশগুলো দেখে নেওয়া যায়। কোন সংযুক্ত নথি বাকি আছে ও জমা দেওয়ার দপ্তরে কী প্রশ্ন করা দরকার, তা গুছিয়ে নেওয়া হয়।"
+      ]
+    },
+    "Community café with written menus": {
+      "preparation": "cafe",
+      "activities": [
+        "Visitors can look over a written menu and place an order at the counter. Small groups can ask how tables are arranged and whether seating can be reserved together.",
+        "লিখিত মেনু দেখে কাউন্টারে খাবারের অর্ডার দেওয়া যায়। ছোট দল টেবিলের বিন্যাস ও একসঙ্গে বসার জায়গা আগে থেকে রাখা যায় কি না, তা জানতে পারে।"
+      ]
+    },
+    "Neighbourhood park meetup": {
+      "preparation": "outing",
+      "activities": [
+        "Participants meet at a stated entrance and choose between a short walk and a seated gathering. The host explains the meeting time, rest stops and how the meetup responds to weather changes.",
+        "নির্ধারিত প্রবেশমুখে সবাই জড়ো হয়ে অল্প পথ হাঁটা বা বসে আড্ডার মধ্যে বেছে নিতে পারেন। মিলিত হওয়ার সময়, বিশ্রামের জায়গা ও আবহাওয়া বদলালে পরিকল্পনা কী হবে, তা জানানো হয়।"
+      ]
+    },
+    "Captioned community cinema screening": {
+      "preparation": "screening",
+      "activities": [
+        "The organiser lists the film, running time and caption language before each screening. Visitors can ask about seats with a good view of the captions and how re-entry works during the film.",
+        "আয়োজক প্রতিটি প্রদর্শনীর আগে ছবির নাম, দৈর্ঘ্য ও ক্যাপশনের ভাষা জানান। ক্যাপশন ভালো দেখা যায় এমন আসন ও মাঝপথে বাইরে গেলে আবার প্রবেশের ব্যবস্থা সম্পর্কে প্রশ্ন করা যায়।"
+      ]
+    },
+    "Neighbourhood museum and cultural exhibit": {
+      "preparation": "exhibit",
+      "activities": [
+        "Small groups can browse displays of local craft and neighbourhood life. An introduction points out the exhibit sequence and where visitors can pause or ask for more information about an object.",
+        "ছোট দলে স্থানীয় কারুশিল্প ও পাড়ার জীবন নিয়ে সাজানো প্রদর্শনী দেখা যায়। শুরুতে কোন অংশের পর কোনটি আসবে ও কোথায় থেমে কোনো বস্তু সম্পর্কে জানতে পারবেন, তা বলা হয়।"
+      ]
+    },
+    "Local history and heritage walk briefing": {
+      "preparation": "outing",
+      "activities": [
+        "A briefing introduces the landmarks along the planned route and shares the expected walking distance and stopping points. Participants can ask which sections can be skipped while still joining the group discussion.",
+        "নির্ধারিত পথের ঐতিহাসিক স্থাপনাগুলোর পরিচয়, কতটা হাঁটতে হবে ও কোথায় থামা হবে, তা আগে জানানো হয়। হাঁটার কোনো অংশ বাদ দিয়েও কীভাবে দলীয় আলোচনায় যোগ দেওয়া যায়, তা জানতে পারবেন।"
+      ]
+    },
+    "Community music and craft session": {
+      "preparation": "group",
+      "activities": [
+        "The session combines short rhythm activities with a simple craft project. Participants choose which activities to join and can ask about materials, group size and the expected noise level.",
+        "ছন্দ নিয়ে ছোট অনুশীলনের সঙ্গে সহজ একটি হাতের কাজ করা হয়। অংশগ্রহণকারীরা কোন কাজে যোগ দেবেন তা বেছে নিতে পারেন এবং উপকরণ, দলের আকার ও সম্ভাব্য শব্দের মাত্রা সম্পর্কে জানতে পারেন।"
+      ]
+    },
+    "Recreational badminton group": {
+      "preparation": "sport",
+      "activities": [
+        "New players practise serving and returning before joining short recreational rallies. The group can discuss court rotation, shorter games and ways to join at a comfortable pace.",
+        "নতুন খেলোয়াড়েরা ছোট র‍্যালিতে যোগ দেওয়ার আগে সার্ভ ও শাটল ফেরানো অনুশীলন করেন। কোর্ট ব্যবহারের পালা, স্বল্প সময়ের খেলা ও নিজের গতিতে যোগ দেওয়া নিয়ে কথা বলা যায়।"
+      ]
+    },
+    "Inclusive primary school orientation": {
+      "preparation": "school",
+      "activities": [
+        "Families are introduced to the classroom routine, arrival arrangements and ways to share a child's learning needs before admission. They can discuss examples of classroom tasks, breaks and communication with teachers.",
+        "ভর্তির আগে শ্রেণিকক্ষের রুটিন, স্কুলে পৌঁছানোর ব্যবস্থা ও শিশুর শেখার প্রয়োজন কীভাবে জানাবেন, তা বুঝিয়ে দেওয়া হয়। ক্লাসের কাজ, বিরতি ও শিক্ষকদের সঙ্গে যোগাযোগের উদাহরণ নিয়েও আলোচনা করা যায়।"
+      ]
+    },
+    "Secondary school learning support": {
+      "preparation": "study",
+      "activities": [
+        "Students bring schoolwork they want to tackle and practise breaking it into manageable steps. The session can help them plan note-taking, revise a topic and ask teachers for clearer instructions.",
+        "শিক্ষার্থীরা যে স্কুলের কাজটি করতে চায়, তা এনে ছোট ধাপে ভাগ করার অনুশীলন করে। নোট নেওয়া, কোনো বিষয় ঝালিয়ে নেওয়া ও শিক্ষকের কাছে স্পষ্ট নির্দেশনা চাওয়ার প্রস্তুতিও নেওয়া যায়।"
+      ]
+    },
+    "School readiness and parent orientation": {
+      "preparation": "children",
+      "activities": [
+        "The session introduces school routines through simple matching, counting and story activities. Parents can discuss drop-off, communication about daily routines and ways to help the child become familiar with the classroom.",
+        "ছবি বা বস্তু মেলানো, গোনা ও গল্পের মাধ্যমে স্কুলের রুটিনের সঙ্গে পরিচয় করানো হয়। শিশুকে পৌঁছে দেওয়া, প্রতিদিনের রুটিন নিয়ে যোগাযোগ ও শ্রেণিকক্ষের সঙ্গে পরিচিত করার উপায় অভিভাবকেরা আলোচনা করতে পারেন।"
+      ]
+    },
+    "Adult literacy and reading support": {
+      "preparation": "study",
+      "activities": [
+        "Learners work with practical material such as signs, simple notices and short forms. Each session gives time to read at a comfortable pace and practise writing words they use in daily life.",
+        "সহজ বিজ্ঞপ্তি, সাইনবোর্ড ও ছোট ফর্মের মতো দৈনন্দিন উপকরণ নিয়ে পড়া হয়। নিজের গতিতে পড়া ও নিত্যপ্রয়োজনীয় শব্দ লেখার অনুশীলনের সময় থাকে।"
+      ]
+    },
+    "Computer skills for office work": {
+      "preparation": "computer",
+      "activities": [
+        "The course uses common office tasks to teach document formatting, basic spreadsheets and email attachments. Learners practise organising files and revising a document using keyboard shortcuts.",
+        "নথি সাজানো, স্প্রেডশিটের প্রাথমিক কাজ ও ইমেইলে ফাইল যুক্ত করা শেখানো হয়। কীবোর্ড শর্টকাট দিয়ে ফাইল গুছিয়ে রাখা ও নথি সংশোধনের অনুশীলনও থাকে।"
+      ]
+    },
+    "Mobile phone accessibility workshop": {
+      "preparation": "device",
+      "activities": [
+        "Participants try settings that change text size, spoken feedback and touch controls on a phone. The workshop includes time to note the steps for turning a useful setting on or off later.",
+        "ফোনে লেখার আকার, পর্দার লেখা পড়ে শোনানো ও স্পর্শ নিয়ন্ত্রণের সেটিংস ব্যবহার করে দেখা হয়। পরে দরকারি সেটিং চালু বা বন্ধ করার ধাপ লিখে রাখার সময়ও থাকে।"
+      ]
+    },
+    "Small-group goalball practice": {
+      "preparation": "sport",
+      "activities": [
+        "The group introduces the audible ball, court markings and ready positions through slow drills. Players practise listening for the ball, calling to teammates and taking turns in a short round.",
+        "শব্দ হয় এমন বল, কোর্টের চিহ্ন ও খেলার প্রস্তুত ভঙ্গির সঙ্গে ধীর অনুশীলনে পরিচয় হয়। বলের শব্দ শোনা, সতীর্থদের ডাকা ও ছোট রাউন্ডে পালা নেওয়ার অনুশীলন থাকে।"
+      ]
+    },
+    "Physiotherapy and rehabilitation consultation": {
+      "preparation": "mobility",
+      "activities": [
+        "The consultation records recent changes in movement and the household or work tasks a visitor wants help with. It gives time to discuss previous assessments and practical questions about a follow-up.",
+        "চলাফেরায় সাম্প্রতিক পরিবর্তন ও বাসা বা কর্মস্থলের কোন কাজে সহায়তা চান, তা প্রথমে জানা হয়। আগের মূল্যায়ন ও পরের সাক্ষাৎ সম্পর্কে ব্যবহারিক প্রশ্ন নিয়ে কথা বলার সময় থাকে।"
+      ]
+    },
+    "Hearing and written communication support": {
+      "preparation": "hearing",
+      "activities": [
+        "Visitors can discuss situations where spoken information is hard to follow and bring examples of communication that work for them. Staff can help prepare a written request for reception or appointment staff.",
+        "কোন পরিস্থিতিতে কথায় দেওয়া তথ্য বুঝতে অসুবিধা হয়, তা নিয়ে কথা বলা যায়। কাজ করে এমন যোগাযোগের উদাহরণ দিলে অভ্যর্থনা বা সাক্ষাতের কর্মীদের জন্য লিখিত অনুরোধ গুছিয়ে নিতে সহায়তা করা হয়।"
+      ]
+    },
+    "Occupational therapy appointment desk": {
+      "preparation": "health",
+      "activities": [
+        "The desk gathers information about daily activities a visitor wants to discuss, such as dressing, writing or school tasks. It explains how to request a first appointment and what details the therapist may ask for.",
+        "পোশাক পরা, লেখা বা স্কুলের কাজের মতো কোন দৈনন্দিন কাজ নিয়ে আলোচনা করতে চান, তা ডেস্কে জানানো যায়। প্রথম সাক্ষাতের অনুরোধ ও থেরাপিস্ট কী তথ্য চাইতে পারেন, তা বোঝানো হয়।"
+      ]
+    },
+    "Vision support and low-vision consultation": {
+      "preparation": "vision",
+      "activities": [
+        "The consultation starts with examples of tasks that are difficult to see clearly, such as reading signs or following print. Visitors can discuss lighting, print size and existing equipment before planning any further assessment.",
+        "সাইনবোর্ড পড়া বা ছাপা লেখা অনুসরণের মতো কোন কাজ দেখতে অসুবিধা হয়, তা দিয়ে আলোচনা শুরু হয়। পরবর্তী মূল্যায়নের আগে আলো, লেখার আকার ও ব্যবহৃত সরঞ্জাম নিয়ে কথা বলা যায়।"
+      ]
+    },
+    "Accessible rooms for overnight visits": {
+      "preparation": "stay",
+      "activities": [
+        "The room enquiry covers entrance and bathroom access, space beside the bed and procedures for arriving late. Visitors can ask staff to describe room features before making a reservation.",
+        "রাতযাপনের কক্ষের প্রবেশপথ, গোসলখানা, বিছানার পাশের জায়গা ও দেরিতে পৌঁছানোর ব্যবস্থা সম্পর্কে জানা যায়। বুকিংয়ের আগে নির্দিষ্ট কক্ষের সুবিধাগুলো বর্ণনা করতে বলা যায়।"
+      ]
+    },
+    "Student hostel room enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "Students can ask about room sharing, desk space, meals and the route between the room and common facilities. The desk also takes enquiries about arrivals, term dates and quiet study arrangements.",
+        "শিক্ষার্থীরা কক্ষ ভাগাভাগি, পড়ার টেবিল, খাবার এবং কক্ষ থেকে সাধারণ ব্যবহারের জায়গায় যাওয়ার পথ সম্পর্কে জানতে পারেন। পৌঁছানোর সময়, শিক্ষাবর্ষের তারিখ ও শান্তভাবে পড়ার ব্যবস্থার প্রশ্নও নেওয়া হয়।"
+      ]
+    },
+    "Quiet indoor recreation sessions": {
+      "preparation": "group",
+      "activities": [
+        "Visitors choose between reading, puzzles and small tabletop activities at a relaxed pace. The session host explains the room setup and where someone can sit apart from the group for a break.",
+        "নিজের গতিতে বই পড়া, ধাঁধা বা ছোট টেবিলের খেলায় অংশ নেওয়া যায়। কক্ষের বিন্যাস ও বিরতির জন্য দল থেকে একটু দূরে কোথায় বসতে পারবেন, তা শুরুতেই জানানো হয়।"
+      ]
+    },
+    "Job placement and application help": {
+      "preparation": "job",
+      "activities": [
+        "Visitors review vacancies against their skills, preferred hours and commute. Staff help draft a short application and prepare questions about the next step if an employer requests an interview.",
+        "দক্ষতা, পছন্দের কর্মঘণ্টা ও যাতায়াত বিবেচনা করে চাকরির বিজ্ঞপ্তি দেখা হয়। ছোট একটি আবেদনের খসড়া ও সাক্ষাৎকারের ডাক এলে কী জানতে হবে, তা গুছাতে সহায়তা করা হয়।"
+      ]
+    },
+    "Mock interview and CV clinic": {
+      "preparation": "interview",
+      "activities": [
+        "Participants revise one section of a CV and practise an interview using a role they want to apply for. Feedback covers how clearly they explain past work and how to ask about interview arrangements.",
+        "জীবনবৃত্তান্তের একটি অংশ সংশোধন ও পছন্দের পদ ধরে সাক্ষাৎকারের অনুশীলন করা হয়। আগের কাজের অভিজ্ঞতা স্পষ্টভাবে বলা ও সাক্ষাৎকারের ব্যবস্থা নিয়ে প্রশ্ন করার বিষয়ে মতামত দেওয়া হয়।"
+      ]
+    },
+    "Workplace accessibility planning": {
+      "preparation": "workplace",
+      "activities": [
+        "Participants describe their work tasks and identify where equipment, instructions or schedules create barriers. The session helps turn those examples into practical questions and requests for a workplace discussion.",
+        "নিজের কাজের দায়িত্ব ও সরঞ্জাম, নির্দেশনা বা সময়সূচির কোথায় বাধা হয়, তা বর্ণনা করা যায়। কর্মস্থলে আলোচনার জন্য সেই উদাহরণগুলো দিয়ে বাস্তব প্রশ্ন ও অনুরোধ তৈরি করতে সহায়তা করা হয়।"
+      ]
+    },
+    "Driving lessons and learner orientation": {
+      "preparation": "driving",
+      "activities": [
+        "The orientation introduces vehicle setup, starting and stopping routines and the sequence of beginner lessons. Learners can discuss how instructors give directions during practice and the available schedules.",
+        "গাড়ি চালানোর আগে প্রস্তুতি, চালু ও বন্ধ করার নিয়ম এবং প্রাথমিক পাঠের ক্রমের পরিচয় দেওয়া হয়। অনুশীলনে প্রশিক্ষক কীভাবে নির্দেশনা দেন ও কোন সময় ক্লাস হয়, তা আলোচনা করা যায়।"
+      ]
+    },
+    "Phone repair and troubleshooting course": {
+      "preparation": "workshop",
+      "activities": [
+        "Learners practise checking common charging, connection and software issues on sample devices. The tutor covers recording symptoms and identifying which work needs specialised repair equipment.",
+        "নমুনা ফোনে চার্জিং, সংযোগ ও সফটওয়্যারের সাধারণ সমস্যা চিহ্নিত করা অনুশীলন করা হয়। সমস্যার লক্ষণ লিখে রাখা ও কখন বিশেষ মেরামত সরঞ্জাম দরকার, তা বোঝানো হয়।"
+      ]
+    },
+    "Legal aid intake for disability rights": {
+      "preparation": "legal",
+      "activities": [
+        "The first conversation records the issue, relevant dates and any documents already received. The intake desk discusses which referral route may suit the issue and what information the next service will ask for.",
+        "প্রথম আলোচনায় সমস্যা, প্রাসঙ্গিক তারিখ ও ইতিমধ্যে পাওয়া নথির কথা নথিভুক্ত করা হয়। কোন রেফারেল পথ প্রযোজ্য হতে পারে ও পরের সেবায় কী তথ্য চাইবে, তা আলোচনা করা হয়।"
+      ]
+    },
+    "Employment and tenancy legal referral": {
+      "preparation": "legal",
+      "activities": [
+        "Visitors can describe a workplace or tenancy issue and put relevant correspondence in date order. Staff help prepare a short summary and identify the appropriate type of legal referral.",
+        "কর্মস্থল বা ভাড়াসংক্রান্ত সমস্যার কথা বলা ও সংশ্লিষ্ট চিঠিপত্র তারিখ অনুযায়ী গুছিয়ে নেওয়া যায়। সংক্ষিপ্ত বিবরণ তৈরি ও উপযুক্ত ধরনের আইনি রেফারেল চিহ্নিত করতে সহায়তা করা হয়।"
+      ]
+    },
+    "Café visit and group seating": {
+      "preparation": "cafe",
+      "activities": [
+        "The café takes enquiries for small groups that want to sit together. Visitors can ask about table spacing, written ordering and how to confirm a seating arrangement for their visit.",
+        "একসঙ্গে বসতে চায় এমন ছোট দলের অনুরোধ নেওয়া হয়। টেবিলের ফাঁকা জায়গা, লিখিতভাবে অর্ডার দেওয়া ও যাওয়ার আগে বসার ব্যবস্থা নিশ্চিত করার পদ্ধতি জানা যায়।"
+      ]
+    },
+    "Park outing with rest points": {
+      "preparation": "outing",
+      "activities": [
+        "The organiser briefs participants about the meeting gate, shorter route choices and planned stops for rest. The group can discuss where to meet again if someone takes a different part of the route.",
+        "কোন ফটকে মিলিত হতে হবে, কোন ছোট পথে যাওয়া যাবে ও কোথায় বিশ্রাম হবে, তা আয়োজক জানিয়ে দেন। কেউ পথে অন্য অংশ বেছে নিলে কোথায় আবার মিলিত হবেন, তা ঠিক করে নেওয়া যায়।"
+      ]
+    },
+    "Captioned film and theatre sessions": {
+      "preparation": "screening",
+      "activities": [
+        "The programme lists film and theatre sessions with information on caption language, timing and seating. The organiser can explain whether captions are displayed on a screen or provided in another format for a session.",
+        "চলচ্চিত্র ও নাটকের সময়সূচিতে ক্যাপশনের ভাষা, সময় ও আসনের তথ্য থাকে। নির্দিষ্ট সেশনে ক্যাপশন পর্দায় দেখানো হবে নাকি অন্যভাবে দেওয়া হবে, তা আয়োজকের কাছে জানা যায়।"
+      ]
+    },
+    "Local culture gallery and museum tour": {
+      "preparation": "exhibit",
+      "activities": [
+        "A host introduces the gallery's sections on crafts, photographs and community life. Visitors can ask about stopping longer at an exhibit or following part of the tour at their own pace.",
+        "কারুশিল্প, আলোকচিত্র ও এলাকার মানুষের জীবন নিয়ে সাজানো অংশগুলোর পরিচয় দেন একজন গাইড। কোনো প্রদর্শনীর সামনে বেশি সময় থাকা বা নিজের গতিতে ট্যুরের কিছু অংশ দেখার বিষয়ে জিজ্ঞেস করা যায়।"
+      ]
+    },
+    "Historical site visit planning": {
+      "preparation": "outing",
+      "activities": [
+        "The planning session introduces the site and discusses the approach to the entrance, uneven sections and estimated visit length. Participants can plan a shorter visit and identify a meeting point with the organiser.",
+        "ঐতিহাসিক স্থানের পরিচয়, প্রবেশমুখে পৌঁছানোর পথ, অসমতল অংশ ও বেড়ানোর আনুমানিক সময় আগে আলোচনা করা হয়। আয়োজকের সঙ্গে ছোট পরিসরে ভ্রমণ ও মিলিত হওয়ার স্থান ঠিক করা যায়।"
+      ]
+    },
+    "Accessible art and craft afternoon": {
+      "preparation": "workshop",
+      "activities": [
+        "A tutor demonstrates a small art project and explains the tools before everyone chooses a task. Participants can take breaks or ask about alternate ways to hold or use the materials.",
+        "সহজ একটি শিল্পকর্ম কীভাবে তৈরি করতে হয় ও কী কী উপকরণ লাগে, প্রশিক্ষক তা দেখান। এরপর নিজের কাজ বেছে নেওয়া, বিরতি নেওয়া এবং উপকরণ ধরার বা ব্যবহারের অন্য উপায় সম্পর্কে প্রশ্ন করা যায়।"
+      ]
+    },
+    "Indoor table tennis practice": {
+      "preparation": "sport",
+      "activities": [
+        "New players start with bat control and short serves before trying brief rallies. The session includes time to become familiar with table positioning and discuss a slower pace or more frequent breaks.",
+        "ব্যাট নিয়ন্ত্রণ ও ছোট সার্ভ দিয়ে শুরু করে পরে অল্প সময়ের র‍্যালি অনুশীলন করা হয়। টেবিলের অবস্থানের সঙ্গে পরিচিত হওয়া ও ধীরে খেলা বা ঘন ঘন বিরতি নিয়ে কথা বলার সময় থাকে।"
+      ]
+    },
+    "Large-print school reading sessions": {
+      "preparation": "study",
+      "activities": [
+        "Students practise finding headings, reading short passages and answering questions using larger print. They can compare print sizes and spacing to tell their teachers which materials are easier to follow.",
+        "বড় হরফে শিরোনাম খোঁজা, ছোট লেখা পড়া ও প্রশ্নের উত্তর দেওয়া অনুশীলন করা হয়। কোন হরফের আকার ও লেখার ফাঁক অনুসরণ করা সহজ, তা তুলনা করে শিক্ষককে জানানো যায়।"
+      ]
+    },
+    "Transition to secondary school": {
+      "preparation": "school",
+      "activities": [
+        "Students and families discuss changes in timetable, classrooms and homework expectations when starting secondary school. The session helps list questions for the new school about orientation, learning materials and daily routines.",
+        "মাধ্যমিক স্কুলে যাওয়ার পর ক্লাসের সময়, শ্রেণিকক্ষ বদল ও বাড়ির কাজের পরিবর্তন নিয়ে শিক্ষার্থী ও পরিবার কথা বলতে পারে। নতুন স্কুলের পরিচিতি, শিক্ষাসামগ্রী ও প্রতিদিনের রুটিন নিয়ে প্রশ্নের তালিকা তৈরিতে সহায়তা করা হয়।"
+      ]
+    },
+    "Bangla sign language practice course": {
+      "preparation": "communication",
+      "activities": [
+        "Participants practise everyday Bangla Sign Language vocabulary in greetings, directions and short conversations. Small-group activities leave time to repeat signs and check understanding with a partner.",
+        "অভিবাদন, দিকনির্দেশনা ও ছোট কথোপকথনে ব্যবহৃত বাংলা ইশারা ভাষার অনুশীলন করা হয়। ছোট দলে ইশারাগুলো আবার দেখানো ও সঙ্গীর সঙ্গে বোঝাপড়া যাচাইয়ের সময় থাকে।"
+      ]
+    },
+    "Accessible presentation skills workshop": {
+      "preparation": "workshop",
+      "activities": [
+        "Learners practise structuring a short talk, giving readable slides clear titles and describing important visuals aloud. A practice round also covers sharing a written outline with the audience.",
+        "ছোট বক্তব্য সাজানো, সহজে পড়া যায় এমন স্লাইডে স্পষ্ট শিরোনাম দেওয়া ও দরকারি ছবি মুখে বর্ণনা করা অনুশীলন করা হয়। শ্রোতাদের সঙ্গে লিখিত সারাংশ ভাগ করার অনুশীলনও থাকে।"
+      ]
+    },
+    "First-job application support": {
+      "preparation": "job",
+      "activities": [
+        "First-time applicants learn to turn study, volunteer work or projects into examples of skills. They can draft a basic CV and application message for a vacancy they want to pursue.",
+        "প্রথমবার চাকরির আবেদনকারীরা পড়াশোনা, স্বেচ্ছাসেবা বা প্রকল্পকে দক্ষতার উদাহরণ হিসেবে উপস্থাপন করতে শেখেন। পছন্দের বিজ্ঞপ্তির জন্য প্রাথমিক জীবনবৃত্তান্ত ও আবেদন বার্তার খসড়া করা যায়।"
+      ]
+    },
+    "Workplace accommodation referral": {
+      "preparation": "workplace",
+      "activities": [
+        "The appointment helps visitors document a work barrier and describe adjustments they want to discuss with their employer. Staff explain which contact or follow-up conversation a referral can help arrange.",
+        "কাজে কোনো বাধা হলে তা লিখে রাখা ও নিয়োগদাতার সঙ্গে কী ধরনের পরিবর্তন নিয়ে কথা বলতে চান, তা স্পষ্ট করতে সহায়তা করা হয়। রেফারেলের মাধ্যমে কার সঙ্গে যোগাযোগ বা পরবর্তী আলোচনা করা যায়, তা জানানো হয়।"
+      ]
+    },
+    "Wheelchair seating consultation": {
+      "preparation": "device",
+      "activities": [
+        "Visitors describe how they use their wheelchair at home, outdoors and while travelling. The session records seating and equipment concerns and discusses what details could help a further fitting appointment.",
+        "বাসায়, বাইরে ও যাতায়াতের সময় হুইলচেয়ার কীভাবে ব্যবহার করেন, তা বর্ণনা করা যায়। বসার ব্যবস্থা বা যন্ত্রাংশের সমস্যা লেখা হয় এবং পরবর্তী মাপ নেওয়ার সাক্ষাতে কী তথ্য কাজে লাগতে পারে, তা আলোচনা করা হয়।"
+      ]
+    },
+    "Audiology visit preparation": {
+      "preparation": "hearing",
+      "activities": [
+        "The desk helps visitors write down changes in hearing and situations where they struggle to follow speech. It explains what questions to take to the audiology visit and how to ask about communication support.",
+        "শ্রবণে কী পরিবর্তন হয়েছে ও কোন পরিস্থিতিতে কথা বুঝতে সমস্যা হয়, তা লিখে নিতে সাহায্য করা হয়। শ্রবণ বিশেষজ্ঞকে কী প্রশ্ন করা যায় এবং যোগাযোগে সহায়তা কীভাবে চাইবেন, তা বোঝানো হয়।"
+      ]
+    },
+    "Daily living occupational therapy referral": {
+      "preparation": "health",
+      "activities": [
+        "The intake gathers examples of daily tasks that are difficult at home, school or work, such as using utensils or handling materials. Staff explain how to share those examples when requesting an occupational therapy appointment.",
+        "চামচ ব্যবহার বা কাজের উপকরণ ধরার মতো বাসা, স্কুল বা কর্মস্থলের যেসব দৈনন্দিন কাজে অসুবিধা হয়, সেগুলোর উদাহরণ নেওয়া হয়। অকুপেশনাল থেরাপির সাক্ষাৎ চাইলে কীভাবে উদাহরণগুলো জানাবেন, তা বোঝানো হয়।"
+      ]
+    },
+    "Companion-friendly overnight room": {
+      "preparation": "stay",
+      "activities": [
+        "Visitors enquire about keeping a companion in the same room, bed placement and the route to the bathroom. The desk discusses arrival, supplies and any requests that should be recorded before booking.",
+        "একই কক্ষে সঙ্গীকে রাখা, বিছানার অবস্থান ও গোসলখানার পথে যাতায়াতের ব্যবস্থা সম্পর্কে জানা যায়। পৌঁছানোর সময়, প্রয়োজনীয় জিনিস ও বুকিংয়ের আগে কী অনুরোধ জানানো দরকার, তা আলোচনা করা হয়।"
+      ]
+    },
+    "Family respite stay enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "Families can ask how a short stay is arranged and describe the routines, room setup and check-in time they need. The desk explains how to discuss companion arrangements before requesting dates.",
+        "পরিবার স্বল্পমেয়াদি থাকার ব্যবস্থা, দৈনন্দিন রুটিন, কক্ষের বিন্যাস ও প্রবেশের সময় নিয়ে কথা বলতে পারে। তারিখ চাওয়ার আগে সঙ্গে থাকা ব্যক্তির ব্যবস্থা কীভাবে জানাবেন, তা বোঝানো হয়।"
+      ]
+    },
+    "Supported seated stretching group": {
+      "preparation": "movement",
+      "activities": [
+        "The group offers slow seated stretching with instructions, pauses and a choice of movement ranges. Participants can ask about chair setup and agree on a way to signal when they want a break.",
+        "নির্দেশনা ও বিরতি নিয়ে বসে ধীরে শরীর টানটান করার অনুশীলন করা হয়। কতটা নড়বেন তা বেছে নেওয়া যায়। চেয়ারের ব্যবস্থা ও বিরতি চাইলে কীভাবে জানাবেন, তা নিয়ে কথা বলা যায়।"
+      ]
+    },
+    "Quiet garden walking group": {
+      "preparation": "outing",
+      "activities": [
+        "The group meets for an unhurried short walk and can pause at planned seats along the way. Participants can ask about joining only for part of the walk or resting at the meeting point.",
+        "দলটি নিরিবিলি পরিবেশে ধীরে অল্প পথ হাঁটে এবং পথে নির্ধারিত বসার জায়গায় থামতে পারে। পুরোটা না হেঁটে কিছু অংশে যোগ দেওয়া বা মিলিত হওয়ার জায়গায় বসে থাকার বিষয়ে জানা যায়।"
+      ]
+    },
+    "Community short films with captions": {
+      "preparation": "screening",
+      "activities": [
+        "A programme of short films gives audiences breaks between screenings. The organiser shares the caption language and running order so visitors can plan which films to attend.",
+        "কয়েকটি স্বল্পদৈর্ঘ্য চলচ্চিত্র আলাদা করে দেখানো হয় এবং মাঝখানে বিরতি থাকে। ক্যাপশনের ভাষা ও প্রদর্শনের ক্রম জানানো হয়, যাতে দর্শক পছন্দের চলচ্চিত্র বেছে নিতে পারেন।"
+      ]
+    },
+    "Neighbourhood photo history walk": {
+      "preparation": "outing",
+      "activities": [
+        "At stops along a short route, a host compares older neighbourhood photographs with the places visible today. Participants can ask about the walking distance or join the picture discussion at a meeting point.",
+        "ছোট একটি পথে কয়েকটি স্থানে থেমে পাড়ার পুরোনো আলোকচিত্রের সঙ্গে বর্তমান দৃশ্যের মিল-অমিল দেখানো হয়। হাঁটার দূরত্ব জানা বা নির্ধারিত স্থানে শুধু ছবির আলোচনায় যোগ দেওয়া যায়।"
+      ]
+    },
+    "Quiet clay and craft afternoon": {
+      "preparation": "workshop",
+      "activities": [
+        "The tutor introduces shaping clay and making simple marks using a few basic tools. Participants work at their own pace and can ask about textures, materials and a quieter place to work.",
+        "প্রশিক্ষক সহজ কয়েকটি সরঞ্জাম দিয়ে মাটি দিয়ে আকার বানানো ও ছাপ দেওয়া দেখান। নিজের গতিতে কাজ করা এবং উপকরণের স্পর্শ বা অপেক্ষাকৃত শান্ত জায়গা সম্পর্কে প্রশ্ন করার সুযোগ থাকে।"
+      ]
+    },
+    "Beginner seated volleyball": {
+      "preparation": "sport",
+      "activities": [
+        "Players learn court positions and practise short seated passes before trying a simplified game. The organiser explains the ball used, session pace and how breaks are handled.",
+        "বসে ছোট পাস ও কোর্টে অবস্থান নেওয়ার অনুশীলনের পর সহজ নিয়মে খেলা হয়। কোন বল ব্যবহার হবে, খেলার গতি ও বিরতির ব্যবস্থা কী, তা আয়োজক জানান।"
+      ]
+    },
+    "Adapted indoor bowling": {
+      "preparation": "sport",
+      "activities": [
+        "Participants practise aiming and rolling a ball towards pins at a comfortable distance. Staff introduce the lane setup, scoring and choices for taking a turn with adapted equipment.",
+        "আরামদায়ক দূরত্ব থেকে পিনের দিকে লক্ষ্য করে বল গড়ানো অনুশীলন করা হয়। লেনের বিন্যাস, পয়েন্ট গণনা ও উপযোগী সরঞ্জাম দিয়ে পালা নেওয়ার উপায় দেখানো হয়।"
+      ]
+    },
+    "Braille study and examination support": {
+      "preparation": "braille",
+      "activities": [
+        "Learners practise reading questions in Braille, organising answers and checking their work. They can discuss how they currently receive study material and prepare questions about examination arrangements.",
+        "ব্রেইলে প্রশ্ন পড়া, উত্তর গুছিয়ে লেখা ও কাজ যাচাইয়ের অনুশীলন হয়। পড়ার উপকরণ এখন কীভাবে পান, তা জানানো এবং পরীক্ষার ব্যবস্থা সম্পর্কে প্রশ্ন তৈরি করা যায়।"
+      ]
+    },
+    "Accessible library study appointments": {
+      "preparation": "library",
+      "activities": [
+        "A study appointment helps visitors locate books or study materials and arrange a work area for the time they need. Staff discuss what formats are available and how to request assistance using the catalogue.",
+        "পড়ার সময়ের জন্য কাজের জায়গা ঠিক করা এবং বই বা শিক্ষাসামগ্রী খুঁজতে সহায়তা করা হয়। কী কী বিন্যাসে লেখা পাওয়া যায় ও ক্যাটালগ ব্যবহারে কীভাবে সহায়তা চাইবেন, তা নিয়ে কথা বলা যায়।"
+      ]
+    },
+    "Accessible online forms and email training": {
+      "preparation": "computer",
+      "activities": [
+        "Learners practise moving through form fields, checking errors and attaching a document to a message. The exercises use sample information and include time to retry a task with a keyboard or screen reader.",
+        "অনলাইন ফর্মের এক ঘর থেকে অন্য ঘরে যাওয়া, ভুল শনাক্ত করা ও ইমেইলে নথি যোগ করার অনুশীলন হয়। নমুনা তথ্য দিয়ে কীবোর্ড বা স্ক্রিন রিডার ব্যবহার করে আবার চেষ্টা করার সময় দেওয়া হয়।"
+      ]
+    },
+    "Handcraft product photography workshop": {
+      "preparation": "workshop",
+      "activities": [
+        "Participants use simple backdrops and lighting to photograph craft products from different angles. The workshop also covers choosing a clear image and writing a short description to share with buyers.",
+        "সাধারণ পটভূমি ও আলো ব্যবহার করে বিভিন্ন কোণ থেকে হাতের তৈরি পণ্যের ছবি তোলা হয়। স্পষ্ট ছবি বেছে নেওয়া ও ক্রেতার জন্য ছোট বিবরণ লেখাও শেখানো হয়।"
+      ]
+    },
+    "Accessible internship preparation desk": {
+      "preparation": "job",
+      "activities": [
+        "Applicants review an internship description, build examples of their skills and draft an introductory message. They can also prepare questions about tasks, work hours and communication arrangements.",
+        "ইন্টার্নশিপের বিবরণ পড়ে দক্ষতার উদাহরণ গুছিয়ে নিজের পরিচয়মূলক বার্তার খসড়া করা যায়। দায়িত্ব, কর্মঘণ্টা ও যোগাযোগের ব্যবস্থা সম্পর্কে প্রশ্নও প্রস্তুত করা যায়।"
+      ]
+    },
+    "Education and benefit paperwork referral": {
+      "preparation": "legal",
+      "activities": [
+        "The desk helps visitors sort school and benefit paperwork, identify which letters or forms are relevant and prepare questions for the appropriate office. The intake can record any submission date the visitor provides.",
+        "শিক্ষাপ্রতিষ্ঠান ও ভাতাসংক্রান্ত কাগজপত্র গুছিয়ে প্রাসঙ্গিক চিঠি বা ফর্ম চিহ্নিত করতে এবং সংশ্লিষ্ট দপ্তরের জন্য প্রশ্ন তৈরি করতে সহায়তা করা হয়। আবেদনকারী তারিখ জানালে জমার শেষ সময় লিখে রাখা হয়।"
+      ]
+    },
+    "Mobility aid and walking support appointment": {
+      "preparation": "mobility",
+      "activities": [
+        "The appointment covers current walking equipment and the indoor or outdoor routes that are difficult. Visitors can bring examples of where equipment is hard to use and ask what a follow-up assessment may involve.",
+        "বর্তমান হাঁটার সহায়ক সরঞ্জাম এবং ঘরে বা বাইরে কোথায় চলতে অসুবিধা হয়, তা আলোচনা করা হয়। কোন জায়গায় সরঞ্জাম ব্যবহার কঠিন তার উদাহরণ দিয়ে পরবর্তী মূল্যায়ন সম্পর্কে জিজ্ঞেস করা যায়।"
+      ]
+    },
+    "Low-vision reading and daily tasks consultation": {
+      "preparation": "vision",
+      "activities": [
+        "Visitors discuss the print, lighting and visual tasks they encounter at home or work. The session reviews examples such as reading labels, following a menu or locating items on a screen.",
+        "বাসা বা কাজের জায়গায় লেখা, আলো ও দেখে করতে হয় এমন কাজ নিয়ে কথা বলা যায়। পণ্যের লেবেল পড়া, মেনু দেখা বা পর্দায় দরকারি কিছু খোঁজার মতো উদাহরণ নিয়ে আলোচনা হয়।"
+      ]
+    },
+    "Sensory-friendly appointment preparation": {
+      "preparation": "sensory",
+      "activities": [
+        "The desk helps visitors describe which sounds, lighting or waiting arrangements make a visit difficult. Together they can prepare a short arrival plan and a request for support to share with reception.",
+        "কোন শব্দ, আলো বা অপেক্ষার ব্যবস্থা সাক্ষাতে অসুবিধা তৈরি করে, তা জানাতে ডেস্কটি সহায়তা করে। অভ্যর্থনা ডেস্ককে জানানোর জন্য পৌঁছানোর ছোট পরিকল্পনা ও সহায়তার অনুরোধ গুছিয়ে নেওয়া যায়।"
+      ]
+    },
+    "Ground-floor guest rooms": {
+      "preparation": "stay",
+      "activities": [
+        "The enquiry covers access from the entrance, door widths, bathroom layout and space around the bed in a ground-floor room. Guests can describe their needs and ask about a room available for their dates.",
+        "ভূমিতলার কক্ষে প্রবেশের পথ, দরজার চওড়া, গোসলখানার বিন্যাস ও বিছানার চারপাশের জায়গা সম্পর্কে জানা যায়। নিজের প্রয়োজন ও থাকার তারিখ জানিয়ে খালি কক্ষের খোঁজ নেওয়া যায়।"
+      ]
+    },
+    "Short-term student accommodation enquiries": {
+      "preparation": "stay",
+      "activities": [
+        "Students can ask about stays between terms, room sharing and study facilities. The desk discusses expected check-in and departure dates and how to request a particular room setup.",
+        "শিক্ষাবর্ষের বিরতিতে থাকার জায়গা, কক্ষ ভাগাভাগি ও পড়ার সুবিধা সম্পর্কে জানা যায়। কক্ষে ওঠা ও ছাড়ার সম্ভাব্য তারিখ এবং নির্দিষ্ট বিন্যাসের কক্ষ চাওয়ার পদ্ধতি নিয়েও আলোচনা করা হয়।"
+      ]
+    },
+    "Indoor balance and movement sessions": {
+      "preparation": "movement",
+      "activities": [
+        "Sessions introduce paced indoor movement in short rounds, with explanations and pauses between tasks. Participants can discuss space, seated options and how much support they normally use before joining.",
+        "ছোট ছোট পালায় ঘরের ভেতরে নড়াচড়ার অনুশীলন হয়। কাজের মাঝে নির্দেশনা ও বিরতি থাকে। যোগ দেওয়ার আগে জায়গা, বসে করার সুযোগ ও সাধারণত কী সহায়তা ব্যবহার করেন, তা জানানো যায়।"
+      ]
+    },
+    "Small-group park visit orientation": {
+      "preparation": "outing",
+      "activities": [
+        "An orientation explains the park gate, approximate path length and where the group will wait if someone needs a break. Visitors can ask about getting to the meeting point or taking a shorter loop.",
+        "পার্কের ফটক, পথের আনুমানিক দৈর্ঘ্য ও কেউ বিরতি নিলে দল কোথায় অপেক্ষা করবে, তা জানানো হয়। মিলিত হওয়ার স্থানে পৌঁছানো বা ছোট পথে ঘুরে আসার বিষয়ে জিজ্ঞেস করা যায়।"
+      ]
+    },
+    "Accessible matinee film session": {
+      "preparation": "screening",
+      "activities": [
+        "The daytime screening provides advance information on the film, its length and entry arrangements. Visitors can ask about caption visibility and where to sit if they expect to leave and return during the film.",
+        "দিনের প্রদর্শনীর জন্য চলচ্চিত্র, দৈর্ঘ্য ও প্রবেশের নিয়ম আগে জানানো হয়। ক্যাপশন কতটা স্পষ্ট দেখা যাবে ও মাঝপথে বের হয়ে ফিরতে হলে কোথায় বসা সুবিধাজনক, তা জানা যায়।"
+      ]
+    },
+    "Local heritage audio storytelling": {
+      "preparation": "exhibit",
+      "activities": [
+        "The session shares spoken stories about neighbourhood buildings and community events. The host announces each story's title and can explain which recordings or accompanying written material are available.",
+        "এলাকার ভবন ও সামাজিক ঘটনাগুলো নিয়ে মুখে গল্প বলা হয়। প্রতিটি গল্পের শিরোনাম ও কোন রেকর্ডিং বা সঙ্গে পড়ার উপকরণ পাওয়া যায়, তা পরিবেশক জানান।"
+      ]
+    },
+    "Community theatre reading circle": {
+      "preparation": "group",
+      "activities": [
+        "Participants take turns reading short scenes or listen while others read. The facilitator discusses the setting, lets readers choose sections and leaves time to talk about the story together.",
+        "ছোট দৃশ্য পালা করে পড়া যায় বা অন্যের পড়া শোনা যায়। পরিচালক পটভূমি বুঝিয়ে দেন, পছন্দের অংশ বেছে নিতে দেন ও গল্প নিয়ে দলবদ্ধভাবে কথা বলার সময় রাখেন।"
+      ]
+    },
+    "Adapted boccia practice": {
+      "preparation": "sport",
+      "activities": [
+        "New players practise sending a ball close to a target before trying short rounds. The coach introduces court markings, turn-taking and options for sending the ball using adapted equipment.",
+        "ছোট রাউন্ডের আগে লক্ষ্য বলের কাছে বল পাঠানোর অনুশীলন করা হয়। প্রশিক্ষক কোর্টের চিহ্ন, পালা নেওয়া ও উপযোগী সরঞ্জাম দিয়ে বল পাঠানোর বিকল্পগুলো দেখান।"
+      ]
+    },
+    "Table tennis with quieter practice slots": {
+      "preparation": "sport",
+      "activities": [
+        "Players can book a quieter practice slot to work on serves, returns and steady rallies at an agreed pace. The organiser explains expected group size, background noise and when breaks can be taken.",
+        "অপেক্ষাকৃত শান্ত সময় বেছে নিয়ে নিজের গতিতে সার্ভ, বল ফেরানো ও র‍্যালি অনুশীলন করা যায়। দলের আকার, আশপাশে কতটা শব্দ থাকে ও কখন বিরতি নেওয়া যায়, তা আয়োজক জানান।"
+      ]
+    }
+  }
+}
