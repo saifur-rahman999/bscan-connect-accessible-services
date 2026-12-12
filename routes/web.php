@@ -6,6 +6,7 @@ use App\Support\GuidedSearch;
 use App\Support\SearchText;
 use App\Http\Middleware\PrivateResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             $draft = null;
         }
         $editing = $request->query('edit') === '1';
-        $description = $draft['description'] ?? '';
+        $description = $draft ? Crypt::decryptString($draft['description']) : '';
         $proposal = $editing ? null : ($draft['proposal'] ?? null);
         $invalidDescription = false;
         if ($request->isMethod('post')) {
@@ -38,7 +39,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             if (!$invalidDescription) {
                 $proposal = GuidedSearch::interpret($description, $areas, $terms);
                 $request->session()->put('guided_draft', [
-                    'description' => $description, 'proposal' => $proposal, 'expires' => time() + 900,
+                    'description' => Crypt::encryptString($description), 'proposal' => $proposal, 'expires' => time() + 900,
                 ]);
             }
         } elseif ($request->old('guided') === '1') {
@@ -85,8 +86,18 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'age' => 'nullable|integer|between:0,120',
             'preferred.*'=>['string','distinct', Rule::in(array_keys($terms['features']))],
             'required.*'=>['string','distinct', Rule::in(array_keys($terms['features']))]
-        ], ['age.integer' => $ageMessage, 'age.between' => $ageMessage,
-            'category.required' => $locale === 'bn' ? 'সেবার ধরন বেছে নিন।' : 'Choose a service category.']);
+        ], [
+            'age.integer' => $ageMessage, 'age.between' => $ageMessage,
+            'category.required' => $locale === 'bn' ? 'সেবার ধরন বেছে নিন।' : 'Choose a service category.',
+        ] + ($locale === 'bn' ? [
+            'category.in' => 'তালিকা থেকে সেবার ধরন বেছে নিন।',
+            'subcategory.in' => 'তালিকা থেকে বিনোদনের ধরন বেছে নিন।',
+            'topic.in' => 'তালিকা থেকে প্রশিক্ষণের বিষয় বেছে নিন।',
+            'min_score.integer' => 'তালিকা থেকে প্রবেশগম্যতা রেটিং বেছে নিন।',
+            'min_score.between' => 'তালিকা থেকে প্রবেশগম্যতা রেটিং বেছে নিন।',
+            'query.string' => 'সেবা বা প্রতিষ্ঠানের নাম লিখুন।',
+            'query.max' => 'সেবা বা প্রতিষ্ঠানের নাম ১৬০ অক্ষরের মধ্যে লিখুন।',
+        ] : []));
         if (isset($filters['use_access_checklist'])) {
             $required = ($filters['access_mode'] ?? null) === 'required'
                 || (!isset($filters['access_mode']) && isset($filters['require_all_access']));
@@ -151,8 +162,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $sort = $request->query('sort');
         $sort = in_array($sort, ['rating', 'verified', 'title'], true) ? $sort : '';
         if (!empty($filters['verified'])) {
-            $query->whereNotNull('p.half_stars')->where(fn ($scope) => $scope->where('p.is_example', false)
-                ->when(config('bscan.defense_mode'), fn ($scope) => $scope->orWhere('p.method', 'visit')));
+            $query->whereNotNull('p.half_stars')->where('p.is_example', false);
         }
         if (filled($filters['age'] ?? null)) {
             $age = (int) $filters['age'];
@@ -207,7 +217,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         if ($sort !== '') {
             $query->reorder();
             match ($sort) {
-                'verified' => $query->orderByRaw("CASE WHEN p.half_stars IS NOT NULL AND (p.is_example = 0 OR (? = 1 AND p.method = 'visit')) THEN p.assessed END DESC", [(int) config('bscan.defense_mode')]),
+                'verified' => $query->orderByRaw('CASE WHEN p.half_stars IS NOT NULL AND p.is_example = 0 THEN p.assessed END DESC'),
                 'title' => $query->orderByRaw($locale === 'bn' ? 'COALESCE(p.title_bn, p.title)' : 'p.title'),
                 'rating' => $query->orderByDesc('p.half_stars'),
             };
@@ -287,7 +297,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             'reply_contact.max' => $bn ? 'যোগাযোগের তথ্য ২০০ অক্ষরের মধ্যে লিখুন।' : 'Keep reply contact to 200 characters or fewer.',
             'report_type.in' => $bn ? 'তালিকা থেকে সমস্যার ধরন বেছে নিন।' : 'Select a report type from the list.',
         ]);
-        $contact = empty($data['reply_contact']) ? null : Illuminate\Support\Facades\Crypt::encryptString($data['reply_contact']);
+        $contact = empty($data['reply_contact']) ? null : Crypt::encryptString($data['reply_contact']);
         $type = $data['report_type'] ?? null;
         DB::table('corrections')->insert([
             'offering_id' => $id, 'report' => $type ? '['.$reportTypes[$type][0]."]\n".$data['report'] : $data['report'], 'reply_contact' => $contact,

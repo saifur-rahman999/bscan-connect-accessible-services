@@ -24,7 +24,7 @@ def verify(stage):
     assert status == 200 and "East Branch" in source and "West Branch" not in source
     assert "4.5 / 5" in visitor.open("/en/services/1")[2]
     assessed = visitor.open("/en/services/1")[2]
-    assert "Example listing" in assessed and "Verified by B-SCAN" in assessed
+    assert "Example on-site assessment" in assessed and "Verified by B-SCAN" not in assessed
     initial = visitor.open("/en/services/2")[2]
     assert "Example listing" in initial and "Verified by B-SCAN" not in initial
 

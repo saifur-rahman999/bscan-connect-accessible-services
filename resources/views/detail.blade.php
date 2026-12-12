@@ -60,6 +60,7 @@ $contactLink = match (true) {
     <div class="service-assessment">
         <h2>@include('components.icon', ['name' => 'shield']) {{ $bn ? 'সেবাস্থলের প্রবেশগম্যতা রেটিং' : 'Location Accessibility Rating' }}</h2>
         @include('rating')
+        <p class="field-hint">{{ $bn ? 'এই রেটিং সেবাস্থলের জন্য। নির্দিষ্ট সেবার সুবিধাগুলো নিচে আলাদাভাবে দেখুন।' : 'This rating describes the location. Check the service-specific features below before you visit.' }}</p>
         <a class="rating-method-link" href="/{{ $locale }}/information/ratings">{{ $bn ? 'রেটিং কীভাবে দেওয়া হয়' : 'How ratings work' }}</a>
     </div>
 </section>
@@ -172,6 +173,9 @@ $contactLink = match (true) {
 
     <aside class="visit-panel" id="visit" tabindex="-1" aria-labelledby="visit-heading">
         <h2 id="visit-heading">{{ $bn ? 'যাওয়ার আগে' : 'Plan your visit' }}</h2>
+        @if($item->is_example)
+        <p class="visit-note">{{ $bn ? 'এটি একটি উদাহরণ। ঠিকানা ও যোগাযোগের তথ্য কাল্পনিক।' : 'This is an example listing with a fictional address and contact details.' }}</p>
+        @endif
         <div class="visit-item">@include('components.icon', ['name' => 'pin'])
             <div><strong>{{ $item->is_example ? ($bn ? 'কাল্পনিক ঠিকানা' : 'Fictional address') : ($bn ? 'ঠিকানা' : 'Address') }}</strong>
                 <address>{{ $address }}@if(!$item->is_example), {{ $item->area }}@endif</address>
@@ -180,7 +184,7 @@ $contactLink = match (true) {
             </div>
         </div>
         <div class="visit-item">@include('components.icon', ['name' => 'clock'])
-            <div><strong>{{ $bn ? 'খোলার সময়' : 'Opening hours' }}</strong><p>{{ $item->hours }}</p></div>
+            <div><strong>{{ $bn ? 'খোলার সময়' : 'Opening hours' }}</strong><p>{{ filled($item->hours) ? $item->hours : ($bn ? 'সময় প্রকাশিত হয়নি।' : 'Hours have not been published.') }}</p></div>
         </div>
         <div class="visit-item">@include('components.icon', ['name' => 'mail'])
             <div><strong>{{ $bn ? 'যোগাযোগ' : 'Contact' }}</strong>

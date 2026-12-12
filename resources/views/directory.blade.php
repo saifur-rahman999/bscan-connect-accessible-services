@@ -58,7 +58,7 @@
         <button type="submit" value="{{ $key }}" name="category" data-category="{{ $key }}" class="category-card" aria-label="{{ $names[$bn ? 1 : 0] }}" aria-describedby="category-count-{{ $key }}" @if(($filters['category'] ?? null) === $key) aria-current="true" @endif>
             <span class="category-icon">@include('components.icon', ['name' => $key])</span>
             <span class="category-name">{{ $names[$bn ? 1 : 0] }}</span>
-            <span class="category-count" id="category-count-{{ $key }}">{{ $categoryCounts[$key] ?? 0 }} {{ $bn ? 'টি সেবা' : (($categoryCounts[$key] ?? 0) === 1 ? 'service' : 'services') }}</span>
+            <span class="category-count" id="category-count-{{ $key }}">{{ $bn ? \App\Support\SearchText::banglaDigits($categoryCounts[$key] ?? 0).'টি সেবা' : (int) ($categoryCounts[$key] ?? 0).' '.((int) ($categoryCounts[$key] ?? 0) === 1 ? 'service' : 'services') }}</span>
         </button>
         @endforeach
     </form>
@@ -77,10 +77,11 @@
 @if($errors->any())
 <div role="alert" class="errors">
     <h2>{{ $bn ? 'অনুসন্ধানের তথ্য যাচাই করুন' : 'Check your search choices' }}</h2>
-    <ul>@foreach($errors->all() as $error)<li lang="en">{{ $error }}</li>@endforeach</ul>
+    <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
 </div>
 @endif
 
+<div class="directory-section" id="services">
 <button class="secondary mobile-filter-toggle" type="button" id="open-filters" aria-haspopup="dialog" aria-controls="mobile-filters" hidden>
     @include('components.icon', ['name' => 'filter']) {{ $bn ? 'ফিল্টার' : 'Filters' }} @if($activeCount) ({{ $activeCount }}) @endif
 </button>
@@ -90,7 +91,7 @@
         <button id="close-filters" type="button" class="secondary">{{ $bn ? 'বন্ধ করুন' : 'Close' }}</button>
     </div>
 </dialog>
-<div class="directory-grid" id="services">
+<div class="directory-grid">
     <aside class="filters-panel" aria-label="{{ $bn ? 'অনুসন্ধানের ফিল্টার' : 'Search filters' }}">
         <details id="filters" open>
             <summary><span class="panel-icon">@include('components.icon', ['name' => 'filter'])</span> {{ $bn ? 'সেবা বাছাই করুন' : 'Filter services' }} <span class="filter-toggle-indicator" aria-hidden="true"></span></summary>
@@ -120,7 +121,7 @@
                         @endforeach
                     </select>
                     @include('components.area-select', ['areaId' => 'service-area', 'areaLabel' => $bn ? 'এলাকা' : 'Area', 'selectedArea' => $filters['area'] ?? ''])
-                                        <details class="advanced-filter training-topic" @if(filled($filters['topic'] ?? null)) open @endif>
+                    <details class="advanced-filter training-topic" @if(filled($filters['topic'] ?? null)) open @endif>
                     <summary>{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</summary>
                     <label for="directory-topic">{{ $bn ? 'প্রশিক্ষণের বিষয়' : 'Training topic' }}</label>
                     <select id="directory-topic" name="topic">
@@ -142,7 +143,7 @@
     <section class="results" aria-labelledby="results-heading">
         <div class="results-header">
             <h2 id="results-heading">{{ $bn ? 'সেবাসমূহ' : 'Services' }}</h2>
-            <p class="result-count">{{ $bn ? 'মোট '.$results->total().'টি সেবা' : $results->total().' '.($results->total() === 1 ? 'service found' : 'services found') }}</p>
+            <p class="result-count">{{ $bn ? 'মোট '.\App\Support\SearchText::banglaDigits($results->total()).'টি সেবা' : $results->total().' '.($results->total() === 1 ? 'service found' : 'services found') }}</p>
             <div class="results-toolbar">
                 <form action="/{{ $locale }}#services" method="get" class="sort-form">
                     <label for="sort-results">{{ $bn ? 'সাজানোর ক্রম' : 'Sort by' }}</label>
@@ -178,5 +179,6 @@
         </div>
         @include('components.pagination', ['entries' => $results])
     </section>
+</div>
 </div>
 @endsection

@@ -1,7 +1,16 @@
 const assert = require('node:assert/strict');
+const { mkdir } = require('node:fs/promises');
+const { join } = require('node:path');
 const { chromium } = require(process.env.BSCAN_PLAYWRIGHT || 'playwright');
 const axe = require(process.env.BSCAN_AXE || 'axe-core');
 const origin = process.env.BSCAN_TEST_URL || 'http://127.0.0.1:8000';
+
+async function screenshot(page, name) {
+    const destination = process.env.BSCAN_SCREENSHOTS;
+    if (!destination) return;
+    await mkdir(destination, { recursive: true });
+    await page.screenshot({ path: join(destination, name + '.png'), animations: 'disabled' });
+}
 
 async function scan(page, label) {
     await page.evaluate(axe.source);
@@ -56,6 +65,7 @@ async function checkGuidedSearch(browser) {
     assert.equal(await page.locator('[name="area"]').inputValue(), '');
     assert.equal(await page.getByRole('combobox', { name: 'সেবার ধরন', exact: true }).inputValue(), 'education');
     assert.equal(await page.locator('#guided-age').inputValue(), '6');
+    await screenshot(page, 'bangla-guided-mobile');
     await scan(page, 'Bangla guided follow-up form');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     const areaSearch = page.getByRole('searchbox', { name: 'এলাকা খুঁজুন' });
@@ -118,6 +128,7 @@ async function run() {
         await checkGuidedSearch(browser);
         const preferencesPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
         await preferencesPage.goto(origin + '/en');
+        await screenshot(preferencesPage, 'english-home-desktop');
         await scan(preferencesPage, 'English desktop homepage');
         await preferencesPage.locator('.preferences > summary').click();
         const increase = preferencesPage.getByRole('button', { name: 'Increase text size' });
@@ -167,6 +178,7 @@ async function run() {
         await visitor.keyboard.press('Escape');
         await visitor.waitForFunction(() => document.activeElement.id === 'open-filters');
         await visitor.keyboard.press('Enter');
+        await screenshot(visitor, 'english-filters-mobile');
         await scan(visitor, 'English mobile filters expanded');
         assert.equal(await visitor.getByLabel('Service category', { exact: true }).inputValue(), 'training');
         await visitor.getByLabel('Service or organization name').fill('Computer skills course');
@@ -220,6 +232,7 @@ async function run() {
         await visitor.getByLabel('Reply contact (optional)').fill('tester@example.test');
         await visitor.getByRole('button', { name: 'Send report' }).click();
         await visitor.getByText('Your report was received.', { exact: true }).waitFor();
+        await screenshot(visitor, 'english-service-mobile');
         await scan(visitor, 'service detail');
         assert.equal(await visitor.getByRole('heading', { name: 'Plan your visit', exact: true }).count(), 1);
         assert.equal(await visitor.locator('title').textContent(), 'Computer skills course · B-SCAN Connect');
@@ -270,7 +283,7 @@ async function run() {
         await reviewer.getByText('Assessment approved.', { exact: true }).waitFor();
         await visitor.goto(origin + '/en/services/1');
         assert.match(await visitor.getByRole('main').innerText(), /3.5 \/ 5/);
-        await visitor.locator('.service-assessment').getByText('Initial rating from form review', { exact: false }).waitFor();
+        await visitor.locator('.service-assessment').getByText('Example form review', { exact: false }).waitFor();
         assert(!(await visitor.getByRole('main').innerText()).includes('private@example.test'));
         await visitor.goto(origin + '/en');
         await visitor.getByText('No published services match these choices.', { exact: true }).waitFor();

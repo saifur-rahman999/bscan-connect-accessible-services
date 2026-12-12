@@ -43,6 +43,8 @@ jobs:
       - run: python3 tests/schema_test.py
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Public and staff workflows on MariaDB
+        env:
+          BSCAN_SCREENSHOTS: ${{ runner.temp }}/bscan-screenshots
         run: |
           cp .env.example .env
           php artisan key:generate
@@ -57,12 +59,22 @@ jobs:
               sleep 1
             done
             if ! $suite; then
+              if [ -f storage/logs/laravel.log ]; then
+                sed -n '/testing.ERROR/{p;q;}' storage/logs/laravel.log
+              fi
               kill "$server" 2>/dev/null || true
               exit 1
             fi
             kill "$server" 2>/dev/null || true
             wait "$server" || true
           done
+      - name: Upload directory screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: directory-screenshots
+          path: ${{ runner.temp }}/bscan-screenshots
+          if-no-files-found: ignore
 
   defense:
     runs-on: ubuntu-24.04
