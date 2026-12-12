@@ -72,10 +72,18 @@ if (preferencePanel) {
     });
     preferencePanel.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && preferencePanel.open) {
+            event.preventDefault();
             preferencePanel.open = false;
             preferencePanel.querySelector('summary').focus();
         }
     });
+    function dismissPreferences(event) {
+        if (preferencePanel.open && !preferencePanel.contains(event.target)) {
+            preferencePanel.open = false;
+        }
+    }
+    document.addEventListener('click', dismissPreferences);
+    document.addEventListener('focusin', dismissPreferences);
     showPreferences();
     preferencePanel.hidden = false;
 }

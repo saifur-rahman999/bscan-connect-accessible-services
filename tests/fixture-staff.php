@@ -11,3 +11,8 @@ foreach (['editor', 'reviewer'] as $role) {
         'role' => $role, 'password' => 'local-test-only-passphrase',
     ]);
 }
+
+if (($argv[1] ?? null) === 'account-workflow') {
+    $organization = Illuminate\Support\Facades\DB::table('offerings')->where('id', 1)->value('organization_id');
+    Illuminate\Support\Facades\DB::table('organizations')->where('id', $organization)->update(['is_example' => false]);
+}

@@ -5,13 +5,15 @@ use App\Support\Catalogue;
 use App\Support\GuidedSearch;
 use App\Support\SearchText;
 use App\Http\Middleware\PrivateResponse;
+use App\Http\Middleware\MemberSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
 Route::redirect('/', '/bn/home');
-Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
+Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSession::class)->group(function () {
+    require __DIR__.'/accounts.php';
     Route::get('/home', function (Request $request, string $locale) {
         $request->session()->forget(['filters', 'guided_draft', 'directory_context']);
         return redirect('/'.$locale)->header('Cache-Control', 'private, no-store');
@@ -278,7 +280,21 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $terms = Catalogue::terms();
         $detailId = $id;
         $showMap = $request->boolean('map');
-        return response()->view('detail', compact('terms', 'item', 'detailId', 'showMap', 'features', 'locale', 'related', 'requiredFeatures', 'context', 'areas', 'areaLabel'))
+        $member = $request->user('member');
+        $memberSaved = $member && DB::table('member_saved_services')->where('member_id', $member->id)->where('offering_id', $id)->exists();
+        $memberReview = null;
+        $community = null;
+        $publishedReviews = collect();
+        if (!$item->is_example) {
+            $approved = DB::table('community_reviews')->where('offering_id', $id)->where('status', 'published');
+            $community = (clone $approved)->selectRaw('COUNT(*) AS total, AVG(rating) AS average')->first();
+            $publishedReviews = $approved->orderByDesc('updated_at')->orderByDesc('id')
+                ->select('rating', 'body')->simplePaginate(10, ['*'], 'community_page')->withQueryString()->fragment('community-reviews');
+            if ($member) {
+                $memberReview = DB::table('community_reviews')->where('member_id', $member->id)->where('offering_id', $id)->first();
+            }
+        }
+        return response()->view('detail', compact('terms', 'item', 'detailId', 'showMap', 'features', 'locale', 'related', 'requiredFeatures', 'context', 'areas', 'areaLabel', 'member', 'memberSaved', 'community', 'publishedReviews', 'memberReview'))
             ->header('Cache-Control', 'private, no-store');
     })->whereNumber('id');
     Route::get('/directory/{type}/{id}', function (string $locale, string $type, int $id) {
@@ -313,14 +329,19 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
         $contact = empty($data['reply_contact']) ? null : Crypt::encryptString($data['reply_contact']);
         $type = $data['report_type'] ?? null;
         DB::table('corrections')->insert([
-            'offering_id' => $id, 'report' => $type ? '['.$reportTypes[$type][0]."]\n".$data['report'] : $data['report'], 'reply_contact' => $contact,
+            'offering_id' => $id, 'member_id' => $request->user('member')?->id, 'report' => $type ? '['.$reportTypes[$type][0]."]\n".$data['report'] : $data['report'], 'reply_contact' => $contact,
             'created_at' => now(), 'updated_at' => now(),
         ]);
         return redirect('/'.$locale.'/services/'.$id.'#report-change')->with('corrected', true);
     })->whereNumber('id')->middleware('throttle:5,10');
     Route::get('/information/{section}', fn (string $locale, string $section) => view('information', compact('locale', 'section')))
         ->whereIn('section', ['ratings', 'accessibility', 'privacy']);
-    Route::get('/saved', fn (string $locale) => response()->view('saved', compact('locale'))->header('Cache-Control', 'private, no-store'));
+    Route::get('/saved', function (Request $request, string $locale) {
+        if ($request->user('member')) {
+            return redirect('/'.$locale.'/account#saved-services')->header('Cache-Control', 'private, no-store');
+        }
+        return response()->view('saved', compact('locale'))->header('Cache-Control', 'private, no-store');
+    });
     Route::post('/saved', function (Request $request, string $locale) {
         $data = $request->validate(['ids' => 'required|array|max:50', 'ids.*' => 'required|integer|min:1|distinct']);
         $services = DB::table('public_offerings')->whereIn('id', $data['ids'])
@@ -348,6 +369,8 @@ Route::prefix('staff')->middleware([PrivateResponse::class, 'auth'])->controller
     Route::post('/audit', 'approve');
     Route::post('/audit/{place}/suspend', 'suspend')->whereNumber('place');
     Route::post('/corrections/{id}/close', 'closeCorrection')->whereNumber('id');
+    Route::get('/reviews', 'reviewQueue');
+    Route::post('/reviews/{id}', 'moderateReview')->whereNumber('id');
 });
 
 Route::prefix('staff/evidence')->middleware([PrivateResponse::class, 'auth'])->controller(App\Http\Controllers\EvidenceController::class)->group(function () {

@@ -1,8 +1,14 @@
 @php
 $bn = $locale === 'bn';
 $public = !request()->is('staff', 'staff/*');
+$memberAccount = auth('member')->check();
+$staffAccount = auth('web')->check();
+$accountNav = trans('accounts', [], $locale);
 $alternatePath = isset($detailId) ? '/services/'.$detailId : ($languagePath ?? '');
-$languageQuery = request()->only('page', 'sort', 'map', 'edit');
+$languageQuery = request()->only('page', 'sort', 'map', 'edit', 'saved_page', 'report_page', 'review_page', 'community_page');
+if (request()->is('*/reset-password/*') && is_string(request('email'))) {
+    $languageQuery['email'] = request('email');
+}
 $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
 @endphp
 <!doctype html>
@@ -32,6 +38,17 @@ $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
             <a href="/{{ $locale }}#categories">{{ $bn ? 'সেবার ধরন' : 'Service categories' }}</a>
         </nav>
         @include('components.preferences')
+        <div class="account-nav">
+            @if($memberAccount)
+                <a class="secondary button-link" href="/{{ $locale }}/account">{{ $accountNav['account'] }}</a>
+                <form method="post" action="/{{ $locale }}/sign-out">@csrf<button class="secondary">{{ $accountNav['sign_out'] }}</button></form>
+            @elseif($staffAccount)
+                <a class="secondary button-link" href="/staff">{{ $accountNav['staff_dashboard'] }}</a>
+            @else
+                <a class="secondary button-link" href="/{{ $locale }}/sign-in">{{ $accountNav['sign_in'] }}</a>
+                <a class="primary button-link" href="/{{ $locale }}/sign-up">{{ $accountNav['sign_up'] }}</a>
+            @endif
+        </div>
         @endif
         <a class="language-link" data-language-link lang="{{ $bn ? 'en' : 'bn' }}" href="/{{ $bn ? 'en' : 'bn' }}{{ $alternatePath }}{{ $languageSuffix }}">
             @include('components.icon', ['name' => 'globe']) {{ $bn ? 'English' : 'বাংলা' }}
@@ -49,7 +66,6 @@ $languageSuffix = $languageQuery ? '?'.http_build_query($languageQuery) : '';
             <a href="/{{ $locale }}/information/ratings">{{ $bn ? 'রেটিং কীভাবে দেওয়া হয়' : 'How ratings work' }}</a>
             <a href="/{{ $locale }}/information/accessibility">{{ $bn ? 'ওয়েবসাইটের প্রবেশগম্যতা' : 'Website accessibility' }}</a>
             <a href="/{{ $locale }}/information/privacy">{{ $bn ? 'তথ্য ও গোপনীয়তা' : 'Data and privacy' }}</a>
-            <a href="/staff/login">{{ $bn ? 'কর্মীদের প্রবেশ' : 'Staff sign-in' }}</a>
         </nav>
         @endif
     </div>

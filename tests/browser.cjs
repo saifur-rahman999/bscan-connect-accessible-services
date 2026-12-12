@@ -143,6 +143,10 @@ async function run() {
         await screenshot(preferencesPage, 'english-home-desktop');
         await scan(preferencesPage, 'English desktop homepage');
         await preferencesPage.locator('.preferences > summary').click();
+        await preferencesPage.locator('.site-header .brand').hover();
+        await preferencesPage.locator('.site-header').click({ position: { x: 8, y: 8 } });
+        assert.equal(await preferencesPage.locator('.preferences').getAttribute('open'), null);
+        await preferencesPage.locator('.preferences > summary').click();
         const increase = preferencesPage.getByRole('button', { name: 'Increase text size' });
         for (let index = 0; index < 5; index++) await increase.click();
         await preferencesPage.getByLabel('High contrast').check();
@@ -157,6 +161,10 @@ async function run() {
         await preferencesPage.setViewportSize({ width: 320, height: 900 });
         await screenshot(preferencesPage, 'bangla-large-text-mobile');
         await checkReflow(preferencesPage, 'Bangla 200% text at 320 pixels');
+        await preferencesPage.goto(origin + '/bn/sign-up');
+        await checkReflow(preferencesPage, 'Bangla registration at 200% on mobile');
+        await scan(preferencesPage, 'Bangla registration');
+        await screenshot(preferencesPage, 'bangla-registration-mobile');
         await preferencesPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
         await preferencesPage.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));
         await preferencesPage.goto(origin + '/en/services/1?map=1#visit');
@@ -172,6 +180,21 @@ async function run() {
         await preferencesPage.getByRole('link', { name: 'Computer skills course', exact: true }).waitFor();
         await preferencesPage.getByRole('button', { name: /^Remove saved service/ }).click();
         await preferencesPage.getByText('You have no saved services in this browser.').waitFor();
+        await preferencesPage.evaluate(() => localStorage.removeItem('bscan-display'));
+        await preferencesPage.setViewportSize({ width: 1440, height: 900 });
+        await preferencesPage.goto(origin + '/en?page=2#services');
+        const pagination = preferencesPage.getByRole('navigation', { name: 'Results pages' });
+        const pageCount = pagination.getByText('Page 2 of 7', { exact: true });
+        await pageCount.scrollIntoViewIfNeeded();
+        const [pagerBox, countBox, nextBox] = await Promise.all([
+            pagination.boundingBox(), pageCount.boundingBox(), pagination.getByRole('link', { name: 'Next page' }).boundingBox()
+        ]);
+        assert(Math.abs(countBox.x + countBox.width / 2 - (pagerBox.x + pagerBox.width / 2)) < 2, 'Page count is centered in results');
+        assert(Math.abs(countBox.y + countBox.height / 2 - (nextBox.y + nextBox.height / 2)) < 2, 'Page count is vertically aligned with controls');
+        await screenshot(preferencesPage, 'directory-pagination-desktop');
+        await preferencesPage.goto(origin + '/en/sign-in');
+        await scan(preferencesPage, 'English shared sign-in');
+        await screenshot(preferencesPage, 'english-shared-sign-in');
         await preferencesPage.close();
 
         const noScript = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 768, height: 900 } });
