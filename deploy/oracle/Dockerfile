@@ -7,9 +7,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=composer /usr/bin/composer /usr/bin/composer
-COPY --chown=www-data:www-data . .
+COPY . .
+RUN install -d -o www-data -g www-data /app/vendor /tmp/bscan-composer-cache \
+    && chown -R www-data:www-data bootstrap/cache storage
 USER www-data
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+RUN COMPOSER_CACHE_DIR=/tmp/bscan-composer-cache composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 USER root
 
 FROM caddy:2 AS gateway
