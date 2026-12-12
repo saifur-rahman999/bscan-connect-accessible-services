@@ -20,9 +20,9 @@ CREATE TABLE offerings (
 );
 CREATE TABLE assessments (
  id INTEGER PRIMARY KEY, place_id INTEGER NOT NULL REFERENCES places(id), method VARCHAR(12) NOT NULL CHECK(method IN ('form','visit')),
- assessed DATE NOT NULL, expires DATE NOT NULL CHECK(expires>=assessed),
+ assessed DATE NOT NULL, expires DATE NOT NULL,
  half_stars INTEGER CHECK(half_stars IN (6,7,8,9,10)), reviewer VARCHAR(150) NOT NULL,
- rationale TEXT NOT NULL, rubric_version VARCHAR(100) NOT NULL, UNIQUE(id,place_id)
+ rationale TEXT NOT NULL, rubric_version VARCHAR(100) NOT NULL, UNIQUE(id,place_id), CHECK(expires>=assessed)
 );
 CREATE TABLE findings (
  assessment_id INTEGER NOT NULL, place_id INTEGER NOT NULL, offering_id INTEGER NOT NULL,

@@ -15,22 +15,26 @@ if (!$app->isProduction() || DB::getDriverName() !== 'mysql' || !config('app.key
     exit(1);
 }
 
-$connection = DB::connection();
-$lock = 'bscan_staging_'.sha1($connection->getDatabaseName());
-$acquired = $connection->selectOne('SELECT GET_LOCK(?, 20) AS acquired', [$lock]);
-if ((int) $acquired->acquired !== 1) {
-    fwrite(STDERR, "Could not lock the staging database for deployment.\n");
-    exit(1);
-}
-
 try {
-    if (Artisan::call('migrate', ['--force' => true]) !== 0) {
-        throw new RuntimeException('Staging database migrations failed.');
+    $connection = DB::connection();
+    $lock = 'bscan_staging_'.sha1($connection->getDatabaseName());
+    $acquired = $connection->selectOne('SELECT GET_LOCK(?, 20) AS acquired', [$lock]);
+    if ((int) $acquired->acquired !== 1) {
+        throw new RuntimeException('Could not lock the staging database for deployment.');
     }
 
-    if (!$connection->table('organizations')->exists()) {
-        (require database_path('demo.php'))();
+    try {
+        if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+            throw new RuntimeException('Staging database migrations failed.');
+        }
+
+        if (!$connection->table('organizations')->exists()) {
+            (require database_path('demo.php'))();
+        }
+    } finally {
+        $connection->selectOne('SELECT RELEASE_LOCK(?)', [$lock]);
     }
-} finally {
-    $connection->selectOne('SELECT RELEASE_LOCK(?)', [$lock]);
+} catch (Throwable $exception) {
+    report($exception);
+    exit(1);
 }
