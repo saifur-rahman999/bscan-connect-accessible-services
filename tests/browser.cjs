@@ -3,6 +3,7 @@ const { mkdir } = require('node:fs/promises');
 const { join } = require('node:path');
 const { chromium } = require(process.env.BSCAN_PLAYWRIGHT || 'playwright');
 const axe = require(process.env.BSCAN_AXE || 'axe-core');
+const catalogue = require('../database/catalogue.json');
 const origin = process.env.BSCAN_TEST_URL || 'http://127.0.0.1:8000';
 
 async function screenshot(page, name) {
@@ -302,7 +303,8 @@ async function run() {
         await visitor.getByRole('link', { name: 'Computer skills course' }).click();
         await visitor.locator('.service-assessment').getByText('Example listing', { exact: true }).waitFor();
         assert.match(await visitor.getByRole('main').innerText(), /4.5 \/ 5/);
-        assert.equal(await visitor.locator('#access-features li').count(), 8);
+        assert.equal(await visitor.locator('#access-features li').count(), Object.keys(catalogue.features).length);
+        assert.match(await visitor.locator('#access-features li').filter({ hasText: 'Accessible lift' }).innerText(), /Available/);
         assert(await visitor.getByRole('heading', { name: 'What the service includes' }).isVisible());
         assert(await visitor.getByRole('heading', { name: 'How to prepare' }).isVisible());
         assert.match(await visitor.locator('#service-activities + p').innerText(), /browser/);
