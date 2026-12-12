@@ -23,6 +23,14 @@ $icons = [
     'mail' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
     'building' => '<path d="M4 21h16M6 21V5h12v16m-8-11h.01m4 0h.01m-4 4h.01m4 0h.01m-4 7v-3h4v3"/>',
+    'eye' => '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+    'eye-off' => '<path d="m3 3 18 18M10.5 6.1a12 12 0 0 1 1.5-.1c6.5 0 10 6 10 6a15 15 0 0 1-3 3.5M6.2 7.3A15 15 0 0 0 2 12s3.5 6 10 6a12 12 0 0 0 4.1-.7"/>',
+    'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    'bookmark' => '<path d="M6 4h12v17l-6-4-6 4V4Z"/>',
+    'list' => '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h4"/>',
+    'chevron' => '<path d="m6 9 6 6 6-6"/>',
+    'sign-out' => '<path d="M10 5H4v14h6m-1-7h12m-4-4 4 4-4 4"/>',
+    'star' => '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
     'external' => '<path d="M14 4h6v6m0-6-9 9m6 0v6H5V7h6"/>',
 ];
 @endphp

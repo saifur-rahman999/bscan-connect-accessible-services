@@ -49,10 +49,10 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-          for suite in 'python3 tests/http_workflow.py' 'python3 tests/account_workflow.py' 'npm test'; do
+          for suite in 'python3 tests/http_workflow.py' 'python3 tests/account_workflow.py' 'npm test' 'node tests/account-browser.cjs'; do
             php artisan migrate:fresh --drop-views --force
             php artisan demo:seed
-            if [ "$suite" = 'python3 tests/account_workflow.py' ]; then
+            if [ "$suite" = 'python3 tests/account_workflow.py' ] || [ "$suite" = 'node tests/account-browser.cjs' ]; then
               php tests/fixture-staff.php account-workflow
             else
               php tests/fixture-staff.php

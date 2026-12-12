@@ -15,6 +15,7 @@ $formArea = old('area', $filters['area'] ?? '');
 <script src="/area-select.js" defer></script>
 @endpush
 @section('body')
+@if(session('account_deleted'))<p class="notice" role="status">{{ trans('accounts.deleted', [], $locale) }}</p>@endif
 @if(!$hasFilters)
 <section class="hero" aria-labelledby="directory-title">
     <div class="hero-content">
@@ -171,7 +172,7 @@ $formArea = old('area', $filters['area'] ?? '');
         @if($hasFilters)@include('components.applied-filters')@endif
         <div class="results-list" id="directory-results">
             @forelse($results as $item)
-            @include('components.result-card')
+            @include('components.result-card', ['directoryCard' => true])
             @empty
             <div class="empty-state">
                 <span class="category-icon">@include('components.icon', ['name' => 'search'])</span>
