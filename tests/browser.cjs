@@ -14,13 +14,14 @@ async function screenshot(page, name) {
 
 async function checkReflow(page, label) {
     const overflow = await page.evaluate(() => {
-        if (document.documentElement.scrollWidth <= innerWidth) return [];
-        return [...document.querySelectorAll('body *')].filter((element) => {
+        const width = document.documentElement.scrollWidth;
+        const offenders = width <= innerWidth ? [] : [...document.querySelectorAll('body *')].filter((element) => {
             const bounds = element.getBoundingClientRect();
             return bounds.width > 0 && (bounds.right > innerWidth + 1 || bounds.left < -1);
         }).slice(0, 12).map(element => element.tagName + ' ' + element.className);
+        return { width, viewport: innerWidth, offenders };
     });
-    assert.deepEqual(overflow, [], label);
+    assert(overflow.width <= overflow.viewport, label + ' ' + JSON.stringify(overflow));
 }
 
 async function scan(page, label) {
@@ -154,6 +155,7 @@ async function run() {
         await preferencesPage.getByRole('link', { name: 'বাংলা', exact: true }).click();
         assert.equal(await preferencesPage.locator('html').getAttribute('data-contrast'), '');
         await preferencesPage.setViewportSize({ width: 320, height: 900 });
+        await screenshot(preferencesPage, 'bangla-large-text-mobile');
         await checkReflow(preferencesPage, 'Bangla 200% text at 320 pixels');
         await preferencesPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
         await preferencesPage.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }));

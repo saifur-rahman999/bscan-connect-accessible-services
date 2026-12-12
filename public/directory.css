@@ -431,7 +431,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { border-radius: 6p
 }
 .preferences-panel fieldset { padding: 0; border: 0; margin: 0 0 .5rem; }
 .preferences-panel legend { font-weight: 700; }
-.preferences-size { display: flex; gap: var(--space-2); align-items: center; padding-block: .3rem; }
+.preferences-size { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding-block: .3rem; }
 .preferences-size output { min-width: 3.8rem; text-align: center; }
 button:disabled { opacity: .68; cursor: default; }
 
@@ -660,3 +660,7 @@ html[data-large-text] :is(.search-control, .search-row button[type=submit]) { fl
 html[data-large-text] .category-grid { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
 html[data-large-text] .score { white-space: normal; }
 html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min-width: 0; max-width: 100%; }
+@media (max-width: 34em) {
+    .results-toolbar, .sort-form { width: 100%; min-width: 0; }
+    .sort-form select { width: 100%; min-width: 0; }
+}
