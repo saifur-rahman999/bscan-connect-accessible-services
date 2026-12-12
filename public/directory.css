@@ -767,8 +767,8 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
 .auth-panel h1, .account-content h1 { font-size: clamp(1.65rem, 3vw, 2.3rem); }
 .auth-intro { margin-block: .6rem .9rem; }
 .auth-panel :is(.notice, .errors) { margin-block: .8rem; }
-.account-form { margin-top: .8rem; }
-.account-form .account-field { margin-block-end: .9rem; }
+.account-form { margin-top: .8rem; min-width: 0; overflow-wrap: anywhere; }
+.account-form .account-field { margin-block-end: .9rem; min-width: 0; }
 .account-form .account-field input { margin-bottom: 0; }
 .account-field > .field-hint { margin-top: .35rem; }
 .account-form [data-submit-status]:empty { display: none; }
@@ -797,8 +797,8 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
 .password-control input::-ms-reveal { display: none; }
 .auth-submit { width: 100%; }
 .account-errors a { color: inherit; }
-.account-disclosure { position: relative; }
-.account-disclosure summary { list-style: none; gap: .4rem; }
+.account-disclosure { position: relative; min-width: 0; max-width: 100%; }
+.account-disclosure summary { list-style: none; gap: .4rem; max-width: 100%; padding-inline: min(1rem, 4vw); white-space: normal; overflow-wrap: anywhere; }
 .account-disclosure summary::-webkit-details-marker { display: none; }
 .account-disclosure > nav {
     position: absolute;
@@ -831,7 +831,7 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
 .account-destinations a:hover, .account-destinations [aria-current] { background: var(--hero); text-decoration: underline; }
 .account-destinations [aria-current] { border-inline-start-color: var(--pine); }
 .account-destinations form { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); }
-.account-content { display: grid; gap: 1rem; min-width: 0; }
+.account-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
 .account-content :is(h1,h2,h3) { margin-block-end: .45rem; }
 .account-welcome h1 { max-width: 28ch; }
 .account-welcome a { margin-top: .7rem; }
@@ -859,9 +859,9 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
 .account-record > p { margin-block: .35rem; }
 .account-record-copy { white-space: pre-wrap; }
 .account-verification { background: var(--hero); }
-.account-feature-choices label { border-radius: 6px; padding-inline: .35rem; }
+.account-feature-choices label { min-width: 0; overflow-wrap: anywhere; border-radius: 6px; padding-inline: .35rem; }
 .account-feature-choices label:has(input:checked) { background: var(--ice); }
-.account-sort select { min-height: 44px; }
+.account-sort select { min-height: 44px; min-width: 0; max-width: 100%; }
 .account-danger { border-inline-start: 4px solid var(--error-text); }
 .danger-button { color: var(--white); background: var(--error-text); border-color: var(--error-text); }
 .account-save-button { margin-top: .55rem; }
@@ -876,6 +876,7 @@ html[data-large-text] :is(.sort-form, .sort-form select, .service-links a) { min
     .account-service-grid { grid-template-columns: minmax(0, 1fr); }
     .account-disclosure { position: static; }
     .account-disclosure > nav { inset-inline-start: 0; inset-inline-end: auto; }
+    .account-content fieldset { min-width: 0; }
 }
 html[data-large-text] :is(.account-workspace, .auth-registration, .account-service-grid) { grid-template-columns: minmax(0, 1fr); }
 html[data-large-text] .account-sidebar { display: none; }

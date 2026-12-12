@@ -27,7 +27,7 @@ foreach ($reportTypes as $labels) {
         {{ $copy['submitted'] }} {{ $formatDate($report->created_at) }}
     </p>
     @if(isset($entry))
-        <p>{{ $copy['updated'] }} {{ $formatDate($report->updated_at) }}</p>
+        <p>{{ $copy['updated'] }} {{ $formatDate(max($report->updated_at, $report->closed_at ?? $report->updated_at)) }}</p>
         <p class="account-record-copy">{{ $reportText }}</p>
         @if($report->title)<a href="/{{ $locale }}/services/{{ $report->offering_id }}">{{ $copy['view_service'] }}</a>@endif
     @endif

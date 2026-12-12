@@ -34,8 +34,14 @@ async function scan(page) {
         return violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)]);
     });
     assert.deepEqual(checks, [], page.url());
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-    assert.equal(overflow, false, 'Horizontal scroll detected on ' + page.url());
+    const overflow = await page.evaluate(() => {
+        if (document.documentElement.scrollWidth <= innerWidth) return [];
+        return [...document.querySelectorAll('body *')].filter(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.width && rect.right > innerWidth + 1;
+        }).slice(0, 10).map(el => el.tagName + '.' + (typeof el.className === 'string' ? el.className : 'icon'));
+    });
+    assert.deepEqual(overflow, [], 'Horizontal scroll detected on ' + page.url());
 }
 
 async function captureRoutes(page, group, routes) {
@@ -174,6 +180,11 @@ async function run() {
         await page.keyboard.press('Enter');
         await page.keyboard.press('Tab');
         await capture(page, 'accessibility', '45-keyboard-focus');
+        await page.goto(origin + '/bn/account');
+        for (const width of [320, 360, 375, 390, 414, 480, 600, 768, 820, 1024, 1280, 1366, 1440, 1536, 1920]) {
+            await page.setViewportSize({ width, height: 850 });
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Bangla account at ' + width + 'px');
+        }
         await guest.goto(origin + '/en/sign-in');
         await guest.locator('#account-email').fill(email);
         await guest.locator('#account-password').fill('invalid-fixture-password');
