@@ -64,6 +64,10 @@
       "Step-free route to the service",
       "সেবা পর্যন্ত ধাপবিহীন পথ"
     ],
+    "accessible-lift": [
+      "Accessible lift",
+      "প্রবেশগম্য লিফট"
+    ],
     "toilet": [
       "Accessible toilet",
       "প্রবেশগম্য শৌচাগার"
@@ -101,6 +105,7 @@
       ],
       "features": [
         "step-free",
+        "accessible-lift",
         "toilet"
       ]
     },

@@ -276,6 +276,7 @@ fieldset { min-inline-size: 0; }
 .stars span { display: block; }
 .stars .fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; }
 .verified { display: inline-flex; gap: .25rem; align-items: center; color: var(--success-text); background: var(--success-bg); border-radius: 50px; padding: .2rem .45rem; font-size: .84rem; font-weight: 750; }
+.example-verification { color: var(--pine); background: var(--ice); }
 .example-label { display: inline-flex; color: var(--muted); border: 1px solid var(--input-line); border-radius: 999px; padding: .12rem .5rem; font-size: .78rem; }
 .assessment-meta { margin-top: .35rem; color: var(--muted); font-size: .83rem; }
 .unrated { margin-top: auto; }

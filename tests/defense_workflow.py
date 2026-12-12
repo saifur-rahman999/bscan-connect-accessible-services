@@ -24,9 +24,12 @@ def verify(stage):
     assert status == 200 and "East Branch" in source and "West Branch" not in source
     assert "4.5 / 5" in visitor.open("/en/services/1")[2]
     assessed = visitor.open("/en/services/1")[2]
-    assert "Example on-site assessment" in assessed and "Verified by B-SCAN" not in assessed
+    assert "Example on-site assessment" in assessed and 'data-verification="example"' in assessed
+    assert 'data-verification="official"' not in assessed and "Accessible lift" in assessed
     initial = visitor.open("/en/services/2")[2]
-    assert "Example listing" in initial and "Verified by B-SCAN" not in initial
+    assert "Example listing" in initial and 'data-verification="official"' not in initial
+    service_without_badge = visitor.open("/en/services/8")[2].split('<div class="service-assessment">', 1)[1].split("</section>", 1)[0]
+    assert 'data-verification="example"' not in service_without_badge
 
     if stage == "initial":
         status, _, source = visitor.post(

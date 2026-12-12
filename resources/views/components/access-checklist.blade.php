@@ -7,11 +7,15 @@ if (old('use_access_checklist')) {
     $requireAll = old('access_mode', old('require_all_access') ? 'required' : 'preferred') === 'required';
 }
 $explicit = $explicit ?? [];
+$fromRequirement = $currentFilters['required'] ?? [];
 @endphp
 <fieldset class="access-checklist" id="{{ $idPrefix }}-access" aria-describedby="{{ $idPrefix }}-access-hint" data-feature-list
     data-suggestions-message="{{ $bn ? 'প্রবেশগম্যতার সুবিধার পরামর্শ বদলানো হয়েছে।' : 'Accessibility feature suggestions updated.' }}">
     <legend>{{ $bn ? 'প্রবেশগম্যতার সুবিধা' : 'Accessibility features' }}</legend>
     <p class="field-hint" id="{{ $idPrefix }}-access-hint">{{ $bn ? 'যে সুবিধাগুলো দরকার, সেগুলো বেছে নিন।' : 'Check the features you need.' }}</p>
+    @if(in_array('step-free', $fromRequirement, true) && $idPrefix === 'guided')
+    <p class="field-hint">{{ $bn ? 'ধাপবিহীন পথে র‍্যাম্প, সমতল প্রবেশপথ বা লিফট থাকতে পারে। র‍্যাম্পই দরকার হলে সেবার বিবরণ দেখুন।' : 'Step-free access can be provided by a ramp, a level entrance, or a lift. If you specifically need a ramp, check the service details.' }}</p>
+    @endif
     <p class="visually-hidden" role="status" data-suggestion-status></p>
     <input type="hidden" name="use_access_checklist" value="1">
     <div class="access-choices">
@@ -25,7 +29,11 @@ $explicit = $explicit ?? [];
                 <span>{{ $labels[$language] }}</span>
             </label>
             @if(in_array($key, $explicit, true))
-            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion">{{ $bn ? 'অনুসন্ধানে উল্লেখ করেছেন' : 'Mentioned in your search' }}</small>
+            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion">@if(in_array($key, $fromRequirement, true))
+                {{ $bn ? 'অনুসন্ধানে আবশ্যক বলেছেন' : 'Required in your search' }}
+            @else
+                {{ $bn ? 'অনুসন্ধানে উল্লেখ করেছেন' : 'Mentioned in your search' }}
+            @endif</small>
             @else
             <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion" data-suggest-needs="{{ implode(' ', $suggestingNeeds) }}" data-education-vision="{{ in_array($key, ['braille', 'learning-materials'], true) ? 'true' : 'false' }}" @if(!in_array($key, $recommendations, true)) hidden @endif>{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>
             @endif

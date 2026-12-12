@@ -5,7 +5,7 @@
         @csrf
         @include('components.area-select', ['areaId' => 'preferred-area', 'areaLabel' => $copy['preferred_area'], 'selectedArea' => old('area', $member->preferred_area)])
         @foreach([
-            'mobility_group' => ['step-free', 'toilet'],
+            'mobility_group' => ['step-free', 'accessible-lift', 'toilet'],
             'communication_group' => ['text-contact', 'interpretation'],
             'navigation_group' => ['tactile'],
             'sensory_group' => ['quiet'],
