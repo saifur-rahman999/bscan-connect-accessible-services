@@ -212,7 +212,7 @@ fieldset { min-inline-size: 0; }
 .access-choice:has(input:checked) { background: var(--ice); }
 .filters-body .access-checklist .choice, .guided-form .access-checklist .choice { display: flex; min-height: 44px; align-items: center; padding: .28rem .5rem; overflow-wrap: anywhere; }
 .access-checklist .choice input { flex: 0 0 auto; width: 1.12rem; min-height: 1.12rem; height: 1.12rem; margin: 0; padding: 0; }
-.access-choice .suggested { display: inline-block; margin-inline-start: .2rem; padding: 0 .35rem; border-radius: 5px; background: #e6f2d4; color: #081c2b; }
+.access-option .suggested { display: inline-block; margin-inline-start: 2.2rem; padding: 0 .35rem; border-radius: 5px; background: #e6f2d4; color: #081c2b; }
 .area-picker { position: relative; min-width: 0; }
 .area-dropdown { position: relative; margin: .25rem 0 .85rem; }
 .area-dropdown > summary {

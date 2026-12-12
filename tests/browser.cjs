@@ -145,7 +145,7 @@ async function run() {
         assert(await preferencesPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await preferencesPage.goto(origin + '/en/services/1');
         await preferencesPage.getByRole('button', { name: 'Save service', exact: true }).click();
-        assert.equal(await preferencesPage.getByRole('button', { name: 'Service saved' }).getAttribute('aria-pressed'), 'true');
+        assert.equal(await preferencesPage.getByRole('button', { name: 'Save service', exact: true }).getAttribute('aria-pressed'), 'true');
         await preferencesPage.getByRole('link', { name: 'Saved services', exact: true }).click();
         await preferencesPage.getByRole('link', { name: 'Computer skills course', exact: true }).waitFor();
         await preferencesPage.getByRole('button', { name: /^Remove saved service/ }).click();

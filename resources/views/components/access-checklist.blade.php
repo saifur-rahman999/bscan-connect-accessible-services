@@ -17,18 +17,19 @@ $explicit = $explicit ?? [];
     <div class="access-choices">
         @foreach($terms['features'] as $key => $labels)
         @php($suggestingNeeds = array_keys(array_filter($terms['access_needs'], fn ($need) => in_array($key, $need['features'], true))))
-        <label class="choice access-choice" for="{{ $idPrefix }}-{{ $key }}">
-            <input id="{{ $idPrefix }}-{{ $key }}" type="checkbox" name="access_features[]" value="{{ $key }}" aria-label="{{ $labels[$language] }}"
-                @if(in_array($key, [...$explicit, ...$recommendations], true)) aria-describedby="{{ $idPrefix }}-{{ $key }}-suggestion" @endif
-                @checked(in_array($key, $selectedFeatures, true))>
-            <span>{{ $labels[$language] }}
-                @if(in_array($key, $explicit, true))
-                <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion">{{ $bn ? 'অনুসন্ধানে উল্লেখ করেছেন' : 'Mentioned in your search' }}</small>
-                @else
-                <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion" data-suggest-needs="{{ implode(' ', $suggestingNeeds) }}" data-education-vision="{{ in_array($key, ['braille', 'learning-materials'], true) ? 'true' : 'false' }}" @if(!in_array($key, $recommendations, true)) hidden @endif>{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>
-                @endif
-            </span>
-        </label>
+        <div class="access-option">
+            <label class="choice access-choice" for="{{ $idPrefix }}-{{ $key }}">
+                <input id="{{ $idPrefix }}-{{ $key }}" type="checkbox" name="access_features[]" value="{{ $key }}"
+                    @if(in_array($key, [...$explicit, ...$recommendations], true)) aria-describedby="{{ $idPrefix }}-{{ $key }}-suggestion" @endif
+                    @checked(in_array($key, $selectedFeatures, true))>
+                <span>{{ $labels[$language] }}</span>
+            </label>
+            @if(in_array($key, $explicit, true))
+            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion">{{ $bn ? 'অনুসন্ধানে উল্লেখ করেছেন' : 'Mentioned in your search' }}</small>
+            @else
+            <small class="suggested" id="{{ $idPrefix }}-{{ $key }}-suggestion" data-suggest-needs="{{ implode(' ', $suggestingNeeds) }}" data-education-vision="{{ in_array($key, ['braille', 'learning-materials'], true) ? 'true' : 'false' }}" @if(!in_array($key, $recommendations, true)) hidden @endif>{{ $bn ? 'প্রস্তাবিত' : 'Suggested' }}</small>
+            @endif
+        </div>
         @endforeach
     </div>
 </fieldset>

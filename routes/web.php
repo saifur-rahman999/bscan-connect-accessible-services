@@ -291,7 +291,8 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->group(function () {
             ? ($locale === 'bn' ? ($entry->branch_bn ?? $entry->branch) : $entry->branch)
             : ($locale === 'bn' ? ($entry->provider_bn ?? $entry->provider) : $entry->provider);
         return response()->view('profile', [
-            'title' => $title, 'list' => $list, 'terms' => Catalogue::terms(), 'locale' => $locale, 'languagePath' => '/directory/'.$type.'/'.$id,
+            'title' => $title, 'list' => $list, 'terms' => Catalogue::terms(), 'locale' => $locale,
+            'languagePath' => '/directory/'.$type.'/'.$id, 'areas' => new AreaDirectory([]),
         ])->header('Cache-Control', 'private, no-store');
     })->whereIn('type', ['place', 'organization'])->whereNumber('id');
     Route::post('/services/{id}/correction', function (Request $request, string $locale, int $id) {

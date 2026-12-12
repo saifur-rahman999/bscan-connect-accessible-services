@@ -1,7 +1,7 @@
 @extends('layout')
-@php($bn = $locale === 'bn')
-@php($hasFilters = (bool) array_filter($filters, fn ($value) => filled($value)))
 @php
+$bn = $locale === 'bn';
+$hasFilters = (bool) array_filter($filters, fn ($value) => filled($value));
 $activeCount = array_sum(array_map(fn ($value) => is_array($value) ? count($value) : (int) filled($value), $filters));
 $formCategory = old('category', $filters['category'] ?? '');
 $formSubcategory = old('subcategory', $filters['subcategory'] ?? '');

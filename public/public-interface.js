@@ -124,7 +124,7 @@ for (const checklist of document.querySelectorAll('[data-feature-list]')) {
             const hidden = !fromNeeds && !forEducation;
             changed ||= hint.hidden !== hidden;
             hint.hidden = hidden;
-            const feature = hint.closest('label').querySelector('input');
+            const feature = hint.closest('.access-option').querySelector('input');
             if (hidden) {
                 feature.removeAttribute('aria-describedby');
             } else {
@@ -224,7 +224,6 @@ if (saveButton) {
     function showSavedStatus() {
         const saved = savedServiceIds().includes(id);
         saveButton.setAttribute('aria-pressed', String(saved));
-        saveButton.textContent = saved ? messages.savedLabel : messages.saveLabel;
     }
     saveButton.addEventListener('click', () => {
         const ids = savedServiceIds();
@@ -232,8 +231,9 @@ if (saveButton) {
             status.textContent = messages.saveFull;
             return;
         }
-        const next = ids.includes(id) ? ids.filter(saved => saved !== id) : [id, ...ids];
-        status.textContent = writeSavedIds(next) ? '' : messages.saveError;
+        const removing = ids.includes(id);
+        const next = removing ? ids.filter(saved => saved !== id) : [id, ...ids];
+        status.textContent = writeSavedIds(next) ? (removing ? messages.removedLabel : messages.savedLabel) : messages.saveError;
         showSavedStatus();
     });
     window.addEventListener('pageshow', showSavedStatus);
@@ -249,7 +249,9 @@ if (savedPage) {
     const entries = savedPage.querySelector('[data-saved-entries]');
     const clear = savedPage.querySelector('[data-clear-saved]');
     const retry = savedPage.querySelector('[data-retry-saved]');
+    let requestVersion = 0;
     async function refreshSaved() {
+        const version = ++requestVersion;
         const ids = savedServiceIds();
         entries.replaceChildren();
         clear.hidden = ids.length === 0;
@@ -261,9 +263,11 @@ if (savedPage) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': messages.token },
                 body: JSON.stringify({ ids }),
+                signal: AbortSignal.timeout(8000),
             });
             if (!response.ok) throw new Error();
             const services = await response.json();
+            if (version !== requestVersion) return;
             for (const service of services) {
                 const item = document.createElement('li');
                 const title = document.createElement('a');
@@ -292,6 +296,7 @@ if (savedPage) {
             }
             status.textContent = services.length < ids.length ? messages.unavailable : '';
         } catch {
+            if (version !== requestVersion) return;
             status.textContent = messages.failed;
             retry.hidden = false;
         }
