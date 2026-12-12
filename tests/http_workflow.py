@@ -52,7 +52,7 @@ class Client:
 
 
 class HttpWorkflowTest(unittest.TestCase):
-    def test_fictional_addresses_cover_all_service_locations(self):
+    def test_fictional_listings_have_addresses_and_bilingual_service_details(self):
         visitor = Client()
         source = visitor.open('/en')[2]
         expected_services = 131
@@ -64,6 +64,7 @@ class HttpWorkflowTest(unittest.TestCase):
         self.assertEqual(len(service_ids), expected_services)
 
         plots = set()
+        activities = {"en": set(), "bn": set()}
         for service_id in sorted(service_ids, key=int):
             with self.subTest(service=service_id):
                 status, _, page = visitor.open(f'/en/services/{service_id}')
@@ -76,7 +77,17 @@ class HttpWorkflowTest(unittest.TestCase):
                 self.assertIn('Entrance ·', page)
                 self.assertIn('Find this area on Google Maps', page)
                 self.assertNotIn('/maps/dir/', page)
+                bn_status, _, bn_page = visitor.open(f'/bn/services/{service_id}')
+                self.assertEqual(bn_status, 200)
+                for locale, source in (("en", page), ("bn", bn_page)):
+                    for section in ("activities", "preparation"):
+                        paragraph = re.search(rf'id="service-{section}"[^>]*>[^<]+</h3>\s*<p>([^<]+)</p>', source)
+                        self.assertIsNotNone(paragraph, f"{locale} {section}")
+                        self.assertGreater(len(paragraph[1]), 80)
+                        if section == "activities":
+                            activities[locale].add(paragraph[1])
         self.assertEqual(len(plots), 24)
+        self.assertEqual({locale: len(paragraphs) for locale, paragraphs in activities.items()}, {"en": 129, "bn": 129})
         source = visitor.open('/bn/services/1')[2]
         self.assertIn('কাল্পনিক ঠিকানা', source)
         self.assertIn('উজান ভবন, প্রভাত লেন ৪', source)
