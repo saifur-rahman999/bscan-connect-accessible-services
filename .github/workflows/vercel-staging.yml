@@ -74,8 +74,15 @@ jobs:
           grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-public-en.html"
           curl -fsS "$origin/en/services/2" -o "$RUNNER_TEMP/bscan-public-service.html"
           grep -Fq 'About this service' "$RUNNER_TEMP/bscan-public-service.html"
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/staff")" = 401
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/en/account")" = 401
+          check_protected_route() {
+            response=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$origin$1")
+            case "$response" in
+              '401 '|"302 $origin$2") ;;
+              *) printf 'Unexpected response for %s: %s\n' "$1" "$response" >&2; return 1 ;;
+            esac
+          }
+          check_protected_route /staff /staff/login
+          check_protected_route /en/account /en/sign-in
       - if: failure()
         run: docker logs bscan-vercel-test || true
       - if: always()
