@@ -29,10 +29,12 @@ jobs:
           MAIL_MAILER: log
         run: |
           APP_KEY=$(docker run --rm bscan-vercel-test php artisan key:generate --show --no-ansi)
-          export APP_KEY
+          preview_token=$(openssl rand -hex 32)
+          BSCAN_PREVIEW_LINK_HASH=$(printf '%s' "$preview_token" | sha256sum | cut -d ' ' -f 1)
+          export APP_KEY BSCAN_PREVIEW_LINK_HASH
           docker run -d --name bscan-vercel-test --network '${{ job.services.database.network }}' \
             -p 127.0.0.1:3000:3000 \
-            -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD \
+            -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD -e BSCAN_PREVIEW_LINK_HASH \
             -e DATABASE_URL -e DATABASE_URL_UNPOOLED -e MAIL_MAILER bscan-vercel-test
           origin=http://127.0.0.1:3000
           curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
@@ -42,6 +44,18 @@ jobs:
           grep -Fq 'https://127.0.0.1:3000' "$RUNNER_TEMP/bscan-en.html"
           curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/bn" -o "$RUNNER_TEMP/bscan-bn.html"
           grep -Fq 'কম্পিউটার প্রশিক্ষণ' "$RUNNER_TEMP/bscan-bn.html"
+          preview_origin=http://localhost:3000
+          cookies="$RUNNER_TEMP/bscan-preview.cookies"
+          curl -fsS -c "$cookies" "$preview_origin/tester-preview" -o "$RUNNER_TEMP/bscan-preview.html"
+          csrf=$(sed -n 's/.*name="_token" value="\([^"]*\)".*/\1/p' "$RUNNER_TEMP/bscan-preview.html")
+          test -n "$csrf"
+          test "$(curl -s -b "$cookies" -o /dev/null -w '%{http_code}' \
+            --data-urlencode "_token=$csrf" --data-urlencode 'token=invalid' "$preview_origin/tester-preview")" = 404
+          test "$(curl -s -b "$cookies" -c "$cookies" -o /dev/null -w '%{http_code}' \
+            --data-urlencode "_token=$csrf" --data-urlencode "token=$preview_token" "$preview_origin/tester-preview")" = 303
+          curl -fsS -b "$cookies" "$preview_origin/en" -o "$RUNNER_TEMP/bscan-preview-en.html"
+          grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-preview-en.html"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$preview_origin/en")" = 401
           test "$(curl -s -u "tester:$BSCAN_TESTER_PASSWORD" -o /dev/null -w '%{http_code}' "$origin/.env")" = 404
           test "$(curl -s -u "tester:$BSCAN_TESTER_PASSWORD" -o /dev/null -w '%{http_code}' "$origin/composer.json")" = 404
           docker restart bscan-vercel-test

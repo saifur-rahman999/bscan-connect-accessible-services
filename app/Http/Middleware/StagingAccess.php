@@ -8,9 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class StagingAccess
 {
+    public const PREVIEW_COOKIE = 'bscan_tester_access';
+
     public function handle(Request $request, Closure $next): Response
     {
-        if (app()->environment('local', 'testing') || $request->is('up')) {
+        if (app()->environment('local', 'testing') || $request->routeIs('tester-preview', 'tester-preview.redeem')) {
+            return $next($request);
+        }
+
+        $previewHash = (string) config('staging.preview_link_hash');
+        $previewCookie = $request->cookie(self::PREVIEW_COOKIE);
+        if ($previewHash !== '' && is_string($previewCookie) && hash_equals($previewHash, $previewCookie)) {
             return $next($request);
         }
 

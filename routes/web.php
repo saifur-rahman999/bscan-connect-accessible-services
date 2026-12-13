@@ -6,10 +6,30 @@ use App\Support\GuidedSearch;
 use App\Support\SearchText;
 use App\Http\Middleware\PrivateResponse;
 use App\Http\Middleware\MemberSession;
+use App\Http\Middleware\StagingAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
+
+Route::get('/tester-preview', function () {
+    abort_if(!config('staging.preview_link_hash'), 404);
+
+    return response()->view('tester-preview')->header('Cache-Control', 'no-store');
+})->name('tester-preview');
+
+Route::post('/tester-preview', function (Request $request) {
+    $previewHash = (string) config('staging.preview_link_hash');
+    $token = $request->input('token');
+    abort_unless(
+        $previewHash !== '' && is_string($token) && strlen($token) === 64
+        && hash_equals($previewHash, hash('sha256', $token)),
+        404,
+    );
+
+    return redirect('/', 303)->header('Cache-Control', 'no-store')
+        ->cookie(StagingAccess::PREVIEW_COOKIE, $previewHash, 60 * 24 * 30, '/', null, true, true, false, 'lax');
+})->middleware('throttle:30,1')->name('tester-preview.redeem');
 
 Route::redirect('/', '/bn/home');
 Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSession::class)->group(function () {
