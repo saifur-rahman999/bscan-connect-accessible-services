@@ -24,16 +24,18 @@ jobs:
         env:
           BSCAN_TESTER_PASSWORD: fixture-only-tester-password
           APP_URL: https://bscan.example.test
-          DB_URL: pgsql://bscan:fixture-password@database:5432/bscan
+          DATABASE_URL: pgsql://bscan:fixture-password@database:5432/bscan
+          DATABASE_URL_UNPOOLED: pgsql://bscan:fixture-password@database:5432/bscan
           MAIL_MAILER: log
         run: |
           APP_KEY=$(docker run --rm bscan-vercel-test php artisan key:generate --show --no-ansi)
           export APP_KEY
           docker run -d --name bscan-vercel-test --network '${{ job.services.database.network }}' \
             -p 127.0.0.1:3000:3000 \
-            -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD -e DB_URL -e MAIL_MAILER bscan-vercel-test
+            -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD \
+            -e DATABASE_URL -e DATABASE_URL_UNPOOLED -e MAIL_MAILER bscan-vercel-test
           origin=http://127.0.0.1:3000
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS "$origin/up" -o /dev/null
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/en")" = 401
           curl -fsS -H 'X-Forwarded-Proto: https' -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en" -o "$RUNNER_TEMP/bscan-en.html"
           grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-en.html"
@@ -43,7 +45,10 @@ jobs:
           test "$(curl -s -u "tester:$BSCAN_TESTER_PASSWORD" -o /dev/null -w '%{http_code}' "$origin/.env")" = 404
           test "$(curl -s -u "tester:$BSCAN_TESTER_PASSWORD" -o /dev/null -w '%{http_code}' "$origin/composer.json")" = 404
           docker restart bscan-vercel-test
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en" -o "$RUNNER_TEMP/bscan-restarted.html"
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
+          curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en" -o "$RUNNER_TEMP/bscan-restarted.html"
           grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-restarted.html"
       - if: failure()
-        run: docker logs bscan-vercel-test
+        run: docker logs bscan-vercel-test || true
+      - if: always()
+        run: docker rm -f bscan-vercel-test || true
