@@ -4,8 +4,10 @@ Use the private repository's `deployment/vercel-staging` branch. Deploy the
 tracked source with the Vercel CLI and decline Git repository integration.
 This branch serves the fictional catalogue behind a separate tester login.
 
-Create a free Neon PostgreSQL database. Use its TLS-enabled direct DSN for
-`DB_URL`. If using a pooled DSN for `DB_URL`, also set the direct DSN as
+Use a free Neon PostgreSQL database. The Vercel integration supplies
+`DATABASE_URL` for requests and `DATABASE_URL_UNPOOLED` for initialization.
+For a manual connection, set the TLS-enabled direct DSN as `DB_URL`. If
+manually setting a pooled DSN for `DB_URL`, also set a direct DSN as
 `BSCAN_MIGRATION_DB_URL` so the initializer can use a session-level lock.
 The container runs pending migrations and seeds an empty staging catalogue
 before serving requests. It uses the database for sessions and cache.
