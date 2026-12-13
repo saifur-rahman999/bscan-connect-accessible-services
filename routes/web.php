@@ -27,7 +27,7 @@ Route::post('/tester-preview', function (Request $request) {
         404,
     );
 
-    return redirect('/', 303)->header('Cache-Control', 'no-store')
+    return response('', 303, ['Location' => '/bn', 'Cache-Control' => 'no-store'])
         ->cookie(StagingAccess::PREVIEW_COOKIE, $previewHash, 60 * 24 * 30, '/', null, true, true, false, 'lax');
 })->middleware('throttle:30,1')->name('tester-preview.redeem');
 

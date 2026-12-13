@@ -6,6 +6,9 @@ This branch serves the fictional catalogue behind a separate tester login.
 
 Use a free Neon PostgreSQL database. The Vercel integration supplies
 `DATABASE_URL` for requests and `DATABASE_URL_UNPOOLED` for initialization.
+Set `DB_POOLED=true` with this integration so Laravel uses pooled-connection
+compatible query preparation. The container maps `PGHOST_UNPOOLED` to
+`DB_DIRECT_HOST` for Laravel's direct endpoint.
 For a manual connection, set the TLS-enabled direct DSN as `DB_URL`. If
 manually setting a pooled DSN for `DB_URL`, also set a direct DSN as
 `BSCAN_MIGRATION_DB_URL` so the initializer can use a session-level lock.
