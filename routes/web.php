@@ -31,13 +31,13 @@ Route::post('/tester-preview', function (Request $request) {
         ->cookie(StagingAccess::PREVIEW_COOKIE, $previewHash, 60 * 24 * 30, '/', null, true, true, false, 'lax');
 })->middleware('throttle:30,1')->name('tester-preview.redeem');
 
-Route::redirect('/', '/bn/home');
+Route::redirect('/', '/bn/home')->name('public-directory.root');
 Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSession::class)->group(function () {
     require __DIR__.'/accounts.php';
     Route::get('/home', function (Request $request, string $locale) {
         $request->session()->forget(['filters', 'guided_draft', 'directory_context']);
         return redirect('/'.$locale)->header('Cache-Control', 'private, no-store');
-    });
+    })->name('public-directory.home');
 
     Route::match(['get', 'post'], '/guided-search', function (Request $request, string $locale) {
         $terms = Catalogue::terms();
@@ -82,7 +82,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         }
         return response()->view('guided-search', compact('locale', 'terms', 'topics', 'areas', 'proposal', 'description', 'invalidDescription', 'expiredDraft', 'editing'), $invalidDescription ? 422 : 200)
             ->header('Cache-Control', 'private, no-store');
-    });
+    })->name('public-directory.guided-search');
 
     Route::post('/search', function (Request $request, string $locale) {
         $terms = Catalogue::terms();
@@ -157,7 +157,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
             $request->session()->forget('guided_draft');
         }
         return redirect('/'.$locale.($sort ? '?'.http_build_query(['sort' => $sort]).'#services' : ''));
-    });
+    })->name('public-directory.search');
     Route::post('/category', function (Request $request, string $locale) {
         $data = $request->validate([
             'category' => ['required', Rule::in(array_keys(Catalogue::terms()['categories']))],
@@ -167,7 +167,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         unset($filters['subcategory'], $filters['topic']);
         $request->session()->put('filters', array_replace($filters, $data));
         return redirect('/'.$locale.'#services');
-    });
+    })->name('public-directory.category');
     Route::post('/clear', function (Request $request, string $locale) {
         $filters = $request->session()->get('filters', []);
         $key = $request->input('remove');
@@ -186,7 +186,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         }
         $request->session()->put('filters', $filters);
         return redirect('/'.$locale.'#services');
-    });
+    })->name('public-directory.clear');
     Route::get('/', function (Request $request, string $locale) {
         $terms=Catalogue::terms();
         $topics = GuidedSearch::topics();
@@ -279,7 +279,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
             : [];
         return response()->view('directory', compact('terms', 'topics', 'filters', 'areas', 'results', 'locale', 'suggested', 'confirmed', 'sort', 'categoryCounts', 'member', 'memberSavedIds'))
             ->header('Cache-Control', 'private, no-store');
-    });
+    })->name('public-directory.index');
     Route::get('/services/{id}', function (Request $request, string $locale, int $id) {
         $item = DB::table('public_offerings as p')->join('offerings as o', 'o.id', '=', 'p.id')
             ->join('places as location', 'location.id', '=', 'o.place_id')
@@ -323,7 +323,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         }
         return response()->view('detail', compact('terms', 'item', 'detailId', 'showMap', 'features', 'locale', 'related', 'requiredFeatures', 'context', 'areas', 'areaLabel', 'member', 'memberSaved', 'community', 'publishedReviews', 'memberReview'))
             ->header('Cache-Control', 'private, no-store');
-    })->whereNumber('id');
+    })->whereNumber('id')->name('public-directory.service');
     Route::get('/directory/{type}/{id}', function (string $locale, string $type, int $id) {
         $column = $type === 'place' ? 'o.place_id' : 'o.organization_id';
         $list = DB::table('public_offerings as p')->join('offerings as o', 'o.id', '=', 'p.id')
@@ -337,7 +337,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
             'title' => $title, 'list' => $list, 'terms' => Catalogue::terms(), 'locale' => $locale,
             'languagePath' => '/directory/'.$type.'/'.$id, 'areas' => new AreaDirectory([]),
         ])->header('Cache-Control', 'private, no-store');
-    })->whereIn('type', ['place', 'organization'])->whereNumber('id');
+    })->whereIn('type', ['place', 'organization'])->whereNumber('id')->name('public-directory.provider');
     Route::post('/services/{id}/correction', function (Request $request, string $locale, int $id) {
         abort_unless(DB::table('public_offerings')->where('id', $id)->exists(), 404);
         $reportTypes = Catalogue::terms()['report_types'];
@@ -362,13 +362,13 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
         return redirect('/'.$locale.'/services/'.$id.'#report-change')->with('corrected', true);
     })->whereNumber('id')->middleware('throttle:5,10');
     Route::get('/information/{section}', fn (string $locale, string $section) => view('information', compact('locale', 'section')))
-        ->whereIn('section', ['ratings', 'accessibility', 'privacy']);
+        ->whereIn('section', ['ratings', 'accessibility', 'privacy'])->name('public-directory.information');
     Route::get('/saved', function (Request $request, string $locale) {
         if ($request->user('member')) {
             return redirect('/'.$locale.'/account/saved-services')->header('Cache-Control', 'private, no-store');
         }
         return response()->view('saved', compact('locale'))->header('Cache-Control', 'private, no-store');
-    });
+    })->name('public-directory.saved');
     Route::post('/saved', function (Request $request, string $locale) {
         $data = $request->validate(['ids' => 'required|array|max:50', 'ids.*' => 'required|integer|min:1|distinct']);
         $services = DB::table('public_offerings')->whereIn('id', $data['ids'])
@@ -381,7 +381,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|bn'])->middleware(MemberSessio
                 'provider' => $locale === 'bn' ? ($item->provider_bn ?? $item->provider) : $item->provider,
             ];
         })->values())->header('Cache-Control', 'private, no-store');
-    })->middleware('throttle:60,1');
+    })->middleware('throttle:60,1')->name('public-directory.saved.lookup');
 });
 
 Route::get('/staff/login', fn () => view('staff.login'))->middleware(PrivateResponse::class)->name('login');

@@ -16,6 +16,10 @@ final class StagingAccess
             return $next($request);
         }
 
+        if (config('staging.public_directory') && $request->routeIs('public-directory.*')) {
+            return $next($request);
+        }
+
         $previewHash = (string) config('staging.preview_link_hash');
         $previewCookie = $request->cookie(self::PREVIEW_COOKIE);
         if ($previewHash !== '' && is_string($previewCookie) && hash_equals($previewHash, $previewCookie)) {

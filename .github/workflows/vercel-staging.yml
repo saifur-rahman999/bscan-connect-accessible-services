@@ -32,10 +32,13 @@ jobs:
           preview_token=$(openssl rand -hex 32)
           BSCAN_PREVIEW_LINK_HASH=$(printf '%s' "$preview_token" | sha256sum | cut -d ' ' -f 1)
           export APP_KEY BSCAN_PREVIEW_LINK_HASH
-          docker run -d --name bscan-vercel-test --network '${{ job.services.database.network }}' \
-            -p 127.0.0.1:3000:3000 \
-            -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD -e BSCAN_PREVIEW_LINK_HASH \
-            -e DATABASE_URL -e DATABASE_URL_UNPOOLED -e MAIL_MAILER bscan-vercel-test
+          start_staging_container() {
+            docker run -d --name bscan-vercel-test --network '${{ job.services.database.network }}' \
+              -p 127.0.0.1:3000:3000 \
+              -e APP_URL -e APP_KEY -e BSCAN_TESTER_PASSWORD -e BSCAN_PREVIEW_LINK_HASH \
+              -e BSCAN_PUBLIC_DIRECTORY -e DATABASE_URL -e DATABASE_URL_UNPOOLED -e MAIL_MAILER bscan-vercel-test
+          }
+          start_staging_container
           origin=http://127.0.0.1:3000
           curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/en")" = 401
@@ -62,6 +65,17 @@ jobs:
           curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
           curl -fsS -u "tester:$BSCAN_TESTER_PASSWORD" "$origin/en" -o "$RUNNER_TEMP/bscan-restarted.html"
           grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-restarted.html"
+          docker rm -f bscan-vercel-test
+          BSCAN_PUBLIC_DIRECTORY=true start_staging_container
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS "$origin/up" -o /dev/null
+          curl -fsSL "$origin/" -o "$RUNNER_TEMP/bscan-public-bn.html"
+          grep -Fq 'কম্পিউটার প্রশিক্ষণ' "$RUNNER_TEMP/bscan-public-bn.html"
+          curl -fsS "$origin/en" -o "$RUNNER_TEMP/bscan-public-en.html"
+          grep -Fq 'Computer skills course' "$RUNNER_TEMP/bscan-public-en.html"
+          curl -fsS "$origin/en/services/2" -o "$RUNNER_TEMP/bscan-public-service.html"
+          grep -Fq 'About this service' "$RUNNER_TEMP/bscan-public-service.html"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/staff")" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/en/account")" = 401
       - if: failure()
         run: docker logs bscan-vercel-test || true
       - if: always()
