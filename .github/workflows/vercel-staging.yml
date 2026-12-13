@@ -52,3 +52,16 @@ jobs:
         run: docker logs bscan-vercel-test || true
       - if: always()
         run: docker rm -f bscan-vercel-test || true
+      - name: Package the tested deployment source
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/B-SCAN-Connect-Vercel.zip" HEAD \
+            .vercelignore Dockerfile.vercel Dockerfile.vercel.dockerignore vercel.json \
+            composer.json composer.lock artisan app bootstrap config database lang public \
+            resources routes storage deploy/ethiodeploy/prepare.php deploy/vercel
+          unzip -tq "$RUNNER_TEMP/B-SCAN-Connect-Vercel.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/B-SCAN-Connect-Vercel.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
