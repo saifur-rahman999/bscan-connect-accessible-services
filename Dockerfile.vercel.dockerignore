@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+.vercel
+vendor
+node_modules
+bootstrap/cache/*.php
+storage/app
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*.log
+**/*.sqlite*
+**/*.log
+**/*.sql.gz
+**/*.dump

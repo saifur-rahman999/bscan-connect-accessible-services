@@ -19,8 +19,11 @@ if (!$app->isProduction() || !in_array($driver, ['mysql', 'pgsql'], true) || !co
 try {
     $connection = DB::connection();
     $lock = 'bscan_staging_'.sha1($connection->getDatabaseName());
+    if ($driver === 'pgsql') {
+        $connection->statement("SET lock_timeout TO '15s'");
+    }
     [$acquireLock, $releaseLock] = $driver === 'pgsql'
-        ? ['SELECT CASE WHEN pg_try_advisory_lock(hashtext(?)) THEN 1 ELSE 0 END AS acquired',
+        ? ['SELECT 1 AS acquired FROM pg_advisory_lock(hashtext(?))',
             'SELECT pg_advisory_unlock(hashtext(?))']
         : ['SELECT GET_LOCK(?, 20) AS acquired', 'SELECT RELEASE_LOCK(?)'];
     $acquired = $connection->selectOne($acquireLock, [$lock]);
@@ -29,6 +32,9 @@ try {
     }
 
     try {
+        if ($driver === 'pgsql') {
+            $connection->statement('RESET lock_timeout');
+        }
         if (Artisan::call('migrate', ['--force' => true]) !== 0) {
             throw new RuntimeException('Staging database migrations failed.');
         }
